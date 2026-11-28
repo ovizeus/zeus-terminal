@@ -15590,3 +15590,11 @@ Cu regula pornita cererea nu ajungea la server („Connection error" in pagina).
 ## ✅ 2026-11-28 22:54 UTC — PASUL 2 incheiat: Turnstile in locul regulilor Cloudflare
 
 Operatorul a oprit (nu sters) si „Login Register Protect"; login + 2FA de pe web 200/200 (22:54). Ambele reguli custom sunt oprite; Bot Fight Mode ramane. De probat cand e cazul: login din aplicatia Android. Urmeaza pasul 3 (admin separat).
+
+## ✅ 2026-11-28 ~23:31 UTC — PASUL 3: admin separat ACTIV pe `admin.zeus-terminal.com`
+
+Facut de operator in Cloudflare: DNS `admin` CNAME proxied; Zero Trust **Free**; aplicatia Access Self-hosted pe `admin.zeus-terminal.com`, politica „Doar eu" (Include → Emails, un singur email), metoda One-time PIN, sesiune 24 h. Login Zeus + 2FA pe subdomeniu confirmat in jurnal la 23:29.
+Pe server: `ADMIN_HOST=admin.zeus-terminal.com` in `.env` (backup in `/root/env-backup-*-before-admin-host`) + reload.
+**Verificat:** `/auth/admin/*` si `/api/admin/*` → **404** pe zeus-terminal.com si www (si cu `X-Forwarded-Host` falsificat), 401 fara sesiune pe admin.
+**Revenire:** scoti linia `ADMIN_HOST` + `sudo -u zeus pm2 reload zeus --update-env`.
+**De stiut:** conturile de staff trebuie adaugate si in politica Access. Intarire posibila: serverul sa verifice semnatura `Cf-Access-Jwt-Assertion` (acum se bazeaza pe Cloudflare in fata + login Zeus + rol).
