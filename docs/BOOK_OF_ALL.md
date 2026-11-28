@@ -15581,3 +15581,8 @@ Alarma „BRAIN DEAD / GLOBAL HALT ARMED" de la 22:12 UTC (inainte de repornire)
 ## ✅ 2026-11-28 22:22 UTC — Turnstile confirmat cu login real
 
 `POST /auth/login` 200 (22:21:50) + `verify-code` 200 (22:22:19), de pe reteaua operatorului, cu verificarea pornita. **Urmeaza:** proba paginii „Forgot password" si a aplicatiei, apoi regulile Cloudflare de login/reset se **opresc** (nu se sterg); Bot Fight Mode ramane.
+
+## ✅ 2026-11-28 22:52 UTC — „Forgot password" merge; regula Cloudflare „Block Forgot" oprita
+
+Cu regula pornita cererea nu ajungea la server („Connection error" in pagina). Operatorul a oprit-o (nu stearsa): `POST /auth/forgot-password/request` 200, cod trimis. Resetarea are pe server Turnstile, limita pe IP si pe cont, nginx 10/min.
+**Urmeaza:** oprita si „Login Register Protect", apoi proba de login. Bot Fight Mode ramane.
