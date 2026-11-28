@@ -15558,3 +15558,12 @@ Tag pre-b445 / post-b445.
 **Proba:** acelasi nginx temporar: 30/30 citiri, login 6 in rafala, check-ref strict. Pe viu: `nginx -t` ok, fara `emerg`, fara refuzuri. Test `tests/unit/nginxAuthLimit.test.js` (3; picau inainte). Fara schimbare de cod/versiune, fara pm2 reload.
 ⚠️ La schimbarea cheii unei zone `limit_req` se schimba si numele zonei, altfel reload-ul esueaza in tacere.
 **Revenire:** `cp data/nginx-limits.bak-20261128 /etc/nginx/conf.d/zeus-security-headers.conf; cp data/nginx-zeus-terminal.bak-20261128-limit /etc/nginx/sites-available/zeus-terminal; nginx -t && systemctl reload nginx` (backup-ul de site are deja Origin Pulls). Tag pre-b446 / post-limit-auth.
+
+## 🤖 2026-11-28 — Turnstile PORNIT pe server (pasul 2) — de confirmat cu login real
+
+Widget `Zeus` (Managed, `zeus-terminal.com`), chei puse de operator cu `bash /root/zeus-chei.sh` (secretul nu trece prin chat).
+Inainte de reload, secretul verificat la `siteverify`: **respins** — intrasera 31 de caractere in plus in fata (lipire dubla/partiala); pastrate doar ultimele 35, acceptate de Cloudflare. Backup `.env` in `/root/env-backup-*`.
+Dupa reload: `/auth/turnstile-config` da cheia publica; login fara token si cu token fals → **403**.
+**Ramas:** operatorul testeaza login-ul intr-o fereastra privata si in aplicatie; ABIA APOI scoate regulile Cloudflare de login/reset (Bot Fight Mode ramane).
+**Revenire:** scoti liniile `TURNSTILE_*` din `.env` + `sudo -u zeus pm2 reload zeus --update-env`.
+⚠️ Lectie: scriptul de chei verifica doar forma; secretul trebuie confirmat la `siteverify` inainte de reload.
