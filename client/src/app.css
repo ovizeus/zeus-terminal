@@ -8431,3 +8431,39 @@ select option {
 .cmd-overlay { padding-top: calc(80px + env(safe-area-inset-top, 0px)) }
 .dlog-overlay { padding-top: calc(40px + env(safe-area-inset-top, 0px)) }
 
+
+/* [2026-11-28] Starea AutoTrade in bara EXECUTION MODE: punctul VERDE = AT are pozitii deschise,
+   ROSU = nu are; textul mic de sub mod spune starea. Selector cu ID ca sa bata .zmb-ind-* si
+   variantele pe mod (main.css se incarca DUPA app.css). */
+#zeus-mode-bar .zmb-status .zmb-indicator[data-at="on"] {
+  background: #00e676;
+  box-shadow: 0 0 6px #00e676, 0 0 12px rgba(0, 230, 118, 0.35);
+  opacity: 1;
+  animation: zmb-at-dot-on 1.6s ease-in-out infinite alternate;
+}
+#zeus-mode-bar .zmb-status .zmb-indicator[data-at="off"] {
+  background: #ff3355;
+  box-shadow: 0 0 6px #ff3355, 0 0 12px rgba(255, 51, 85, 0.3);
+  opacity: 1;
+  animation: none;
+  filter: none;
+}
+@keyframes zmb-at-dot-on {
+  0%   { filter: drop-shadow(0 0 2px #00e67688); }
+  100% { filter: drop-shadow(0 0 9px #00e676cc); }
+}
+#zeus-mode-bar .zmb-info .zmb-at-state {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--ff);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#zeus-mode-bar .zmb-info .zmb-at-state[data-at="on"] { color: #00e676; }
+#zeus-mode-bar .zmb-info .zmb-at-state[data-at="off"] { color: #ff5c77; }
+@media (prefers-reduced-motion: reduce) {
+  #zeus-mode-bar .zmb-status .zmb-indicator[data-at="on"] { animation: none; }
+}

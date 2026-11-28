@@ -13,6 +13,7 @@ import { _ZI } from '../../constants/icons'
 import { QuotaIndicator } from './QuotaIndicator'
 import { getAccessLevel, isAccessLevelKnown, showBetaNotice } from '../../core/betaGate'
 import { WsHealthIndicator } from './WsHealthIndicator'
+import { useAtBarState } from './modeBarAt'
 
 export function ModeBar() {
   const engineMode = useATStore((s) => s.mode) || 'demo'
@@ -31,6 +32,8 @@ export function ModeBar() {
   // the counts had no reader. They were still store subscriptions, which means
   // this bar re-rendered on every position change for nothing.
   const oppositeModeLabel = engineMode === 'live' ? 'DEMO' : 'LIVE'
+  // [2026-11-28] punctul: verde = AT are pozitii deschise, rosu = nu are (+ starea AT langa)
+  const atBar = useAtBarState()
 
   const _exchSuffix = activeExchange === 'binance' ? ' · BINANCE' : activeExchange === 'bybit' ? ' · BYBIT' : ''
 
@@ -108,10 +111,11 @@ export function ModeBar() {
   return (
     <div id="zeus-mode-bar" className={barClass} data-zmb-mode={modeKey}>
       <div className="zmb-status">
-        <div className={indClass} id="zmbIndicator"></div>
+        <div className={indClass} id="zmbIndicator" data-at={atBar.tone} title={atBar.text}></div>
         <div className="zmb-info">
           <span className="zmb-label" id="zmbLabel">EXECUTION MODE</span>
           <span className="zmb-mode" id="zmbMode">{modeText}</span>
+          <span className="zmb-at-state" data-at={atBar.tone} data-testid="zmb-at-state">{atBar.text}</span>
         </div>
       </div>
       <div className="zmb-badge-stack">

@@ -15516,3 +15516,11 @@ Gasit pe drum: `/auth/me`, `/auth/pin/*`, `/auth/change-password/*`, `/auth/chan
 **Gasit pe drum:** Binance futures IGNORA parametrul `symbols` la `/fapi/v1/ticker/24hr` si intoarce toate cele 819 monede; serverul plateste greutate 40 pe fiecare cheie de cache distincta. Deci header-ul cere cu cheia listei de urmarire (aceeasi ca Quant Monitor) si cere moneda singura doar daca lipseste din raspuns → zero greutate noua. (Pre-existent, neatins: `positionPriceFeed` face o cheie pe setul de pozitii deschise.)
 
 **Teste:** client 2446 verzi (9 noi in `header24.test.ts`), typecheck curat; server 4 sharduri verzi — 3 suite cazute doar sub incarcare (worker SIGKILL la 4 sharduri paralele) trec separat cu `--runInBand`. Tag pre-b442 / post-b442. Neverificat: pe telefon.
+
+## 🟢 2026-11-28 — b443: Starea AutoTrade in bara EXECUTION MODE
+
+**Cerut de operator (captura):** punctul mov din bara DEMO MODE sa devina VERDE cand AT are pozitii deschise, cu „autotrade on" mic langa, si ROSU cand nu are, cu starea AT scrisa; la fel pe DEMO, TESTNET si REAL.
+
+**Facut** (client): `components/layout/modeBarAt.ts` — `atBarState` (pura) + `useAtBarState` (citeste `TP.demoPositions` / `TP.livePositions` dupa modul motorului, ca dock-ul; la `zeus:positionsChanged`, `zeus:atStateChanged` si la 3 s). Texte: `AUTOTRADE ON · N OPEN` (verde), `AUTOTRADE ON · NO POSITIONS`, `AUTOTRADE OFF`, `AUTOTRADE KILL SWITCH` (rosu). Pozitiile AT ramase deschise dupa oprirea AT tot dau verde (sunt AT si sunt deschise). `ModeBar.tsx`: atribut `data-at` pe `#zmbIndicator` + randul mic `.zmb-at-state`. **Culoarea e pe atribut, nu pe clasa**, pentru ca `ui/modebar.ts::updateModeBar` (calea veche) rescrie `className` la punct. CSS in `app.css` cu selector cu ID (bate `.zmb-ind-*` din `main.css`, care se incarca dupa).
+
+**Teste:** 6 noi (`modeBarAt.test.ts`, picau inainte), client 2452 verzi, typecheck curat. Neverificat vizual: Chrome headless nu porneste ca root pe VPS — de vazut pe telefon. Tag pre-b443 / post-b443.
