@@ -15601,6 +15601,6 @@ Pe server: `ADMIN_HOST=admin.zeus-terminal.com` in `.env` (backup in `/root/env-
 
 Pasul 3 confirmat de operator de pe telefon (2026-11-28, ~23:38 UTC). In aceeasi poza: bara de mod b443 corecta („AUTOTRADE ON · 1 OPEN", punct verde).
 
-## ✅ 2026-11-28 ~23:42 UTC — PASUL 4: passkey + cod anti-phishing puse de operator
+## 🟡 2026-11-28 ~23:42 UTC — PASUL 4 PARTIAL: passkey pus; codul anti-phishing NEsalvat
 
-Verificat in baza: 1 passkey pe contul de admin (uid 1) si codul anti-phishing setat. Ramas din lista: **SSH (pasul 5, doar cu el de fata)** si reparatia inghetarii `bdPruneNoTrade` (asteapta „da").
+Verificat in baza: 1 passkey pe contul de admin (uid 1). Codul anti-phishing **nu** e salvat (nicio cerere POST `/auth/security/anti-phishing`). Corectie: prima nota spunea „setat" inainte sa citesc rezultatul — gresit. Ramas din lista: **SSH (pasul 5, doar cu el de fata)** si reparatia inghetarii `bdPruneNoTrade` (asteapta „da").
