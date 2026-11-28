@@ -15598,3 +15598,5 @@ Pe server: `ADMIN_HOST=admin.zeus-terminal.com` in `.env` (backup in `/root/env-
 **Verificat:** `/auth/admin/*` si `/api/admin/*` → **404** pe zeus-terminal.com si www (si cu `X-Forwarded-Host` falsificat), 401 fara sesiune pe admin.
 **Revenire:** scoti linia `ADMIN_HOST` + `sudo -u zeus pm2 reload zeus --update-env`.
 **De stiut:** conturile de staff trebuie adaugate si in politica Access. Intarire posibila: serverul sa verifice semnatura `Cf-Access-Jwt-Assertion` (acum se bazeaza pe Cloudflare in fata + login Zeus + rol).
+
+Pasul 3 confirmat de operator de pe telefon (2026-11-28, ~23:38 UTC). In aceeasi poza: bara de mod b443 corecta („AUTOTRADE ON · 1 OPEN", punct verde).
