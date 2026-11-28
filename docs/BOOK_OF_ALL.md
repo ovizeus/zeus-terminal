@@ -15577,3 +15577,7 @@ Uptime de 27 de saptamani: nucleul 6.8.0-111 → **6.8.0-151**. Inainte: 20 pozi
 Alarma „BRAIN DEAD / GLOBAL HALT ARMED" de la 22:12 UTC (inainte de repornire). Azi, fiecare tacere mare de dupa 07:00 se termina cu linia `[G-5] brain_decisions prune` (de 11 ori).
 **Cauza probabila (plan de interogare):** `bdPruneNoTrade` foloseste `idx_bd_linked (linked_seq IS NULL)` = parcurge aproape toata tabela cand ramane sub un lot; celelalte trei niveluri au `+linked_seq` si folosesc `idx_bd_action`, acesta nu. Neconfirmat inca prin cronometrare.
 **Efect:** cat dureaza inghetarea nu ruleaza nimic, nici DSL/SL. Reparatia (posibil index nou pe o baza de 9 GB) asteapta acordul operatorului.
+
+## ✅ 2026-11-28 22:22 UTC — Turnstile confirmat cu login real
+
+`POST /auth/login` 200 (22:21:50) + `verify-code` 200 (22:22:19), de pe reteaua operatorului, cu verificarea pornita. **Urmeaza:** proba paginii „Forgot password" si a aplicatiei, apoi regulile Cloudflare de login/reset se **opresc** (nu se sterg); Bot Fight Mode ramane.
