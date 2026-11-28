@@ -28,7 +28,7 @@ export function BiometricToggle() {
     let cancelled = false
     async function check() {
       const p = await _pinIsSet()
-      if (!cancelled) setPinSet(!!p)
+      if (!cancelled && p !== null) setPinSet(p)
       if (!isNative() || !isPluginInstalled()) { if (!cancelled) { setReady(true); setAvailable(false); setReason('no_plugin') } ; return }
       const res = await bioIsAvailable()
       if (cancelled) return
@@ -37,7 +37,7 @@ export function BiometricToggle() {
       setReady(true)
     }
     check()
-    const t = setInterval(async () => { try { setPinSet(!!(await _pinIsSet())) } catch (_) {} }, 2000)
+    const t = setInterval(async () => { try { const v = await _pinIsSet(); if (v !== null) setPinSet(v) } catch (_) {} }, 2000)
     return () => { cancelled = true; clearInterval(t) }
   }, [])
 

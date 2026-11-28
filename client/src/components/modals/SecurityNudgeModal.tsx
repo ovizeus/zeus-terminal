@@ -31,7 +31,7 @@ export function SecurityNudgeModal() {
       } catch (_) {}
       const pinOn = await _pinIsSet()
       if (cancelled) return
-      if (pinOn) return
+      if (pinOn !== false) return   // are PIN sau nu stim → nu insistam
       if (bioIsEnabled()) return
       let bioReady = false
       if (isPluginInstalled()) {

@@ -17,7 +17,7 @@ import { closeAllDemoPos } from '../trading/autotrade'
 import { attachConfirmClose } from '../engine/events'
 import { useBrainStore } from '../stores/brainStore'
 import { usePinLockStore } from '../stores/pinLockStore'
-import { pinHintSet, currentUid } from './pinHint'
+import { pinHintSet, currentUid, lockEarlyIfKnown } from './pinHint'
 const w = window as any // kept for w.PERF (write-only SKIP), w.BlockReason, w.Intervals, w.WS, w.BUILD, fn calls, w.mainChart, w.cvdChart
 
 // ===== PIN LOCK =====
@@ -60,13 +60,35 @@ function _pinClearUnlocked(): void {
 // a multi-hour persisted unlock.
 try { localStorage.removeItem('zeus_pin_unlocked_until') } catch (_) {}
 
-export async function _pinIsSet(): Promise<boolean> {
+// [2026-11-28] null = serverul NU a raspuns (503 de la limita de cereri, retea, sesiune). Un raspuns
+// lipsa nu inseamna „nu exista PIN": inainte lacatul se ridica si semnul de pe dispozitiv se stergea.
+export async function _pinIsSet(): Promise<boolean | null> {
   if (_pinSetCache !== null) return _pinSetCache
-  try { const r = await fetch('/auth/pin/status', { credentials: 'same-origin' }); if (!r.ok) return false; const d = await r.json(); _pinSetCache = !!d.pinSet; return _pinSetCache } catch (_) { return false }
+  try {
+    const r = await fetch('/auth/pin/status', { credentials: 'same-origin' })
+    if (!r.ok) return null
+    const d = await r.json()
+    if (typeof d?.pinSet !== 'boolean') return null
+    _pinSetCache = d.pinSet
+    return _pinSetCache
+  } catch (_) { return null }
 }
+
+// Cand starea e necunoscuta se intreaba din nou, de putine ori (limita serverului e 10/minut).
+const _PIN_RETRY_MS = [8_000, 15_000, 30_000, 60_000]
+let _pinRetry = 0
+let _pinRetryTimer: ReturnType<typeof setTimeout> | null = null
 
 export async function _pinCheckLock(): Promise<void> {
   const isSet = await _pinIsSet()
+  if (isSet === null) {
+    lockEarlyIfKnown(currentUid())   // ramane / se pune daca dispozitivul stie ca exista PIN
+    if (_pinRetryTimer === null && _pinRetry < _PIN_RETRY_MS.length) {
+      _pinRetryTimer = setTimeout(() => { _pinRetryTimer = null; void _pinCheckLock() }, _PIN_RETRY_MS[_pinRetry++])
+    }
+    return
+  }
+  _pinRetry = 0
   // [2026-11-15] Raspunsul serverului tine la zi semnul de pe dispozitiv
   // (core/pinHint.ts). Daca lacatul fusese pus devreme pe baza semnului si
   // serverul spune ca nu exista PIN, il ridicam.
@@ -175,6 +197,7 @@ export async function pinRemove(): Promise<void> {
 
 export async function _pinUpdateUI(): Promise<void> {
   const isSet = await _pinIsSet()
+  if (isSet === null) return   // necunoscut: nu scriem „DISABLED"
   const status = document.getElementById('pinStatus')
   const actBtn = document.getElementById('pinActivateBtn')
   const remBtn = document.getElementById('pinRemoveBtn')

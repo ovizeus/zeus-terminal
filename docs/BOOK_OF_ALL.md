@@ -15534,3 +15534,19 @@ Gasit pe drum: `/auth/me`, `/auth/pin/*`, `/auth/change-password/*`, `/auth/chan
 **(1) Nu e din codul nostru:** pagina e provocarea Cloudflare (regula de login + Bot Fight Mode); serverul nostru nu o vede. Cu „Desktop site", Chrome pe Android trimite un User-Agent de desktop, dar celelalte semnale (Client Hints, ecran tactil) spun Android — nepotrivirea face ca verificarea sa nu treaca sau sa se repete. Site-ul e facut pentru telefon, deci modul desktop nu e necesar. Daca ramane blocat si in modul normal: sterge cookie-urile pentru zeus-terminal.com. Se rezolva de la sine cand inlocuim regula Cloudflare de login cu Turnstile (asteapta cheile operatorului).
 
 Tag pre-b444 / post-b444.
+
+## 🔏 2026-11-28 — Authenticated Origin Pulls PORNIT (pasul 1 din lista cu operatorul)
+
+Operatorul a aprins comutatorul **Global** in Cloudflare → SSL/TLS → Origin Server (poza), apoi `sudo scripts/origin-pulls.sh enable`.
+**Dovada pe trafic real:** 90 de raspunsuri bune (88×200, 2×304 pe HTTP/2), 0 erori de certificat; conectare directa fara certificat → **400**.
+Configuratia vie e copiata in `scripts/nginx/zeus-terminal.site.conf`. **Revenire:** `sudo scripts/origin-pulls.sh disable`. Nu se stinge comutatorul din Cloudflare cat timp nginx cere certificatul (site-ul ar cadea): intai `disable`, apoi comutatorul.
+Limita: certificatul global dovedeste „vine de la Cloudflare", nu „din contul nostru Cloudflare".
+
+## 🔐 2026-11-28 — b445: lacatul de PIN se ridica atunci cand serverul nu raspundea
+
+**Gasit pe drum** in jurnalul nginx: `/auth/pin/status` refuzat de `limit_req zone=zeus_auth` (10/min, rafala 5, pe tot `/auth/`) — 19 refuzuri intr-o zi, pe cererile operatorului.
+**Bug:** `_pinIsSet()` raspundea `false` la orice refuz sau lipsa de retea → `_pinCheckLock` **ridica lacatul** si stergea semnul `zeus_pin_hint`.
+**Reparat:** `_pinIsSet()` da `null` cand nu stie; lacatul ramane (sau se pune daca dispozitivul stie de PIN), semnul ramane, reintrebare la 8/15/30/60 s. `BiometricToggle` si `SecurityNudgeModal` nu mai trateaza necunoscutul ca „fara PIN".
+Test: `client/src/core/__tests__/pinStatusUnknown.test.ts` (7; 5 picau inainte). Client 2.459 verzi, typecheck curat.
+**RAMAS, cu acordul operatorului:** limita nginx numara si citirile (GET) din aplicatie; propunere: 10/min doar pe POST (login, PIN, parola), limita separata mai larga pe GET.
+Tag pre-b445 / post-b445.
