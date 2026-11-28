@@ -15604,3 +15604,8 @@ Pasul 3 confirmat de operator de pe telefon (2026-11-28, ~23:38 UTC). In aceeasi
 ## 🟡 2026-11-28 ~23:42 UTC — PASUL 4 PARTIAL: passkey pus; codul anti-phishing NEsalvat
 
 Verificat in baza: 1 passkey pe contul de admin (uid 1). Codul anti-phishing **nu** e salvat (nicio cerere POST `/auth/security/anti-phishing`). Corectie: prima nota spunea „setat" inainte sa citesc rezultatul — gresit. Ramas din lista: **SSH (pasul 5, doar cu el de fata)** si reparatia inghetarii `bdPruneNoTrade` (asteapta „da").
+
+## ✅ 2026-11-28 23:44:58 UTC — PASUL 4 incheiat
+
+`POST /auth/security/anti-phishing` 200; codul e salvat pe contul de admin (uid 1), alaturi de passkey. Verificat in baza.
+**Ramas:** SSH (pasul 5, doar cu operatorul de fata); reparatia `bdPruneNoTrade` (asteapta „da"); optional: verificarea `Cf-Access-Jwt` pe server, oprirea cererii `pending-count` pe domeniul principal.
