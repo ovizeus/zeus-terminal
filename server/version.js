@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.417',
-    build: 443,
+    version: '1.7.418',
+    build: 444,
     date: '2026-11-27',
     changelog: [
+        'b444 v1.7.418 - Butonul Sign in with a passkey se vede, raportat de operator cu poza de pe telefon. Mostenea textul inchis #080c14 al butonului principal, dar cu fundal transparent: text inchis pe fundal inchis. Acum are clasa proprie passkey-btn, cu text si rama turcoaz, in ambele pagini de login (login.html si LoginPage React). Test nou care pica fara reparatie, 2026-11-28.',
         'b443 v1.7.417 - Bara EXECUTION MODE arata starea AutoTrade, cerut de operator. Punctul era mov fix; acum e VERDE cand AT are pozitii deschise in modul curent (sub mod scrie AUTOTRADE ON si cate sunt deschise) si ROSU cand nu are (scrie AUTOTRADE ON fara pozitii, AUTOTRADE OFF sau KILL SWITCH). La fel pe DEMO, TESTNET si REAL. Culoarea vine dintr-un atribut data-at, pe care updateModeBar (calea veche) nu il rescrie (client), 2026-11-28.',
         'b442 v1.7.416 - Pretul nu mai sare inapoi si procentul din header e pe 24h. Server: cu ALT_WS_FEEDS pretul venea din DOUA surse amestecate (ticker la 3 s si close-ul lumanarii de la 3 TF la 30 s); masurat pe VPS ele difera cu +-10 $ in ambele sensuri, iar time din ticker ramane in urma pana la 5,7 s. Acum tickerul e singura sursa, un raspuns sosit pe dos e aruncat, iar close-ul de kline e doar rezerva cand tickerul tace peste 6 s. Client: procentul de langa pret era tick-la-tick (mereu 0.00%); acum e schimbarea pe 24h, calculata la fiecare tick din pretul live fata de deschiderea de acum 24h (watchlist la 10 s sau ticker24hr la 30 s), arata un cratima pana vine referinta, 2026-11-28.',
         'b441 v1.7.415 - Pretul de sus (langa ZEUS) si pretul chartului SINCRONE. Ambele vin din acelasi tic live, dar la 10 s citirea REST a lumanarii (din cache, pana la ~10 s mai veche) suprascria close-ul, deci chartul ramanea cu 8-20 $ in urma fata de antet. Acum lumanarea curenta pastreaza ultimul pret live; citirea aduce doar volumul si extremele (client), 2026-11-28.',

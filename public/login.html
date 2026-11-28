@@ -316,6 +316,11 @@
             transform: translateY(-1px)
         }
         .main-btn:active { transform: translateY(0) }
+        /* [2026-11-28] Butonul de passkey: mostenea textul inchis (#080c14) al butonului principal, dar cu
+           fundal transparent → text inchis pe fundal inchis, aproape invizibil (raportat de operator). */
+        .main-btn.passkey-btn { background: transparent; border: 1px solid rgba(0,212,170,.6); color: #00d4aa; margin-top: 8px }
+        .main-btn.passkey-btn:hover { background: rgba(0,212,170,.12); color: #00ffc8; border-color: #00ffc8; box-shadow: 0 0 18px rgba(0,255,200,.18) }
+        .main-btn.passkey-btn:disabled, .main-btn.passkey-btn:disabled:hover { background: transparent; color: #00d4aa }
         .link { color: #00ffc8; text-decoration: none; font-size: .82rem; margin-top: 12px; opacity: .7; transition: opacity .3s }
         .link:hover { opacity: 1 }
         .link-line { font-size: .82rem; color: #4a5d73; margin-top: 12px }
@@ -1443,7 +1448,7 @@
                             </div>
                             <button type="submit" class="main-btn" id="submitBtn">Sign In</button>
                             <!-- [2026-11-28] passkey: apare doar pe web, doar cand serverul il are pornit -->
-                            <button type="button" class="main-btn" id="passkeyBtn" style="display:none;margin-top:8px;background:transparent;border:1px solid currentColor">Sign in with a passkey</button>
+                            <button type="button" class="main-btn passkey-btn" id="passkeyBtn" style="display:none">Sign in with a passkey</button>
                             <div class="link-line">Need access? <a href="#" id="goToRegister2">Request an invite</a></div>
                             <a href="#" class="link" id="forgotLink" onclick="showForgotPassword(); return false;">Forgot password?</a>
                             <div class="footer-note">Access requests are manually reviewed</div>

@@ -15524,3 +15524,13 @@ Gasit pe drum: `/auth/me`, `/auth/pin/*`, `/auth/change-password/*`, `/auth/chan
 **Facut** (client): `components/layout/modeBarAt.ts` — `atBarState` (pura) + `useAtBarState` (citeste `TP.demoPositions` / `TP.livePositions` dupa modul motorului, ca dock-ul; la `zeus:positionsChanged`, `zeus:atStateChanged` si la 3 s). Texte: `AUTOTRADE ON · N OPEN` (verde), `AUTOTRADE ON · NO POSITIONS`, `AUTOTRADE OFF`, `AUTOTRADE KILL SWITCH` (rosu). Pozitiile AT ramase deschise dupa oprirea AT tot dau verde (sunt AT si sunt deschise). `ModeBar.tsx`: atribut `data-at` pe `#zmbIndicator` + randul mic `.zmb-at-state`. **Culoarea e pe atribut, nu pe clasa**, pentru ca `ui/modebar.ts::updateModeBar` (calea veche) rescrie `className` la punct. CSS in `app.css` cu selector cu ID (bate `.zmb-ind-*` din `main.css`, care se incarca dupa).
 
 **Teste:** 6 noi (`modeBarAt.test.ts`, picau inainte), client 2452 verzi, typecheck curat. Neverificat vizual: Chrome headless nu porneste ca root pe VPS — de vazut pe telefon. Tag pre-b443 / post-b443.
+
+## 🔑 2026-11-28 — b444: Butonul „Sign in with a passkey" se vede + de ce Chrome „Desktop site" sta pe verificarea Cloudflare
+
+**Raport operator (2 poze de pe telefon):** (1) in Chrome cu „Versiune pentru desktop" pagina ramane pe „Efectuarea verificarii de securitate / Se verifica..." (Cloudflare); (2) in Brave, butonul „Sign in with a passkey" abia se vede.
+
+**(2) Reparat:** butonul avea `class="main-btn"` (text `#080c14`, gandit pentru fundalul cu gradient) si stil inline `background:transparent; border:1px solid currentColor` → text inchis pe fundal inchis, iar rama lua aceeasi culoare inchisa. Acum clasa `passkey-btn` (text + rama turcoaz `#00d4aa`, hover cu fundal usor) in AMBELE pagini: `public/login.html` si `client/src/components/auth/LoginPage.tsx` + `login.css`. Test nou `tests/unit/passkeyButtonVisible.test.js` (pica fara reparatie, verificat cu git stash).
+
+**(1) Nu e din codul nostru:** pagina e provocarea Cloudflare (regula de login + Bot Fight Mode); serverul nostru nu o vede. Cu „Desktop site", Chrome pe Android trimite un User-Agent de desktop, dar celelalte semnale (Client Hints, ecran tactil) spun Android — nepotrivirea face ca verificarea sa nu treaca sau sa se repete. Site-ul e facut pentru telefon, deci modul desktop nu e necesar. Daca ramane blocat si in modul normal: sterge cookie-urile pentru zeus-terminal.com. Se rezolva de la sine cand inlocuim regula Cloudflare de login cu Turnstile (asteapta cheile operatorului).
+
+Tag pre-b444 / post-b444.

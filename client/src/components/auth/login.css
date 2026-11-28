@@ -629,3 +629,9 @@ body.login-page {
 }
 
 @keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.4 } }
+
+/* [2026-11-28] Butonul de passkey: mostenea textul inchis (#080c14) al butonului principal, dar cu
+   fundal transparent → text inchis pe fundal inchis, aproape invizibil (raportat de operator). */
+.main-btn.passkey-btn { background: transparent; border: 1px solid rgba(0,212,170,.6); color: #00d4aa; margin-top: 8px }
+.main-btn.passkey-btn:hover { background: rgba(0,212,170,.12); color: #00ffc8; border-color: #00ffc8; box-shadow: 0 0 18px rgba(0,255,200,.18) }
+.main-btn.passkey-btn:disabled, .main-btn.passkey-btn:disabled:hover { background: transparent; color: #00d4aa }

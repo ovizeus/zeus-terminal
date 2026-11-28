@@ -880,8 +880,7 @@ export function LoginPage() {
                   </div>
                   <button type="submit" className="main-btn" id="submitBtn">{submitText}</button>
                   {passkeyOn && (
-                    <button type="button" className="main-btn" id="passkeyBtn" onClick={handlePasskey} disabled={passkeyText === '...'}
-                      style={{ marginTop: '8px', background: 'transparent', border: '1px solid currentColor' }}>{passkeyText}</button>
+                    <button type="button" className="main-btn passkey-btn" id="passkeyBtn" onClick={handlePasskey} disabled={passkeyText === '...'}>{passkeyText}</button>
                   )}
                   <div className="link-line">Need access? <a href="#" id="goToRegister2" onClick={e => { e.preventDefault(); setActive(true) }}>Request an invite</a></div>
                   <a href="#" className="link" id="forgotLink" onClick={e => { e.preventDefault(); showForgotPassword() }}>Forgot password?</a>
