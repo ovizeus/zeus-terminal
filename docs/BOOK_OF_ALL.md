@@ -15567,3 +15567,13 @@ Dupa reload: `/auth/turnstile-config` da cheia publica; login fara token si cu t
 **Ramas:** operatorul testeaza login-ul intr-o fereastra privata si in aplicatie; ABIA APOI scoate regulile Cloudflare de login/reset (Bot Fight Mode ramane).
 **Revenire:** scoti liniile `TURNSTILE_*` din `.env` + `sudo -u zeus pm2 reload zeus --update-env`.
 ⚠️ Lectie: scriptul de chei verifica doar forma; secretul trebuie confirmat la `siteverify` inainte de reload.
+
+## 🔁 2026-11-28 22:15 UTC — server repornit (aprobat de operator)
+
+Uptime de 27 de saptamani: nucleul 6.8.0-111 → **6.8.0-151**. Inainte: 20 pozitii deschise, toate DEMO; `pm2 save`; backup config in `/root/pre-reboot-*`. Dupa: nginx, fail2ban, ufw, Origin Pulls, Zeus (pm2-zeus acum activ ca serviciu) — toate OK; mesaj Telegram „ZEUS E GATA" (`/root/zeus-dupa-boot.sh`, o singura data).
+
+## 🧊 2026-11-28 — DE REPARAT: curatarea `brain_decisions` ingheata serverul 47–114 s
+
+Alarma „BRAIN DEAD / GLOBAL HALT ARMED" de la 22:12 UTC (inainte de repornire). Azi, fiecare tacere mare de dupa 07:00 se termina cu linia `[G-5] brain_decisions prune` (de 11 ori).
+**Cauza probabila (plan de interogare):** `bdPruneNoTrade` foloseste `idx_bd_linked (linked_seq IS NULL)` = parcurge aproape toata tabela cand ramane sub un lot; celelalte trei niveluri au `+linked_seq` si folosesc `idx_bd_action`, acesta nu. Neconfirmat inca prin cronometrare.
+**Efect:** cat dureaza inghetarea nu ruleaza nimic, nici DSL/SL. Reparatia (posibil index nou pe o baza de 9 GB) asteapta acordul operatorului.
