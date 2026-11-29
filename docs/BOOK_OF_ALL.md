@@ -15719,3 +15719,12 @@ Operatorul: sters cheile SMTP nefolosite (ramasa cea din .env, `…OsAC9L`) si e
 `toFixed(0)` arata `$1 → $1` (XRP) si `SL: $0` (DOGE). `services/fmtPrice.js` (doar afisare) in mesajele de motor, bot si notificari; tipul iesirii fara `_` (nu mai apare `DSL\_PL`). Logica de tranzactionare neatinsa. Test `telegram-price-format.test.js`; suita server 11.320 verzi. ICHNOS confirmat de operator pe telefonul Honor.
 
 **Diseara cu operatorul:** SSH (parola root verificata). Ramase: verificarea stickului, curatenia copiilor de pe server (asteapta „sterge"), parola de aplicatie Gmail.
+
+## 🔐 2026-11-29 — SSH: intrare DOAR cu cheie (pasul 5 de securitate, facut cu operatorul)
+
+- Parola de `root` schimbata de operator (`passwd`), **probata in consola Hetzner** (intrarea de rezerva, nu trece prin SSH). Contul Hetzner are 2FA.
+- `/etc/ssh/sshd_config.d/00-zeus-hardening.conf`: `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, `PermitRootLogin prohibit-password` (00- bate 50-cloud-init; la sshd prima valoare castiga). `sshd -t` ok, `reload ssh`.
+- Plasa: revenire automata in 10 min (`systemd-run`, `/root/zeus-ssh-revert.sh`), oprita dupa ce operatorul a intrat cu cheia intr-o conexiune noua (18:35:50 UTC). Proba locala: parola → `Permission denied (publickey)`.
+- Chiar in acele minute, boti incercau parole (`Invalid user pi` …) — acum nu mai au ce ghici.
+- **Revenire:** din consola Hetzner, `mv /etc/ssh/sshd_config.d/00-zeus-hardening.conf /root/` si `systemctl reload ssh`.
+- Ramas: cheia `github-actions-deploy` din `/root/.ssh/authorized_keys` (nefolosita, publicarea automata scoasa in iunie) — astept decizia operatorului.
