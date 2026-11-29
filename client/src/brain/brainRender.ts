@@ -262,6 +262,22 @@ export class BrainRenderer {
       ;[0, 1, 2].forEach((q) => { const ph2 = (t * 0.35 + q / 3) % 1; ctx.font = `500 ${10 + q * 3}px monospace`; ctx.globalAlpha = r.dz * (1 - ph2); ctx.fillText('z', C + 18 + ph2 * 22 + q * 4, C - 16 - ph2 * 34) })
       ctx.globalAlpha = 1
     }
+    // [2026-11-29] b456, cerut de operator: in replay, „REPLAY" mare, rosu, pulsand, in mijlocul
+    // radarului, ca nimeni sa nu creada ca vede piata live. Pulsul e lent (1,4 s) si nu dispare niciodata;
+    // cu animatii reduse SI Focus ON sta aprins, fara puls.
+    if (rp) {
+      const pulse = RED && focus ? 1 : 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((t * 2 * Math.PI) / 1.4))
+      const BW = 150, BH = 46
+      ctx.save()
+      ctx.globalAlpha = pulse
+      ctx.fillStyle = 'rgba(8,10,18,.78)'; ctx.fillRect(C - BW / 2, C - BH / 2, BW, BH)
+      ctx.strokeStyle = 'rgba(255,59,78,.95)'; ctx.lineWidth = 2; ctx.strokeRect(C - BW / 2, C - BH / 2, BW, BH)
+      ctx.shadowColor = 'rgba(255,40,60,1)'; ctx.shadowBlur = 14
+      ctx.fillStyle = '#ff3b4e'; ctx.font = '800 28px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      ctx.fillText('REPLAY', C, C + 1)
+      ctx.restore()
+      ctx.textBaseline = 'alphabetic'
+    }
     // evidentierea atingerii
     if (r.hl) {
       const e = (performance.now() / 1000 - r.hl.t) / 1.6

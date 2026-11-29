@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.428',
-    build: 455,
+    version: '1.7.429',
+    build: 456,
     date: '2026-11-29',
     changelog: [
+        'b456 v1.7.429 - Pretul din antet nu mai ramane blocat dupa schimbarea monedei (garda de salt se deblocheaza cand preturile reale se potrivesc; ticul monedei vechi nu mai scrie). In replay, REPLAY mare rosu pulsand in mijlocul radarului. Client, fara repornire (2026-11-29).',
         'b455 v1.7.428 - Mesajele de pe Telegram si de pe telefon arata preturile cu zecimale (nu $1 / SL $0 la monedele ieftine); DSL PL fara bara (2026-11-29).',
         'b454 v1.7.427 - Emailurile poarta antetul nostru de dezabonare (catre pagina de suport), ca o apasare pe Dezabonare sa nu blocheze codurile de login (2026-11-29).',
         'b452 v1.7.426 - Emailul de confirmare arata si adresa scrisa, pentru cazul in care programul de email dezactiveaza butonul (mesaj ajuns in Spam) (2026-11-29).',

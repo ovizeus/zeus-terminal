@@ -15728,3 +15728,8 @@ Operatorul: sters cheile SMTP nefolosite (ramasa cea din .env, `…OsAC9L`) si e
 - Chiar in acele minute, boti incercau parole (`Invalid user pi` …) — acum nu mai au ce ghici.
 - **Revenire:** din consola Hetzner, `mv /etc/ssh/sshd_config.d/00-zeus-hardening.conf /root/` si `systemctl reload ssh`.
 - Ramas: cheia `github-actions-deploy` din `/root/.ssh/authorized_keys` (nefolosita, publicarea automata scoasa in iunie) — astept decizia operatorului.
+
+## 🔒💲 2026-11-29 — b456: pretul blocat in antet (contul uid 2) + REPLAY pe radar
+
+**Raportat de operator:** pe telefonul Mirelei (Honor) antetul arata ~72 pe BTC. **Masurat:** la 19:04 UTC telefonul a trecut de pe SOL (~72) pe BTC; SOL ~72 = valoarea vazuta. **Mecanism (confirmat de test):** un tic intarziat al monedei vechi scrie `S.price`; garda `_isPriceSane` (max 5%) respinge apoi ORICE pret real al monedei noi, la infinit (aceeasi clasa ca bugul din iunie pentru chart, reparat atunci doar pentru istoric). **Reparat:** (1) ascultatorul `market.price` verifica si moneda de ACUM; (2) garda se deblocheaza dupa 5 preturi respinse la rand care se potrivesc intre ele (1%); un tic gresit izolat ramane respins. Test `priceStuckGuard.test.ts`.
+**REPLAY:** cerut de operator — „REPLAY" mare, rosu, pulsand lent in mijlocul radarului (static cu animatii reduse + Focus ON). Test `replayBadge.test.ts`. Client 2.466 verzi, tsc curat. Fara repornire de server.

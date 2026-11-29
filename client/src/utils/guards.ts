@@ -95,6 +95,15 @@ export function resolveDisplayPnlLive(hasLivePrice: boolean, isLive: boolean, se
 // Recovery mode state
 let _recoveryMode = false
 
+// [2026-11-29] b456: deblocarea garzii. Daca pretul TINUT e cel gresit (tic intarziat al monedei vechi
+// dupa o schimbare, cache vechi), garda respingea la infinit fiecare pret real. Cateva preturi respinse
+// LA RAND care se potrivesc intre ele (in 1%) sunt piata reala: al cincilea e acceptat. Un tic gresit
+// izolat ramane respins, iar salturi care nu se potrivesc intre ele nu deblocheaza nimic.
+const _STUCK_AGREE = 0.01
+const _STUCK_RUN = 5
+let _rejRef = 0
+let _rejRun = 0
+
 // Price sanity check
 export function _isPriceSane(newPrice: number): boolean {
   if (!Number.isFinite(newPrice) || newPrice <= 0) return false
@@ -109,9 +118,17 @@ export function _isPriceSane(newPrice: number): boolean {
     maxAllowed = Math.max(0.05, atrPct * 3) // cel putin 5%, mai mare in perioade volatile
   }
   if (pctChange > maxAllowed) {
+    if (_rejRef > 0 && Math.abs(newPrice - _rejRef) / _rejRef <= _STUCK_AGREE) _rejRun++
+    else { _rejRef = newPrice; _rejRun = 1 }
+    if (_rejRun >= _STUCK_RUN) {
+      console.warn(`[SAFETY] Price guard unstuck: ${last} was stale, ${_rejRun} consistent prices around ${newPrice} accepted`)
+      _rejRef = 0; _rejRun = 0
+      return true
+    }
     console.warn(`[SAFETY] Price spike ignored: ${last} → ${newPrice} (${(pctChange * 100).toFixed(1)}% > max ${(maxAllowed * 100).toFixed(1)}%)`)
     return false
   }
+  _rejRef = 0; _rejRun = 0
   return true
 }
 // _isPriceSane — exported, consumers import directly

@@ -119,7 +119,8 @@ function _connectBNBProxy(): void {
   _lastDepthMs = 0
   _bookTimer = setInterval(() => { void _pollBook(sym) }, 3000)
   _proxyUnsubs.push(on('market.price', (msg: any) => {
-    if (msg.symbol !== sym) return
+    // [b456] si moneda de ACUM: un tic al monedei vechi sosit dupa schimbare scria pretul ei
+    if (msg.symbol !== sym || msg.symbol !== w.S.symbol) return
     if (w.ingestPrice(String(msg.price), 'BNB')) {
       // [2026-11-14] Cadrul de pret vine acum din puntea serverului
       // (wsMarketProxy, „fstream-independent"), care NU poarta rata de
