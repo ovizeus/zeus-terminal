@@ -10807,6 +10807,20 @@ migrate('425_byoi_indicators', () => {
     db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_byoi_ind_pubname ON byoi_indicators(name) WHERE visibility = 'public'");
 });
 
+// [b457] Acceptarea riscului pentru chei de bursa REALE (dovada permanenta, nu in jurnalul de audit).
+migrate('440_live_risk_acceptances', () => {
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS live_risk_acceptances (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id     INTEGER NOT NULL,
+            version     TEXT NOT NULL,
+            accepted_at INTEGER NOT NULL,
+            ip          TEXT,
+            exchange    TEXT
+        )`);
+    db.exec('CREATE INDEX IF NOT EXISTS idx_live_risk_user ON live_risk_acceptances(user_id, version)');
+});
+
 // [b450] Confirmarea adresei la inscriere. Conturile de dinainte raman confirmate (DEFAULT 1).
 migrate('439_email_confirm', () => {
     db.exec('ALTER TABLE users ADD COLUMN email_confirmed INTEGER NOT NULL DEFAULT 1');
@@ -12776,6 +12790,9 @@ module.exports = {
         return removed;
     },
     _bdPruneNoTradeSql: _BD_NOTRADE_SQL,
+    // [b457] acceptarea riscului pentru chei reale
+    liveRiskGet: (userId, version) => db.prepare('SELECT * FROM live_risk_acceptances WHERE user_id = ? AND version = ? ORDER BY id DESC LIMIT 1').get(userId, version) || null,
+    liveRiskRecord: (userId, version, ip, exchange, at) => db.prepare('INSERT INTO live_risk_acceptances (user_id, version, accepted_at, ip, exchange) VALUES (?, ?, ?, ?, ?)').run(userId, version, at, ip, exchange),
     // [b450] confirmarea adresei
     setEmailConfirmed: (userId, yes) => db.prepare("UPDATE users SET email_confirmed = ?, updated_at = datetime('now') WHERE id = ?").run(yes ? 1 : 0, userId).changes,
     emailTokenPut: (userId, hash, expiresAt, details) => db.prepare('INSERT OR REPLACE INTO email_confirm_tokens (user_id, token_hash, expires_at, details) VALUES (?, ?, ?, ?)').run(userId, hash, expiresAt, details),

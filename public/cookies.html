@@ -146,76 +146,59 @@
     <div class="container">
         <a href="/login.html" class="back">&larr; Back</a>
         <h1>Cookie Policy</h1>
-        <p class="subtitle">Last updated: April 2026 &mdash; Private Beta v1.1</p>
+        <p class="subtitle">Last updated: 29 November 2026 &mdash; Private Beta v2.0</p>
 
-        <h2>1. What Are Cookies</h2>
-        <p>Cookies are small text files stored on your device by your web browser when you visit a website. They serve
-            various purposes, from keeping you logged in to tracking browsing behavior.</p>
+        <h2>1. What Cookies Are</h2>
+        <p>Cookies are small text files your browser stores for a website. Zeus Terminal uses them only to keep you signed in and to
+            protect the platform.</p>
 
-        <h2>2. Our Cookie Usage</h2>
-        <div class="highlight">
-            <p><strong>Zeus Terminal uses exactly one cookie.</strong></p>
-            <p>It is strictly necessary for authentication. We do not use any analytics, tracking, advertising, or
-                third-party cookies.</p>
-        </div>
-
-        <h2>3. Cookie Details</h2>
+        <h2>2. Our Cookies</h2>
+        <p>All the cookies below are <strong>strictly necessary</strong>. We use no analytics, advertising, tracking or social-media
+            cookies.</p>
         <table>
-            <tr>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Purpose</th>
-                <th>Attributes</th>
-            </tr>
-            <tr>
-                <td><strong>zeus_token</strong></td>
-                <td>Strictly necessary</td>
-                <td>Stores your encrypted session token to keep you authenticated after login. Without this cookie, you
-                    cannot access the platform.</td>
-                <td>httpOnly, Secure, SameSite=Lax</td>
-            </tr>
+            <tr><th>Name</th><th>Set by</th><th>Purpose</th><th>Duration</th></tr>
+            <tr><td>zeus_token</td><td>Zeus Terminal</td><td>Keeps you signed in. httpOnly, Secure, SameSite=Lax.</td><td>Up to 14 days</td></tr>
+            <tr><td>zeus_uid</td><td>Zeus Terminal</td><td>Tells the app which account is signed in on this device (your account number only, no secret). Secure, SameSite=Lax.</td><td>Up to 14 days</td></tr>
+            <tr><td>__cf_bm</td><td>Cloudflare</td><td>Bot protection: tells real visitors apart from automated traffic.</td><td>About 30 minutes</td></tr>
+            <tr><td>cf_clearance</td><td>Cloudflare</td><td>Remembers that your browser passed a security check, so you are not asked again.</td><td>While the check is valid</td></tr>
+            <tr><td>CF_Authorization</td><td>Cloudflare Access</td><td>Only on the administration address, for staff: proves the extra administration login.</td><td>Up to 24 hours</td></tr>
         </table>
+        <p>On the sign-in, registration and password-reset pages, Cloudflare Turnstile runs an invisible anti-bot check. It exists only to
+            stop automated abuse and is not used for advertising.</p>
 
-        <h2>4. Local Storage &amp; Similar Technologies</h2>
-        <p>In addition to the single authentication cookie above, Zeus Terminal stores a small amount of
-            user-interface state in your browser's <strong>localStorage</strong>. These entries are stored exclusively
-            on your device, are never transmitted to any server, and are not used for tracking, profiling, or
-            analytics. They include:</p>
+        <h2>3. Local Storage</h2>
+        <p>The app also keeps some settings in your browser's local storage, on your device only. They are never used for tracking or
+            profiling. Examples:</p>
         <ul>
-            <li>UI theme preference (e.g., <code>zeus_theme</code>)</li>
-            <li>Layout, panel, and per-user widget configuration</li>
-            <li>Temporary form / session helpers</li>
+            <li>theme, layout, chart and panel settings, the coin last open on the chart;</li>
+            <li>the invitation code from an invitation link, until you register;</li>
+            <li>the PIN-lock state and temporary helpers for forms.</li>
         </ul>
-        <p>You can clear localStorage at any time through your browser's site-data settings. Doing so will reset your
-            UI preferences but will not log you out unless you also clear cookies.</p>
+        <p>Clearing your site data resets these preferences.</p>
 
-        <h2>5. What We Do NOT Use</h2>
+        <h2>4. What We Do Not Use</h2>
         <ul>
-            <li>No analytics cookies (e.g., Google Analytics)</li>
-            <li>No tracking or profiling cookies</li>
-            <li>No advertising or remarketing cookies</li>
-            <li>No third-party cookies of any kind</li>
-            <li>No social media pixels or widgets</li>
-            <li>No fingerprinting or similar tracking technologies</li>
+            <li>No analytics (for example Google Analytics)</li>
+            <li>No advertising or remarketing</li>
+            <li>No tracking or profiling across websites</li>
+            <li>No social-media pixels or widgets</li>
+            <li>No fingerprinting for tracking</li>
         </ul>
 
-        <h2>6. Why No Consent Banner</h2>
-        <p>Under GDPR and the ePrivacy Directive, strictly necessary cookies — those essential for a service explicitly
-            requested by the user (such as authentication) — are <strong>exempt from consent requirements</strong>.
-            Since our only cookie falls into this category, no cookie consent banner is required or displayed.</p>
+        <h2>5. Why There Is No Consent Banner</h2>
+        <p>Under the GDPR and the ePrivacy Directive, cookies that are strictly necessary for a service you request (signing in) or for
+            its security do not need consent. Every cookie we use falls into these categories.</p>
 
-        <h2>7. Managing Cookies</h2>
-        <p>You can delete or block cookies through your browser settings at any time. Note that blocking the
-            <strong>zeus_token</strong> cookie will prevent you from logging into Zeus Terminal.
-        </p>
+        <h2>6. Managing Cookies</h2>
+        <p>You can block or delete cookies in your browser settings. Blocking the Zeus Terminal or Cloudflare cookies will stop you from
+            signing in or passing the security check.</p>
 
-        <h2>8. Changes</h2>
-        <p>If we ever introduce additional cookies (for example, for analytics or preferences), this policy will be
-            updated accordingly and consent will be obtained where required by law.</p>
+        <h2>7. Changes</h2>
+        <p>If we ever add cookies that are not strictly necessary, we will update this policy and ask for your consent first where the
+            law requires it.</p>
 
-        <h2>9. Contact</h2>
-        <p>Questions about our cookie usage: <a href="mailto:support@zeus-terminal.com">support@zeus-terminal.com</a>
-        </p>
+        <h2>8. Contact</h2>
+        <p>Questions about cookies: <a href="mailto:support@zeus-terminal.com">support@zeus-terminal.com</a></p>
 
         <div class="legal-footer">
             <a href="/terms.html">Terms of Service</a>

@@ -121,6 +121,7 @@ export const useMultiExchangeStore = create<MultiExchangeState>((set, get) => ({
   },
 
   saveAccount: async (exchange, apiKey, apiSecret, mode) => {
+    const extra: Record<string, string> = {}
     let r = await _postJson('/api/exchange/save', { exchange, apiKey, apiSecret, mode })
     // [2026-11-27] cont cu 2FA: serverul cere codul din aplicatie → il intrebam O data si retrimitem
     if (r && !r.ok && r.code === 'TOTP_REQUIRED') {
@@ -130,7 +131,18 @@ export const useMultiExchangeStore = create<MultiExchangeState>((set, get) => ({
         text: { label: 'Code from your authenticator app', placeholder: '000000', maxLength: 11 },
       })
       const code = String(ans.text || '').replace(/\s/g, '')
-      if (ans.confirmed && code) r = await _postJson('/api/exchange/save', { exchange, apiKey, apiSecret, mode, totpCode: code })
+      if (ans.confirmed && code) { extra.totpCode = code; r = await _postJson('/api/exchange/save', { exchange, apiKey, apiSecret, mode, ...extra }) }
+    }
+    // [2026-11-29] b457: chei REALE — riscul spus in cuvinte clare; numai „I accept the risk" retrimite
+    if (r && !r.ok && r.code === 'LIVE_RISK_REQUIRED' && r.version) {
+      const ans = await appConfirm({
+        title: 'Real-money trading', tone: 'danger', confirmLabel: 'I accept the risk', cancelLabel: 'Cancel',
+        body: 'These keys trade with REAL money on your own exchange account. Zeus Terminal is experimental beta software: '
+          + 'AutoTrade can open and close positions on its own, and software errors, outages or exchange problems can cause losses, '
+          + 'including the loss of everything on that account. You alone decide to trade and you alone bear every loss. '
+          + 'Never enable withdraw permission on these keys. By accepting, you confirm you have read and accept the Terms of Service (section 2.5).',
+      })
+      if (ans.confirmed) r = await _postJson('/api/exchange/save', { exchange, apiKey, apiSecret, mode, ...extra, liveRiskAccepted: String(r.version) })
     }
     if (r.ok) {
       set((s) => ({

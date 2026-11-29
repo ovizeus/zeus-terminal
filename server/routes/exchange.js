@@ -211,6 +211,17 @@ router.post('/save', async (req, res) => {
         // same exchange + same mode → allowed (re-verify/update path)
     }
 
+    // [b457] chei REALE: intai acceptarea explicita a riscului (Termeni 2.5), cu dovada pastrata
+    if (safeMode === 'live') {
+        const _lr = require('../services/liveRisk').check(req.user.id, req.body && req.body.liveRiskAccepted, req.ip, exName);
+        if (!_lr.ok) {
+            db.auditLog(req.user.id, 'EXCHANGE_SAVE_BLOCKED', { code: 'LIVE_RISK_REQUIRED', exchange: exName }, req.ip);
+            return res.status(428).json({ ok: false, code: 'LIVE_RISK_REQUIRED', version: _lr.version,
+                error: 'Real-money trading needs your explicit acceptance of the risk first.' });
+        }
+        if (_lr.recorded) db.auditLog(req.user.id, 'LIVE_RISK_ACCEPTED', { version: require('../services/liveRisk').VERSION, exchange: exName }, req.ip);
+    }
+
     let balanceInfo;
     try {
         balanceInfo = await _testKeys(exName, cleanKey, cleanSecret, safeMode);

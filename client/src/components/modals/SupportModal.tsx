@@ -71,15 +71,15 @@ export function SupportModal({ visible, onClose }: Props) {
 
         <div className="msec">BEFORE YOU WRITE</div>
         <div style={{fontSize:'10px',color:'#9a8cb8',lineHeight:1.8}}>
-          • New accounts need manual admin approval — it can take a little while.<br/>
-          • For 2FA / verification emails, check your spam / junk folder.<br/>
-          • For exchange API issues, verify your key permissions + IP whitelist.<br/>
+          • New accounts confirm their email first, then wait for manual admin approval.<br/>
+          • For sign-in codes and confirmation emails, check your spam / junk folder.<br/>
+          • Exchange keys: trading permission only, never withdrawal. Check permissions + IP whitelist.<br/>
           • A hard refresh (fully close &amp; reopen Zeus) clears most temporary glitches.
         </div>
 
         <div className="msec">SAFETY</div>
         <div style={{fontSize:'10px',color:'#9a8cb8',lineHeight:1.6}}>
-          We will <b style={{color:'#d9c7ff'}}>never</b> ask for your password, 2FA codes, or exchange API secrets by email.
+          We will <b style={{color:'#d9c7ff'}}>never</b> ask for your password, sign-in or backup codes, or exchange API secrets. Every Zeus email shows your anti-phishing code — no code, not us.
         </div>
 
         <div style={{marginTop:'14px',display:'flex',gap:'14px',flexWrap:'wrap',fontSize:'10px'}}>

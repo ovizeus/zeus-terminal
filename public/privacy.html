@@ -134,195 +134,131 @@
     <div class="container">
         <a href="/login.html" class="back">&larr; Back</a>
         <h1>Privacy Policy</h1>
-        <p class="subtitle">Last updated: April 2026 &mdash; Private Beta v1.1</p>
+        <p class="subtitle">Last updated: 29 November 2026 &mdash; Private Beta v2.0</p>
 
         <h2>1. Controller</h2>
-        <p>Zeus Terminal (<strong>zeus-terminal.com</strong>) is operated as a personal, non-commercial software project
-            by <strong>Mihut Ovidiu</strong> (natural person), Romania. There is no registered company entity behind
-            the platform during the private beta.</p>
-        <p>Contact: <a href="mailto:support@zeus-terminal.com">support@zeus-terminal.com</a></p>
+        <p>Zeus Terminal (<strong>zeus-terminal.com</strong> and the Zeus Terminal Android app) is operated as a personal, non-commercial
+            software project by <strong>Mihut Ovidiu</strong> (natural person), Romania, who is the controller of your personal data.
+            There is no registered company behind the platform during the private beta.</p>
+        <p>Contact: <a href="mailto:support@zeus-terminal.com">support@zeus-terminal.com</a> or the Support chat inside the app.</p>
 
         <h2>2. Scope</h2>
-        <p>This policy describes how Zeus Terminal collects, processes, stores, and protects personal data in the
-            context of a <strong>private, invite-only beta</strong> platform. Zeus Terminal is not publicly accessible —
-            access requires administrator approval, which is currently not being granted to new applicants.</p>
+        <p>This policy explains what personal data Zeus Terminal collects, why, with whom it is shared, how long it is kept and what your
+            rights are. Zeus Terminal is a <strong>private, invite-only beta</strong>: anyone can request an account, but each request
+            must be confirmed by email and is approved manually.</p>
 
         <h2>3. Data We Collect</h2>
         <table>
-            <tr>
-                <th>Category</th>
-                <th>Data</th>
-                <th>Purpose</th>
-            </tr>
-            <tr>
-                <td><strong>Account data</strong></td>
-                <td>Email address, hashed password</td>
-                <td>Authentication, account management, admin approval</td>
-            </tr>
-            <tr>
-                <td><strong>Authentication &amp; session</strong></td>
-                <td>JWT session token (httpOnly cookie), 2FA codes (temporary, email-based), optional secondary PIN (bcrypt-hashed)</td>
-                <td>Secure login, session management, identity verification, secondary authorization for sensitive actions</td>
-            </tr>
-            <tr>
-                <td><strong>Exchange credentials</strong></td>
-                <td>API keys (encrypted at rest with AES-256-GCM)</td>
-                <td>Connecting to your exchange account per your configuration</td>
-            </tr>
-            <tr>
-                <td><strong>Telegram alert config (optional)</strong></td>
-                <td>Telegram bot token (encrypted at rest with AES-256-GCM) and Telegram chat ID, only if you enable the alert feature</td>
-                <td>Sending platform alerts to your private Telegram chat at your request. Disabled by default.</td>
-            </tr>
-            <tr>
-                <td><strong>Security &amp; auth telemetry</strong></td>
-                <td>Login attempts (timestamp, IP, outcome), recent password hash history (anti-reuse), audit log of sensitive actions, last-active timestamp</td>
-                <td>Brute-force prevention, password reuse prevention, security forensics, abuse investigation</td>
-            </tr>
-            <tr>
-                <td><strong>Consent record</strong></td>
-                <td>Timestamp and version of Terms / Privacy / Risk Disclaimer accepted at registration</td>
-                <td>Demonstrating informed consent under GDPR Art. 7 (planned: persisted at next platform update)</td>
-            </tr>
-            <tr>
-                <td><strong>Technical / device / log</strong></td>
-                <td>IP address, browser user-agent, request timestamps</td>
-                <td>Security, rate limiting, abuse prevention, troubleshooting</td>
-            </tr>
-            <tr>
-                <td><strong>Platform-generated data</strong></td>
-                <td>Demo trading positions and history, simulated PnL, signal history, configuration preferences, regime/state snapshots, optional user-authored notes on positions</td>
-                <td>Platform operation, feature delivery, your personal review of platform behavior</td>
-            </tr>
-            <tr>
-                <td><strong>Support communications</strong></td>
-                <td>Email content when you contact support</td>
-                <td>Responding to your inquiry, troubleshooting</td>
-            </tr>
+            <tr><th>Category</th><th>Data</th><th>Purpose</th></tr>
+            <tr><td>Account</td><td>Email address, password hash (bcrypt), role and access level, approval and email-confirmation status</td>
+                <td>Creating and managing your account</td></tr>
+            <tr><td>Profile (optional)</td><td>Display name, username, avatar, accent colour, tagline; your invitation code and who invited you</td>
+                <td>Showing your profile in the app; invitations</td></tr>
+            <tr><td>Account request</td><td>IP address, country (derived from your network by our network provider), device and browser, time of the request</td>
+                <td>Reviewing your request; this summary is emailed to the administrator</td></tr>
+            <tr><td>Sign-in &amp; security</td><td>Session cookies; email sign-in codes; authenticator-app secret (encrypted) and backup codes (hashed); passkeys (public key and device name only); optional PIN (hashed); anti-phishing word; email-confirmation links (stored hashed); recent password hashes; sign-in attempts and a security log (time, IP, device, result)</td>
+                <td>Secure sign-in, preventing password reuse and break-ins, alerting you to sign-ins from new places, investigating abuse</td></tr>
+            <tr><td>Consent records</td><td>Date, time and version of the Terms accepted at registration; acceptance of real-money trading risk (date, time, Terms version, IP address, exchange)</td>
+                <td>Proving what you accepted and when</td></tr>
+            <tr><td>Exchange connection</td><td>Exchange API keys and secrets (encrypted, AES-256-GCM); account balance read when the keys are checked</td>
+                <td>Connecting to your exchange account and trading on your instructions</td></tr>
+            <tr><td>Trading &amp; platform data</td><td>Demo and real positions and their history, results, signals and automated decision logs, settings, journal notes and ratings</td>
+                <td>Running the features you use and letting you review them</td></tr>
+            <tr><td>Notifications (optional)</td><td>Telegram bot token (encrypted) and chat ID; phone-notification registration and preferences; news-alert preferences</td>
+                <td>Sending the alerts you turned on</td></tr>
+            <tr><td>AI assistant (optional)</td><td>Questions you type to the OMEGA assistant and the market context sent with them</td>
+                <td>Generating the answer</td></tr>
+            <tr><td>Support</td><td>Messages in the in-app Support chat and emails you send us</td>
+                <td>Answering you and fixing problems</td></tr>
+            <tr><td>Technical</td><td>IP address, browser user agent, app version and platform, request logs</td>
+                <td>Security, rate limiting, troubleshooting</td></tr>
         </table>
-        <p><em>Note: during the private beta the platform operates exclusively in DEMO mode. No real funds, real
-            balances, real trades, or real-money PnL are stored.</em></p>
+        <p>We do not collect identity documents, payment card data or biometric data. Passkeys and fingerprint or face unlock stay on your
+            device; we only receive a public key.</p>
 
-        <h2>4. Legal Basis for Processing</h2>
+        <h2>4. Legal Basis</h2>
         <ul>
-            <li><strong>Contract performance:</strong> Processing necessary to provide you access to the platform and
-                its features (account data, session, exchange credentials, platform-generated data).</li>
-            <li><strong>Legitimate interest:</strong> Security logging, rate limiting, abuse prevention, and platform
-                improvement.</li>
-            <li><strong>Consent:</strong> Where separately obtained for any specific processing not covered above.</li>
+            <li><strong>Contract</strong> (GDPR Art. 6(1)(b)): providing your account and the features you use, including exchange
+                connections and notifications you turn on.</li>
+            <li><strong>Legitimate interests</strong> (Art. 6(1)(f)): security, abuse prevention, reviewing account requests, keeping
+                evidence of accepted terms and risk, backups and troubleshooting.</li>
+            <li><strong>Legal obligation</strong> (Art. 6(1)(c)): where the law requires us to keep or disclose data.</li>
         </ul>
 
-        <h2>5. How We Use Your Data</h2>
+        <h2>5. Who Receives Data (Processors &amp; Recipients)</h2>
+        <p>We never sell or rent your data and never use it for advertising. Data is shared only as needed for the service:</p>
+        <table>
+            <tr><th>Recipient</th><th>Role</th><th>Data involved</th></tr>
+            <tr><td>Hetzner Online GmbH (Germany)</td><td>Server hosting (Nuremberg, Germany)</td><td>All platform data, stored on the server</td></tr>
+            <tr><td>Cloudflare, Inc. (USA, global network)</td><td>Network, encryption, DDoS and bot protection (including the Turnstile check), protection of the administration area, routing of emails sent to support@</td>
+                <td>IP address, device data and the traffic between you and the platform</td></tr>
+            <tr><td>Brevo (Sendinblue SAS, France)</td><td>Sending account emails (sign-in codes, confirmations, notices)</td><td>Your email address and the email content</td></tr>
+            <tr><td>Google LLC (Google Drive)</td><td>Storage of nightly backups</td><td>Backups encrypted on our server before upload; Google cannot read them</td></tr>
+            <tr><td>Groq, Inc. (USA)</td><td>AI model that writes OMEGA answers</td><td>The text of your question and market context; not your email or account details</td></tr>
+            <tr><td>Your exchange (Binance or Bybit)</td><td>Executing what you instruct, with your keys</td><td>Your API key and the requests sent with it</td></tr>
+            <tr><td>Telegram (only if you enable it)</td><td>Delivering your alerts</td><td>Alert messages, to your own bot and chat</td></tr>
+            <tr><td>Have I Been Pwned (Pwned Passwords)</td><td>Checking whether a new password appears in known data breaches</td><td>Only the first 5 characters of a hash of the password, never the password</td></tr>
+        </table>
+        <p>The administrator receives your account-request summary (email address, time, country, IP address, device) by email and
+            Telegram. Authorities may receive data where the law requires it.</p>
+
+        <h2>6. International Transfers</h2>
+        <p>The platform and its data are hosted in Germany. Some providers above (Cloudflare, Groq, Google) are based in or may process
+            data in the United States or other countries outside the EEA. Such transfers rely on the safeguards these providers offer,
+            such as the EU&ndash;U.S. Data Privacy Framework or the European Commission's Standard Contractual Clauses.</p>
+
+        <h2>7. Security</h2>
         <ul>
-            <li>Authenticate your identity and manage your session</li>
-            <li>Process account approval requests</li>
-            <li>Connect to exchange APIs per your configuration</li>
-            <li>Deliver platform features (analytics, signals, monitoring)</li>
-            <li>Maintain security through audit logs and rate limiting</li>
-            <li>Investigate and prevent abuse or unauthorized access</li>
-            <li>Troubleshoot technical issues</li>
-            <li>Respond to support requests</li>
-            <li>Improve platform stability and performance</li>
-            <li>Comply with applicable legal obligations</li>
+            <li>All connections are encrypted (TLS); the server accepts web traffic only through Cloudflare and server access only with
+                cryptographic keys.</li>
+            <li>Passwords are hashed with bcrypt; exchange keys, the Telegram token and the authenticator secret are encrypted with
+                AES-256-GCM.</li>
+            <li>Sign-in needs a second step (email code, authenticator app or passkey); new sign-in locations and security changes are
+                reported to you by email.</li>
+            <li>Rate limits and bot protection guard sign-in, registration and password reset; the administration area sits on a separate
+                address with an extra login.</li>
+            <li>Backups are encrypted before they leave the server.</li>
         </ul>
 
-        <h2>6. Data Sharing &amp; Sub-Processors</h2>
-        <p>Zeus Terminal does <strong>not</strong> sell, rent, share, or disclose your personal data to third parties
-            for marketing or any other commercial purpose.</p>
-        <p>Your data may be transmitted to the following categories of third parties only to the extent strictly
-            necessary to deliver a feature you have configured or under legal obligation:</p>
+        <h2>8. How Long We Keep Data</h2>
         <ul>
-            <li><strong>Exchange API endpoints:</strong> When you connect API keys, requests are made directly from the
-                platform to your configured exchange (currently Binance Futures; Bybit support is planned). Zeus Terminal
-                acts as an intermediary executing your instructions.</li>
-            <li><strong>Email delivery (SMTP) provider:</strong> Used to send 2FA login codes and operational
-                notifications to the email address you registered with. Email content is limited to authentication codes
-                and account-status messages.</li>
-            <li><strong>Telegram (Telegram Messenger Inc. / Telegram FZ-LLC):</strong> Used <em>only</em> if you
-                voluntarily configure a Telegram bot token + chat ID inside the platform. In that case alert messages
-                are transmitted to Telegram's API. You can disable this at any time by removing your bot token from
-                the platform.</li>
-            <li><strong>Infrastructure provider:</strong> The platform runs on a single hosted server located within
-                the European Union. The provider processes data solely as part of service delivery (storage, network).</li>
-            <li><strong>Legal obligation:</strong> Where required by applicable law, court order, or competent
-                regulatory authority.</li>
+            <li><strong>Account, profile, exchange keys, notification settings, trading history, journal and support messages:</strong>
+                while your account exists. Keys and tokens are deleted as soon as you remove them.</li>
+            <li><strong>Session cookies:</strong> up to 14 days, renewed while you use the app.</li>
+            <li><strong>Email sign-in codes:</strong> 5 minutes. <strong>Email-confirmation links:</strong> 24 hours, deleted once used.</li>
+            <li><strong>Security log</strong> (sign-ins, failed attempts, sensitive actions): 90 days. <strong>Rate-limit counters:</strong> minutes to hours.</li>
+            <li><strong>Recent password hashes:</strong> the last few, to block reuse.</li>
+            <li><strong>Automated decision logs:</strong> 30 to 365 days depending on type; those linked to a trade stay with the trade.</li>
+            <li><strong>Consent and real-money risk records:</strong> while your account exists and afterwards for as long as a legal claim
+                about them is possible (generally 3 years under Romanian law).</li>
+            <li><strong>Backups:</strong> encrypted copies on a short rolling basis (offsite copies up to 14 days), then overwritten.</li>
         </ul>
 
-        <h2>7. Data Storage &amp; Security</h2>
-        <ul>
-            <li>Data is stored on secured European servers.</li>
-            <li>Exchange API keys are encrypted at rest using AES-256.</li>
-            <li>Passwords are hashed with bcrypt (never stored in plaintext).</li>
-            <li>All connections use TLS encryption.</li>
-            <li>Authentication uses httpOnly, secure, sameSite cookies.</li>
-            <li>Rate limiting and brute-force protections are enforced on all authentication endpoints.</li>
-            <li>Two-factor authentication (email-based) is required for login.</li>
-        </ul>
-
-        <h2>8. Data Retention</h2>
-        <ul>
-            <li><strong>Account data</strong> (email, hashed password, role, approval status): retained while your
-                account is active.</li>
-            <li><strong>Session token (zeus_token cookie):</strong> typically up to 7 days, refreshed on activity.</li>
-            <li><strong>2FA codes:</strong> 5 minutes; deleted automatically after use or expiry.</li>
-            <li><strong>Login attempts log:</strong> approximately 90 days, for brute-force / abuse forensics.</li>
-            <li><strong>Password history:</strong> recent password hashes are retained to prevent reuse during
-                password change.</li>
-            <li><strong>Audit log of sensitive actions:</strong> approximately 12 months.</li>
-            <li><strong>Demo trading history:</strong> retained while account is active so you can review platform
-                behavior; may be pruned periodically beyond a reasonable rolling window.</li>
-            <li><strong>Encrypted exchange API keys / Telegram bot token:</strong> retained until you remove them or
-                close your account.</li>
-            <li>You may request deletion of your account and associated data at any time by contacting support.
-                Backups may retain data for a short additional period before being overwritten by retention policy.</li>
-        </ul>
-
-        <h2>9. Cookies</h2>
-        <p>Zeus Terminal uses a single cookie:</p>
-        <ul>
-            <li><strong>zeus_token</strong> — a strictly necessary authentication cookie (httpOnly, secure,
-                sameSite:lax). It contains your encrypted session token and is required for the platform to function. It
-                is not used for tracking or analytics.</li>
-        </ul>
-        <p>No third-party cookies, tracking pixels, analytics scripts, or advertising technologies are used. For
-            details, see our <a href="/cookies.html">Cookie Policy</a>.</p>
+        <h2>9. Cookies &amp; Local Storage</h2>
+        <p>We use only strictly necessary cookies (sign-in and security) and local storage for app preferences. No analytics, advertising
+            or tracking. Details: <a href="/cookies.html">Cookie Policy</a>.</p>
 
         <h2>10. Your Rights</h2>
-        <p>Subject to applicable law, you may have the right to:</p>
-        <ul>
-            <li><strong>Access</strong> your personal data and receive a copy</li>
-            <li><strong>Rectify</strong> inaccurate or incomplete data</li>
-            <li><strong>Erase</strong> your personal data ("right to be forgotten")</li>
-            <li><strong>Restrict</strong> processing in certain circumstances</li>
-            <li><strong>Object</strong> to processing based on legitimate interest</li>
-            <li><strong>Data portability</strong> — receive your data in a structured, machine-readable format</li>
-            <li><strong>Withdraw consent</strong> where processing is based on consent</li>
-        </ul>
-        <p>To exercise any of these rights, contact <a
-                href="mailto:support@zeus-terminal.com">support@zeus-terminal.com</a>. Requests will be handled in
-            accordance with applicable law.</p>
+        <p>Under the GDPR you can ask to access, correct, delete or receive a copy of your data, to restrict processing, and you can
+            object to processing based on legitimate interests. You can close your account from the app's settings or by writing to
+            <a href="mailto:support@zeus-terminal.com">support@zeus-terminal.com</a> from your registered address. We answer within one
+            month. Some records (for example accepted terms and risk) may be kept for the period in section 8 where we need them to
+            establish or defend legal claims.</p>
 
-        <h2>11. International Transfers</h2>
-        <p>Your data is processed and stored on European servers. If data is transferred outside the European Economic
-            Area in the future, appropriate safeguards will be implemented in accordance with applicable data protection
-            law.</p>
+        <h2>11. Children</h2>
+        <p>Zeus Terminal is not for anyone under 18. We do not knowingly collect data from minors.</p>
 
-        <h2>12. Children</h2>
-        <p>Zeus Terminal is not intended for individuals under the age of 18. We do not knowingly collect data from
-            minors.</p>
+        <h2>12. Changes to This Policy</h2>
+        <p>We will update this policy when the platform changes. Material changes will be announced in the app or by email.</p>
 
-        <h2>13. Changes to This Policy</h2>
-        <p>This Privacy Policy may be updated from time to time. Continued use of the platform after changes constitutes
-            acceptance. Material changes will be communicated where reasonably practicable.</p>
+        <h2>13. Complaints</h2>
+        <p>You can complain to a data protection authority, in particular in the EU country where you live or work. In Romania this is
+            the ANSPDCP (<a href="https://www.dataprotection.ro" rel="noopener">dataprotection.ro</a>). We would appreciate the chance to
+            resolve your concern first.</p>
 
-        <h2>14. Supervisory Authority</h2>
-        <p>If you believe your data protection rights have been violated, you have the right to lodge a complaint with a
-            supervisory authority, in particular in the EU Member State of your habitual residence, place of work, or
-            place of the alleged infringement.</p>
-
-        <h2>15. Contact</h2>
-        <p>For any privacy-related inquiries or requests: <a
-                href="mailto:support@zeus-terminal.com">support@zeus-terminal.com</a></p>
+        <h2>14. Contact</h2>
+        <p>Privacy questions and requests: <a href="mailto:support@zeus-terminal.com">support@zeus-terminal.com</a> or the Support chat in
+            the app.</p>
 
         <div class="legal-footer">
             <a href="/terms.html">Terms of Service</a>

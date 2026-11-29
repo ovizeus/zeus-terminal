@@ -11,7 +11,7 @@ import './login.css'
 // [Task 1A 2026-05-28] Terms consent version sent with registration.
 // Server (auth.js) persists this for GDPR Art. 7 demonstrability. Bump when
 // legal pages (terms.html / privacy.html / cookies.html) materially change.
-const TERMS_VERSION = '1.0'
+const TERMS_VERSION = '2026-11-29-v2.0'
 
 /* ── SVG icons for password eye toggle ── */
 const EYE_SVG = (
