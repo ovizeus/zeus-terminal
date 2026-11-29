@@ -93,8 +93,7 @@ router.get('/', (req, res) => {
             if (seqs.length) {
                 const RC = require('../services/radarCapture');
                 const meta = new Map();
-                const q = db.db.prepare(`SELECT linked_seq, data FROM brain_decisions WHERE user_id = ? AND linked_seq IN (${seqs.map(() => '?').join(',')}) ORDER BY ts ASC`);
-                for (const r of q.all(userId, ...seqs)) {
+                for (const r of db.bdMetaBySeqs(userId, seqs)) {
                     let d = null; try { d = JSON.parse(r.data); } catch (_) { continue; }
                     meta.set(Number(r.linked_seq), {
                         conf: Number.isFinite(+d.confScore) ? +d.confScore : null,

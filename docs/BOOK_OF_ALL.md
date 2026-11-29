@@ -15618,3 +15618,11 @@ Verificat in baza: 1 passkey pe contul de admin (uid 1). Codul anti-phishing **n
 **Teste:** `brain-prune-no-trade-index.test.js` (3; 2 picau inainte), server 11.276 verzi. Revenire: `DROP INDEX idx_bd_notrade_ts` + tag `pre-b446-prune`.
 **Ramas mic:** `mlAuditPrune` sterge intr-o singura instructiune (~2 s de scanare).
 **Confirmat pe viu** (04:03:17 UTC): curatarea a sters 2.905 NO_TRADE + 736 blocked; cea mai lunga tacere din jurnal de la pornire 11 s (inainte 46–90 s), fara GLOBAL HALT.
+
+## 🔌✅ 2026-11-29 — b447: aplicatia ramanea pe CONNECTING (Journal oprea serverul ~28 s)
+
+**Raportat** cu poza de pe telefon. **Masurat:** cererea locala catre server nu raspundea in 10 s; din 11:17:51 serverul statea in reprize de 27–29 s, cat timp aplicatia era deschisa.
+**Cauza** (cronometrata, citire in proces separat): metadatele de intrare din `GET /api/journal` (`user_id=? AND linked_seq IN (...) ORDER BY ts`) mergeau pe `idx_bd_user_ts` = toate deciziile contului: **27.275 ms**. Pe `idx_bd_linked`: **13 ms**. better-sqlite3 e sincron, deci totul sta.
+**Vechime:** din b391 (20 nov); in jurnale apare si pe 24–28 nov (pana la 41 s). Nu vine de la b446.
+**Reparat:** `database.bdMetaBySeqs` cu `INDEXED BY idx_bd_linked`, folosit de `routes/journal.js`. Test `journal-entry-meta-index.test.js` (3; picau inainte). Tag `pre-b447-journal`.
+**Greseala mea in timpul lucrului:** oprind o suita de teste pornita prea devreme, `kill` a ajuns la PID 1 (procesul parinte era deja orfan). Pentru systemd, SIGTERM = re-executare (11:22:02); serviciile au ramas active, Zeus nerepornit. **Regula:** inainte de `kill` pe un PPID verifica sa nu fie 1.

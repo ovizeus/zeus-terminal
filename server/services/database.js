@@ -10817,6 +10817,12 @@ const _BD_NOTRADE_SQL = `DELETE FROM brain_decisions WHERE rowid IN (
         SELECT rowid FROM brain_decisions ${_BD_NOTRADE_HINT}
          WHERE final_tier = 'NO_TRADE' AND linked_seq IS NULL AND ts < ? LIMIT ?)`;
 
+// [2026-11-29] Metadatele de intrare pentru Journal. INDEXED BY idx_bd_linked: fara el, din cauza lui
+// ORDER BY ts, planificatorul lua idx_bd_user_ts = toate deciziile contului (27 s cu serverul oprit,
+// aplicatia ramanea pe CONNECTING). Pe numarul tranzactiei: 13 ms. user_id ramane filtru.
+const _bdMetaBySeqsSql = (n) => `SELECT linked_seq, data FROM brain_decisions INDEXED BY idx_bd_linked
+      WHERE user_id = ? AND linked_seq IN (${new Array(n).fill('?').join(',')}) ORDER BY ts ASC`;
+
 const _stmts = {
     findByEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
     findById: db.prepare('SELECT * FROM users WHERE id = ?'),
@@ -12758,6 +12764,8 @@ module.exports = {
         return removed;
     },
     _bdPruneNoTradeSql: _BD_NOTRADE_SQL,
+    _bdMetaBySeqsSql,
+    bdMetaBySeqs: (userId, seqs) => (seqs.length ? db.prepare(_bdMetaBySeqsSql(seqs.length)).all(userId, ...seqs) : []),
     // [AUDIT-F1 2026-06-11] ml_influence_audit retention — keep 30 days.
     mlAuditPrune: (now = Date.now()) => _stmts.mlAuditPruneOld.run(now - 30 * 86400000).changes,
     // [AUDIT-F2 2026-06-11] brain_parity_log retention — keep 60 days.

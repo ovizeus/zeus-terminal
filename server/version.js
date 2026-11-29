@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.420',
-    build: 446,
+    version: '1.7.421',
+    build: 447,
     date: '2026-11-29',
     changelog: [
+        'b447 v1.7.421 - Aplicatia nu mai ramane pe CONNECTING la deschidere: Journal cauta datele de intrare citind toate deciziile contului (27 s masurate, serverul oprit in tot acest timp); acum cauta dupa numarul tranzactiei (13 ms). Exista din b391 (2026-11-29).',
         'b446 v1.7.420 - Serverul nu mai ingheata 46-90 s dupa fiecare repornire si o data pe zi: curatarea istoricului NO_TRADE parcurgea aproape toata tabela (48 s masurate); index partial nou si interogare care il foloseste, regula de stergere neschimbata (server), 2026-11-29.',
         'b445 v1.7.419 - Lacatul de PIN nu se mai ridica atunci cand serverul nu raspunde (cerere refuzata de limita, retea). Starea necunoscuta pastreaza lacatul si semnul de pe dispozitiv si se intreaba din nou de cel mult 4 ori (client), 2026-11-28.',
         'b444 v1.7.418 - Butonul Sign in with a passkey se vede, raportat de operator cu poza de pe telefon. Mostenea textul inchis #080c14 al butonului principal, dar cu fundal transparent: text inchis pe fundal inchis. Acum are clasa proprie passkey-btn, cu text si rama turcoaz, in ambele pagini de login (login.html si LoginPage React). Test nou care pica fara reparatie, 2026-11-28.',
