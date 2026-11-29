@@ -15669,3 +15669,7 @@ In loc de smtp.gmail.com cu adresa @gmail.com (proba de inscriere ajunsese in Sp
 Cerut de operator („da pune al nostru"). Brevo punea „Dezabonare" pe emailuri; apasarea putea bloca si codurile de login. `mailHeaders()` → `List-Unsubscribe: <…/support.html>` pe toate cele 3 cai (fara one-click). **Neconfirmat** daca Brevo il pastreaza: proba trimisa 13:27 UTC, operatorul verifica antetele (NU apasa butonul). Test `mail-unsubscribe-header.test.js`.
 
 **b454 confirmat pe viu** (antetele din Tuta): DKIM/DMARC/SPF pass, `List-Unsubscribe` e al nostru; Brevo adauga `List-Unsubscribe-Post: One-Click`, dar POST pe support.html nu face nimic. Ramas in Brevo: stersul cheilor nefolosite + expeditorul vechi, apoi blocarea pe IP.
+
+## 🔒 2026-11-29 — Brevo inchis pe IP-ul serverului
+
+Operatorul: sters cheile SMTP nefolosite (ramasa cea din .env, `…OsAC9L`) si expeditorul proton; autorizat 178.104.64.124 si 2a01:4f8:1c19:bc68::1; blocarea IP pornita pentru SMTP si API. Proba dupa blocare: `250 OK queued` la 13:47 UTC. **Daca serverul isi schimba IP-ul, emailurile se opresc** pana se adauga noua adresa in Brevo › Security › Authorized IPs. De facut cand confirma: revocarea parolei de aplicatie Gmail.
