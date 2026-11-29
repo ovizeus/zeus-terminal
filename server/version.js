@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.424',
-    build: 450,
+    version: '1.7.425',
+    build: 451,
     date: '2026-11-29',
     changelog: [
+        'b451 v1.7.425 - Anuntul limitei zilnice de tranzactii refacut: panou sobru in loc de eticheta galbena, text clar si ora la care se reia (client, fara repornire) (2026-11-29).',
         'b450 v1.7.424 - La inscriere pleaca un email de confirmare; cererea ajunge la admin abia dupa confirmare. ICHNOS pe 16 monede (ZEC, XRP, DOGE, ADA, ATOM etc.), cu mesaj in mijloc pentru celelalte (2026-11-29).',
         'b449 v1.7.423 - La o cerere noua de cont adminul primeste si email cu detalii (adresa, ora, tara, IP, dispozitiv) (2026-11-29).',
         'b448 v1.7.422 - Admin scos din aplicatia principala (iconita si castile apar doar pe subdomeniul de admin, casuta de suport doar acolo; reparata ocolirea portii prin litere mari). Telegram fara mesajele Pending (peste 500 pe zi), pornirea doar la admin, nou: cerere de cont si mesaj de suport (2026-11-29).',

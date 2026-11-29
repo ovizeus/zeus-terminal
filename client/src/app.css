@@ -7762,21 +7762,28 @@ select option {
   animation: ksBlink 1s steps(1,end) infinite;
 }
 
-/* [T-MAXTRADES 2026-06-07] Daily max-trades protection badge + toggle. */
+/* [T-MAXTRADES 2026-06-07] Daily max-trades protection notice.
+   [2026-11-29] b451: panou sobru (fundal inchis, o linie de atentionare), nu eticheta galbena. */
 .mtp-badge {
   position: fixed; top: 44px; left: 50%; transform: translateX(-50%); z-index: 99999;
-  display: flex; align-items: center; gap: 10px;
-  padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+  box-sizing: border-box; width: min(440px, calc(100vw - 24px));
+  display: flex; align-items: center; gap: 14px; padding: 11px 12px 11px 14px;
+  background: #0d141f; border: 1px solid #243246; border-left: 3px solid #c8964a; border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: left;
 }
-.mtp-badge.mtp-on { background: #b9770e; color: #fff; border: 1px solid #ffce7b; }
-.mtp-badge.mtp-off { background: #2c3540; color: #cfe0ff; border: 1px solid #4a6079; }
-.mtp-label { white-space: nowrap; }
+.mtp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mtp-title { color: #e8eef6; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.mtp-detail { color: #8b9bb0; font-size: 11.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .mtp-btn {
-  background: rgba(0,0,0,0.25); color: #fff; border: 1px solid rgba(255,255,255,0.45);
-  border-radius: 5px; padding: 2px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+  flex: none; min-height: 34px; max-width: 118px; padding: 6px 12px;
+  background: transparent; color: #d7e0ec; border: 1px solid #3a4b63; border-radius: 4px;
+  font: 600 11.5px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; cursor: pointer;
 }
+.mtp-btn:hover:not(:disabled) { border-color: #5b7396; background: #141e2c; }
+.mtp-btn:focus-visible { outline: 2px solid #c8964a; outline-offset: 2px; }
 .mtp-btn:disabled { opacity: 0.6; cursor: default; }
-.mtp-err { color: #ffb3b3; font-size: 11px; }
+.mtp-err { color: #ff8f8f; font-size: 11px; }
 
 /* ══════════════════════════════════════════════════════════════════
  * SETTINGS HUB — Amethyst / Royal premium skin   [2026-06-13]

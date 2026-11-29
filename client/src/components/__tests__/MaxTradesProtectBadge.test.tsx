@@ -26,17 +26,20 @@ describe('MaxTradesProtectBadge (T-MAXTRADES)', () => {
     expect(container.firstChild).toBeNull()
   })
 
-  it('shows PROTECT badge + Disable button when blocking (at cap, armed)', () => {
+  // [2026-11-29] b451, cerut de operator: aspect si text institutional (nu eticheta galbena)
+  it('cand blocheaza: titlu clar, cifrele, cand se reia si butonul', () => {
     useATStore.setState({ maxDayProtect: mp({ dailyEntries: 14, atCap: true, blocking: true }) })
     render(<MaxTradesProtectBadge />)
-    expect(screen.getByText(/MAX TRADES\/DAY \(14\/10\)/)).toBeInTheDocument()
-    expect(screen.getByText(/Disable for today/i)).toBeInTheDocument()
+    expect(screen.getByText('Daily trade limit reached')).toBeInTheDocument()
+    expect(screen.getByText('14 auto entries today, limit 10. New entries paused until 00:00 UTC.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lift limit for today' })).toBeInTheDocument()
+    expect(screen.queryByText(/PROTECT/)).toBeNull()
   })
 
   it('Disable → POST /api/at/maxday-protect {enabled:false}', () => {
     useATStore.setState({ maxDayProtect: mp({ dailyEntries: 14, atCap: true, blocking: true }) })
     render(<MaxTradesProtectBadge />)
-    fireEvent.click(screen.getByText(/Disable for today/i))
+    fireEvent.click(screen.getByRole('button', { name: 'Lift limit for today' }))
     expect(post).toHaveBeenCalledWith('/api/at/maxday-protect', { enabled: false })
   })
 

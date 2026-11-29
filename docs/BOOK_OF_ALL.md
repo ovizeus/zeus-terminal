@@ -15647,3 +15647,7 @@ Test: `tests/unit/b448-admin-telegram.test.js`. Tag `pre-b448`.
 **Confirmare:** la inscriere contul ramane `email_confirmed=0` (migrarea 439; conturile vechi = 1), pleaca un link (24 h, o singura folosire, in baza doar amprenta, cheia in `#` ca sa nu ajunga in jurnale). Confirmarea se face la apasarea butonului pe `confirm-email.html` (scanerele de email nu confirma). Abia atunci: „am primit cererea" catre om + Telegram/email catre admin. Intrare neconfirmata → mesaj + link nou (max 3/ora). Inscriere repetata → acelasi raspuns, parola nu se schimba. Admin: insigna EMAIL NOT CONFIRMED, nu se numara in asteptare. Fara SMTP: ca inainte.
 **ICHNOS:** +XRP, DOGE, ADA, ZEC, LINK, AVAX, SUI, LTC, ATOM, NEAR, BCH, UNI (socket Bybit separat, doar footprint — nu atinge fluxul de tranzactionare; datele se aduna de la pornire). Alta moneda: mesaj in mijloc cu lista monedelor.
 Teste `b450-email-confirm.test.js`, `footprintAlts.test.js`. Tag `pre-b450`.
+
+## 🎚️ 2026-11-29 — b451: anuntul limitei zilnice refacut
+
+Cerut de operator („mai institutional, nu galben"): panou inchis cu linie de atentionare, „Daily trade limit reached", cifrele + „paused until 00:00 UTC", buton „Lift limit for today". Aceeasi logica. Client, fara repornire; versiunea serverului se vede la urmatoarea repornire. Captura de previzualizare nefacuta (Chromium nu porneste ca root fara a opri sandbox-ul).

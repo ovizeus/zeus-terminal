@@ -40,10 +40,13 @@ export function MaxTradesProtectBadge() {
 
   // blocking (at cap, armed)
   return (
-    <div className="mtp-badge mtp-on" role="alert" title="Daily max-trades protection is blocking new auto-entries">
-      <span className="mtp-label">PROTECT: MAX TRADES/DAY ({mp.dailyEntries}/{mp.maxDay})</span>
-      <button className="mtp-btn" disabled={busy} onClick={() => toggle(false)}>{busy ? '…' : 'Disable for today'}</button>
-      {error && <span className="mtp-err">{error}</span>}
+    <div className="mtp-badge" role="alert">
+      <div className="mtp-text">
+        <span className="mtp-title">Daily trade limit reached</span>
+        <span className="mtp-detail">{`${mp.dailyEntries} auto entries today, limit ${mp.maxDay}. New entries paused until 00:00 UTC.`}</span>
+        {error && <span className="mtp-err">{error}</span>}
+      </div>
+      <button type="button" className="mtp-btn" disabled={busy} onClick={() => toggle(false)}>{busy ? 'Working…' : 'Lift limit for today'}</button>
     </div>
   )
 }
