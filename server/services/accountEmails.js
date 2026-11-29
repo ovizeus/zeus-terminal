@@ -94,7 +94,9 @@ function confirmEmail(_email, data) {
     return {
         subject: 'Zeus Terminal — confirm your email',
         text: _text([lines[0], `Confirm: ${link}`, ...lines.slice(1)]),
-        html: _html('Confirm your email', lines, { button: { href: link, label: 'Confirm my email' } }),
+        // [b452] in Spam linkurile pot fi dezactivate: adresa apare si scrisa, ca sa poata fi copiata
+        html: _html('Confirm your email', [...lines, `If the button does not work, copy this address into your browser: ${link}`], { button: { href: link, label: 'Confirm my email' } })
+            .replace(/<p style="([^"]*)">(If the button does not work[^<]*)<\/p>/, '<p style="$1;word-break:break-all">$2</p>'),
     };
 }
 

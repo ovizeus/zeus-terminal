@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.425',
-    build: 451,
+    version: '1.7.426',
+    build: 452,
     date: '2026-11-29',
     changelog: [
+        'b452 v1.7.426 - Emailul de confirmare arata si adresa scrisa, pentru cazul in care programul de email dezactiveaza butonul (mesaj ajuns in Spam) (2026-11-29).',
         'b451 v1.7.425 - Anuntul limitei zilnice de tranzactii refacut: panou sobru in loc de eticheta galbena, text clar si ora la care se reia (client, fara repornire) (2026-11-29).',
         'b450 v1.7.424 - La inscriere pleaca un email de confirmare; cererea ajunge la admin abia dupa confirmare. ICHNOS pe 16 monede (ZEC, XRP, DOGE, ADA, ATOM etc.), cu mesaj in mijloc pentru celelalte (2026-11-29).',
         'b449 v1.7.423 - La o cerere noua de cont adminul primeste si email cu detalii (adresa, ora, tara, IP, dispozitiv) (2026-11-29).',

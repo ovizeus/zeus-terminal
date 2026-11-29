@@ -15651,3 +15651,7 @@ Teste `b450-email-confirm.test.js`, `footprintAlts.test.js`. Tag `pre-b450`.
 ## 🎚️ 2026-11-29 — b451: anuntul limitei zilnice refacut
 
 Cerut de operator („mai institutional, nu galben"): panou inchis cu linie de atentionare, „Daily trade limit reached", cifrele + „paused until 00:00 UTC", buton „Lift limit for today". Aceeasi logica. Client, fara repornire; versiunea serverului se vede la urmatoarea repornire. Captura de previzualizare nefacuta (Chromium nu porneste ca root fara a opri sandbox-ul).
+
+## 📭 2026-11-29 — b452: emailul de confirmare in Spam, cu linkurile dezactivate
+
+Proba operatorului: mesajul a ajuns in Spam, iar programul de email a oprit butonul (in jurnal nicio deschidere). Adaugata adresa scrisa, de copiat. **Cauza de fond:** trimitem prin `smtp.gmail.com` cu adresa @gmail.com, desi domeniul are DKIM Brevo si DMARC. Recomandat (asteapta): trimitere prin Brevo de pe noreply@zeus-terminal.com; cheia SMTP o pune operatorul (intrare ascunsa).

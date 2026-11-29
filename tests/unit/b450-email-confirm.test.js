@@ -112,6 +112,10 @@ test('emailul de confirmare spune limpede ce e si ce faci daca nu ai cerut tu', 
     expect(m.text).toContain('https://zeus-terminal.com/confirm-email.html#t=abc');
     expect(m.text).toMatch(/24 hours/);
     expect(m.text).toMatch(/did not (ask|request)/i);
+    // [b452] programul de email poate dezactiva butonul (Spam): adresa scrisa se poate copia
+    const visible = m.html.replace(/<[^>]+>/g, ' ');
+    expect(visible).toContain('https://zeus-terminal.com/confirm-email.html#t=abc');
+    expect(visible).toMatch(/button does not work/i);
 });
 
 test('pagina de confirmare e publica, confirma doar la apasare si nu tine scripturi in ea', () => {
