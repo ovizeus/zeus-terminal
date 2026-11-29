@@ -10,8 +10,10 @@
 
 export type SupportTarget = { modal: 'adminPage'; section: 'support' } | { modal: 'support'; section: null }
 
-export function supportTarget(role: string | null | undefined): SupportTarget {
-    return role === 'admin' ? { modal: 'adminPage', section: 'support' } : { modal: 'support', section: null }
+// [2026-11-29] b448: in aplicatia principala adminul nu are usa spre panou (null = fara pictograma).
+export function supportTarget(role: string | null | undefined, adminPanelHere = false): SupportTarget | null {
+    if (role !== 'admin') return { modal: 'support', section: null }
+    return adminPanelHere ? { modal: 'adminPage', section: 'support' } : null
 }
 
 /** Ce numar sta pe pictograma: adminul vede mesajele necitite ale TUTUROR, un utilizator doar raspunsurile lui. */

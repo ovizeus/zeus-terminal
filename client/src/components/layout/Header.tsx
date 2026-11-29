@@ -17,6 +17,8 @@ export function Header({ onLogoClick }: { onLogoClick?: () => void } = {}) {
   useEffect(() => { startHeader24() }, [])
   const email = useAuthStore((s) => s.email)
   const role = useAuthStore((s) => s.role)
+  // [b448] adminul are usa spre panou doar pe domeniul de admin
+  const adminPanelHere = useAuthStore((s) => s.adminPanelHere)
   const clearAuth = useAuthStore((s) => s.clearAuth)
   // [Phase 12.A — Batch E1] Global exchange+env badge derived from server truth.
   //   DEMO                 → single pill "DEMO"
@@ -54,7 +56,8 @@ export function Header({ onLogoClick }: { onLogoClick?: () => void } = {}) {
   // Admin → Support / Ops; la ceilalti deschide fereastra lor de suport.
   const supportCount = supportBadge(role, adminUnread, userUnread)
   function openSupport() {
-    const t = supportTarget(role)
+    const t = supportTarget(role, adminPanelHere)
+    if (!t) return
     if (t.section) useAdminStore.getState().setEntrySection(t.section)
     openModal(t.modal)
   }
@@ -65,7 +68,7 @@ export function Header({ onLogoClick }: { onLogoClick?: () => void } = {}) {
   // bulina ar ramane in urma pana la urmatoarea reincarcare. Operatorul:
   // „mesajele live de la useri trebuie sa ajunga toate".
   useEffect(() => {
-    if (role !== 'admin') return
+    if (role !== 'admin' || !adminPanelHere) return
     let alive = true
     const pull = () => {
       fetch('/api/support/inbox', { credentials: 'include' })
@@ -78,7 +81,7 @@ export function Header({ onLogoClick }: { onLogoClick?: () => void } = {}) {
     const onVis = () => { if (!document.hidden) pull() }
     document.addEventListener('visibilitychange', onVis)
     return () => { alive = false; clearInterval(iv); document.removeEventListener('visibilitychange', onVis) }
-  }, [role, setSupportUnread])
+  }, [role, adminPanelHere, setSupportUnread])
 
   // Seed the USER's own unread-reply badge on mount (every logged-in user) so a
   // reply that arrived while they were offline still shows on the Support icon.
@@ -221,14 +224,16 @@ export function Header({ onLogoClick }: { onLogoClick?: () => void } = {}) {
             <button className="sbtn" title="Decision Log" id="dlogBtn" onClick={() => openModal('decisionlog')}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></button>
             {/* [2026-11-15] Suport — castile, inaintea cautarii si a setarilor, aceeasi
                 marime de pictograma. Bulina rosie: mesaje necitite. */}
-            <button className="sbtn" id="supportBtn" onClick={openSupport} style={{ position: 'relative' }}
-              title={supportCount > 0 ? (role === 'admin' ? `Support — ${supportCount} unread from users` : 'Support — you have a reply') : 'Support'}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-              </svg>
-              {supportCount > 0 && <span className="sbtn-badge">{badgeText(supportCount)}</span>}
-            </button>
+            {supportTarget(role, adminPanelHere) && (
+              <button className="sbtn" id="supportBtn" onClick={openSupport} style={{ position: 'relative' }}
+                title={supportCount > 0 ? (role === 'admin' ? `Support — ${supportCount} unread from users` : 'Support — you have a reply') : 'Support'}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                </svg>
+                {supportCount > 0 && <span className="sbtn-badge">{badgeText(supportCount)}</span>}
+              </button>
+            )}
             <button className="sbtn" title="Search (Ctrl+K)" id="cmdPaletteBtn" onClick={() => openModal('cmdpalette')}><svg width="16" height="16"
               viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
               strokeLinejoin="round">

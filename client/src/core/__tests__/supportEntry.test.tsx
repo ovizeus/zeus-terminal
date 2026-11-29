@@ -11,11 +11,16 @@ describe('cine ce deschide', () => {
         expect(supportTarget(null)).toEqual({ modal: 'support', section: null })
         expect(supportTarget(undefined)).toEqual({ modal: 'support', section: null })
     })
-    it('adminul ajunge direct in Admin → Support / Ops', () => {
-        expect(supportTarget('admin')).toEqual({ modal: 'adminPage', section: 'support' })
+    it('pe domeniul de admin, adminul ajunge direct in Admin → Support / Ops', () => {
+        expect(supportTarget('admin', true)).toEqual({ modal: 'adminPage', section: 'support' })
+    })
+    it('[b448] in aplicatia principala adminul nu are usa spre panou', () => {
+        expect(supportTarget('admin', false)).toBeNull()
+        expect(supportTarget('admin')).toBeNull()
+        expect(supportTarget('user', false)).toEqual({ modal: 'support', section: null })
     })
     it('⛔ doar rolul exact „admin" deschide panoul de admin', () => {
-        for (const r of ['Admin', 'ADMIN', 'administrator', 'user ', '']) expect(supportTarget(r).modal).toBe('support')
+        for (const r of ['Admin', 'ADMIN', 'administrator', 'user ', '']) expect(supportTarget(r, true)?.modal).toBe('support')
     })
 })
 
@@ -50,7 +55,14 @@ describe('pictograma din antet', () => {
         useSupportStore.setState({ adminUnread: 0, userUnread: 0 } as any)
     })
     afterEach(() => { vi.unstubAllGlobals() })
-    const login = (role: string) => useAuthStore.setState({ authenticated: true, userId: '1', email: 'a@t.io', role, accessLevel: 'full', accessKnown: true, loading: false } as any)
+    const login = (role: string, adminPanelHere = true) => useAuthStore.setState({ adminPanelHere, authenticated: true, userId: '1', email: 'a@t.io', role, accessLevel: 'full', accessKnown: true, loading: false } as any)
+
+    it('[b448] admin in aplicatia principala: fara pictograma de suport si fara citirea casutei', () => {
+        login('admin', false)
+        const { container } = render(<Header />)
+        expect(container.querySelector('#supportBtn')).toBeNull()
+        expect((fetch as any).mock.calls.map((c: any[]) => String(c[0]))).not.toContain('/api/support/inbox')
+    })
 
     it('sta INAINTEA cautarii si a setarilor si are aceeasi marime', () => {
         login('user')

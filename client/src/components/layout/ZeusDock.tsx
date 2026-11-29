@@ -379,12 +379,15 @@ export function ZeusDock({ active, onDockClick }: ZeusDockProps) {
   // [BETA-GATE 2026-11-13] Pictogramele de activitate raman la vedere, cu
   // lacat; apasate, arata mesajul de beta in loc sa deschida panoul.
   const accessLevel = useAuthStore((s) => (s.accessKnown ? s.accessLevel : 'full'))
-  const pendingCount = useAdminPendingCount(isAdmin)
+  // [b448] in aplicatia principala nu se arata deloc (si nu se cere nici numarul de cereri)
+  const adminPanelHere = useAuthStore((s) => s.adminPanelHere)
+  const showAdmin = isAdmin && adminPanelHere
+  const pendingCount = useAdminPendingCount(showAdmin)
   let lastGroup = ''
 
   return (
     <div id="zeus-dock">
-      {DOCK_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
+      {DOCK_ITEMS.filter((item) => !item.adminOnly || showAdmin).map((item) => {
         const showSep = lastGroup !== '' && item.group !== lastGroup
         lastGroup = item.group
         const locked = isDockLocked(item.id, accessLevel)

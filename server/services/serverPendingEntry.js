@@ -7,7 +7,6 @@
 
 const logger = require('./logger');
 const db = require('./database');
-const telegram = require('./telegram');
 
 // ── Config ──
 const MAX_CANDLES = 6;          // max 6 cycles (30s each = 3 minutes)
@@ -71,7 +70,6 @@ function createPending(decision, stc, userId, marketCtx) {
     _persist(userId);
 
     logger.info('PENDING', `Created ${dir} ${symbol} uid=${userId} — target $${targetPrice.toFixed(2)} (current $${price.toFixed(2)}), max ${MAX_CANDLES} cycles`);
-    telegram.sendToUser(userId, `⏳ *Pending Entry*\n${dir} \`${symbol}\` — waiting for pullback\nTarget: \`$${targetPrice.toFixed(2)}\` (now: \`$${price.toFixed(2)}\`)\nExpires in ${MAX_CANDLES * 30}s`);
 
     return pending;
 }
@@ -135,7 +133,6 @@ function checkPending(symbol, currentPrice, userId) {
 
         const improvement = Math.abs(currentPrice - p.entryPrice) / p.entryPrice * 100;
         logger.info('PENDING', `FILL ${p.dir} ${symbol} uid=${userId} @ $${currentPrice.toFixed(2)} (improvement: ${improvement.toFixed(3)}%, ${p.candleCount} cycles)`);
-        telegram.sendToUser(userId, `✅ *Pending FILLED*\n${p.dir} \`${symbol}\` @ \`$${currentPrice.toFixed(2)}\`\nImprovement: \`${improvement.toFixed(3)}%\` (${p.candleCount * 30}s wait)`);
 
         return { action: 'FILL', pending: p };
     }
@@ -152,7 +149,6 @@ function checkPending(symbol, currentPrice, userId) {
         _persist(userId);
 
         logger.info('PENDING', `MOMENTUM FILL ${p.dir} ${symbol} uid=${userId} @ $${currentPrice.toFixed(2)} (+${Math.abs(moveFromEntry).toFixed(2)}% in ${p.candleCount} cycles)`);
-        telegram.sendToUser(userId, `🚀 *Momentum FILL*\n${p.dir} \`${symbol}\` @ \`$${currentPrice.toFixed(2)}\`\nMoved \`${Math.abs(moveFromEntry).toFixed(2)}%\` — entering on momentum`);
 
         return { action: 'MOMENTUM', pending: p };
     }
@@ -164,7 +160,6 @@ function checkPending(symbol, currentPrice, userId) {
         _persist(userId);
 
         logger.info('PENDING', `EXPIRED ${p.dir} ${symbol} uid=${userId} — no fill in ${MAX_CANDLES} cycles`);
-        telegram.sendToUser(userId, `⏰ *Pending Expired*\n${p.dir} \`${symbol}\` — no pullback in ${MAX_CANDLES * 30}s\nDiscipline > FOMO`);
 
         return { action: 'EXPIRE', pending: p };
     }

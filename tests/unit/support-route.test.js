@@ -26,6 +26,7 @@ function buildApp(broadcastSpy) {
     getSupportInbox: jest.fn(() => [{ user_id: 7, email: 'a@b.c', last_message: 'hi', last_at: 't', unread_count: 1 }]),
     getAdminUserIds: jest.fn(() => [1]),
   }));
+  jest.doMock(path.resolve(__dirname, '../../server/services/adminNotify'), () => ({ supportMessage: jest.fn() }));
   const dbmod = require(DB);
   const app = realExpress();
   app.use(realExpress.json());
@@ -48,6 +49,7 @@ describe('/api/support', () => {
       .post('/api/support/send').set('x-test-uid', '7').set('x-test-role', 'user')
       .send({ message: 'help me' });
     expect(res.status).toBe(200);
+    expect(require(path.resolve(__dirname, '../../server/services/adminNotify')).supportMessage).toHaveBeenCalledWith(7);
     expect(res.body.ok).toBe(true);
     expect(dbmod.insertSupportMessage).toHaveBeenCalledWith(7, 'user', 'help me');
     expect(broadcast).toHaveBeenCalledWith(1, expect.objectContaining({ type: 'support.message' }));

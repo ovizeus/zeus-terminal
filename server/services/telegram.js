@@ -251,20 +251,22 @@ function alertDailyLoss(owner, realized, limit, userId) {
     );
 }
 
+// [b448] Pornirea merge DOAR la admin (inainte: la toti, la fiecare repornire). Oprirea nu mai trimite:
+// fiecare livrare aducea „Stopped" + „Started".
 function alertServerStart() {
-    return sendToAll(
-        '⚡ *Zeus Terminal Started*\n' +
+    const text = '⚡ *Zeus Terminal Started*\n' +
         'Trading: ' + (config.tradingEnabled ? '✅ ENABLED' : '🔒 DISABLED') + '\n' +
-        'Time: ' + new Date().toISOString()
-    );
+        'Time: ' + new Date().toISOString();
+    try {
+        return Promise.all(require('./database').getAdminUserIds().map((uid) => sendToUser(uid, text)));
+    } catch (e) {
+        console.warn('[TELEGRAM] alertServerStart failed:', e.message);
+        return Promise.resolve([]);
+    }
 }
 
-function alertServerStop(reason) {
-    return sendToAll(
-        '🔴 *Zeus Terminal Stopped*\n' +
-        'Reason: ' + (reason || 'shutdown') + '\n' +
-        'Time: ' + new Date().toISOString()
-    );
+function alertServerStop() {
+    return Promise.resolve(false);
 }
 
 // [AUDIT] Returns array of all user IDs that have Telegram configured

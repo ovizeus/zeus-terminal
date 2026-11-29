@@ -12,8 +12,8 @@ interface AuthStore {
   /** [2026-11-27] rol de staff (admin/support/analyst) si permisiunile de admin — de la /auth/me; serverul decide */
   staffRole: string | null
   permissions: string[]
-  /** [2026-11-27] subdomeniul de admin, daca e pornit pe server (ADMIN_HOST) */
-  adminHost: string | null
+  /** [b448] serverul spune daca panoul de admin se arata pe domeniul acesta; pana atunci NU */
+  adminPanelHere: boolean
   /** [BETA-GATE] 'viewer' pana cand serverul spune explicit 'full'. */
   accessLevel: AccessLevel
   /** Nivelul a fost confirmat de server. Pana atunci nu se pune niciun lacat:
@@ -39,7 +39,7 @@ export const useAuthStore = create<AuthStore>()((set) => ({
   role: null,
   staffRole: null,
   permissions: [],
-  adminHost: null,
+  adminPanelHere: false,
   accessLevel: 'viewer',
   accessKnown: false,
   loading: true,
@@ -65,7 +65,7 @@ export const useAuthStore = create<AuthStore>()((set) => ({
           role: String(data.role ?? 'user'),
           staffRole: typeof data.staffRole === 'string' ? data.staffRole : null,
           permissions: Array.isArray(data.permissions) ? (data.permissions as unknown[]).map(String) : [],
-          adminHost: typeof (data as { adminHost?: unknown }).adminHost === 'string' ? String((data as { adminHost?: unknown }).adminHost) : null,
+          adminPanelHere: (data as { adminPanelHere?: unknown }).adminPanelHere === true,
           loading: false,
         })
       } else {
@@ -96,7 +96,7 @@ export const useAuthStore = create<AuthStore>()((set) => ({
 
   clearAuth: () => {
     resetAccessLevel()
-    set({ authenticated: false, userId: null, email: null, role: null, staffRole: null, permissions: [], accessLevel: 'viewer', accessKnown: false, loading: false })
+    set({ authenticated: false, userId: null, email: null, role: null, staffRole: null, permissions: [], adminPanelHere: false, accessLevel: 'viewer', accessKnown: false, loading: false })
   },
 
   setError: (error) => set({ error }),

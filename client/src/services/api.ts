@@ -95,7 +95,7 @@ export interface MeResponse {
   staffRole?: string | null
   permissions?: string[]
   accessLevel?: string
-  adminHost?: string | null
+  adminPanelHere?: boolean
 }
 
 export interface AdminUser {

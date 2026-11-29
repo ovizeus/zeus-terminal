@@ -46,6 +46,7 @@ router.post('/send', _requireAuth, (req, res) => {
             if (adminId === req.user.id) continue;
             _push(req, adminId, row);
         }
+        require('../services/adminNotify').supportMessage(req.user.id);
         res.json({ ok: true, msg: row });
     } catch (err) {
         res.status(500).json({ ok: false, error: String(err && err.message || err) });

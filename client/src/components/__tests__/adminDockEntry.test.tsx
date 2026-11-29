@@ -13,7 +13,7 @@ import { ZeusDock } from '../layout/ZeusDock'
 import { useAuthStore } from '../../stores'
 
 function setRole(role: string | null) {
-  useAuthStore.setState({ role } as never)
+  useAuthStore.setState({ role, adminPanelHere: true } as never)
 }
 function ids(container: HTMLElement) {
   return Array.from(container.querySelectorAll('[data-dock]')).map((el) => el.getAttribute('data-dock'))
@@ -97,7 +97,7 @@ describe('Admin entry is gone from the header', () => {
 // [2026-11-27] Roluri reale: staff (support/analyst/admin) vede iconita; serverul decide ce poate face
 describe('Admin dock entry — staff', () => {
   it('apare pentru un membru staff (staffRole valid)', () => {
-    useAuthStore.setState({ role: 'user', staffRole: 'support', permissions: ['users.view'] } as never)
+    useAuthStore.setState({ role: 'user', staffRole: 'support', permissions: ['users.view'], adminPanelHere: true } as never)
     const { container } = render(<ZeusDock active={null} onDockClick={() => {}} />)
     expect(container.querySelector('[data-dock="admin"]')).not.toBeNull()
   })
@@ -105,5 +105,15 @@ describe('Admin dock entry — staff', () => {
     useAuthStore.setState({ role: 'user', staffRole: 'superadmin', permissions: [] } as never)
     const { container } = render(<ZeusDock active={null} onDockClick={() => {}} />)
     expect(container.querySelector('[data-dock="admin"]')).toBeNull()
+  })
+})
+
+// [2026-11-29] b448: in aplicatia principala adminul nu se vede deloc („daca cineva sparge contul sa nu vada")
+describe('Admin dock entry — doar pe domeniul de admin', () => {
+  it('NU apare pentru admin cand panoul nu e pe acest domeniu, si nici nu cere numarul de cereri', () => {
+    useAuthStore.setState({ role: 'admin', staffRole: null, adminPanelHere: false } as never)
+    const { container } = render(<ZeusDock active={null} onDockClick={() => {}} />)
+    expect(container.querySelector('[data-dock="admin"]')).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

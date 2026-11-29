@@ -10,22 +10,34 @@
  * Pasii pentru operator sunt in Book (2026-11-27, „Admin separat").
  */
 const ADMIN_PATHS = ['/auth/admin/', '/api/admin/'];
+// [2026-11-29] b448: si casuta de suport a adminului (mesajele utilizatorilor). Atentie:
+// /api/support/thread FARA id e firul propriu al utilizatorului si ramane pe domeniul principal.
+const ADMIN_PATTERNS = [/^\/api\/support\/inbox(\/|$)/, /^\/api\/support\/thread\/[^/]+/, /^\/api\/support\/reply(\/|$)/];
 
 function adminHostOf(env) {
     const h = String((env && env.ADMIN_HOST) || '').trim().toLowerCase();
     return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) ? h : null;
 }
 
+const _hostOfReq = (req) => String((req.headers && req.headers.host) || '').toLowerCase().replace(/:\d+$/, '');
+
+/** Panoul de admin se arata pe domeniul acesta? Fara ADMIN_HOST: peste tot. */
+function isAdminPanelHost(req, env) {
+    const want = adminHostOf(env);
+    return !want || _hostOfReq(req) === want;
+}
+
 function createAdminHostGate(getHost) {
     return function adminHostGate(req, res, next) {
         const want = getHost();
         if (!want) return next();
-        const p = req.path || '';
-        if (!ADMIN_PATHS.some((x) => p.startsWith(x) || p === x.slice(0, -1))) return next();
-        const host = String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
-        if (host === want) return next();
+        // Express potriveste rutele fara sa tina cont de litere mari/mici — poarta la fel, altfel
+        // /auth/ADMIN/... trecea pe domeniul principal.
+        const p = String(req.path || '').toLowerCase();
+        if (!ADMIN_PATHS.some((x) => p.startsWith(x) || p === x.slice(0, -1)) && !ADMIN_PATTERNS.some((re) => re.test(p))) return next();
+        if (_hostOfReq(req) === want) return next();
         return res.status(404).json({ error: 'Not found' });
     };
 }
 
-module.exports = { createAdminHostGate, adminHostOf, ADMIN_PATHS };
+module.exports = { createAdminHostGate, adminHostOf, isAdminPanelHost, ADMIN_PATHS };

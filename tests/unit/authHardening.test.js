@@ -30,6 +30,7 @@ function build(st) {
     jest.doMock('../../server/services/database', () => ({
         findUserByEmail: (e) => st.users[e] || null,
         findUserById: byId,
+        getAdminUserIds: () => [1],
         listUsers: () => Object.values(st.users),
         countUsers: () => Object.keys(st.users).length,
         createUser: (email, hash, role, approved) => { const id = 100 + Object.keys(st.users).length; st.users[email] = { id, email, role, approved: approved ? 1 : 0, status: 'active', token_version: 0, password_hash: hash }; return id; },
@@ -64,6 +65,7 @@ function build(st) {
             ? { ok: true, method: 'totp' } : { ok: false },
         adminReset: (uid) => { const had = !!(st.totp && st.totp[uid]); if (had) delete st.totp[uid]; return had; },
     }));
+    jest.doMock('../../server/services/telegram', () => ({ sendToUser: (uid, text) => { st.tg.push([uid, text]); return Promise.resolve(true); } }));
     jest.doMock('../../server/services/securitySentinel', () => ({
         dailyReport: () => ({ hours: 24, failedSignIns: 3, resetRequests: 1, signUps: 0, blockedSignUps: 0, signIns: 2, topFailIps: [] }),
         summary: () => ({ alertsSent: 1 }),
@@ -94,7 +96,7 @@ let st, app, env;
 beforeEach(() => {
     env = { SMTP_HOST: process.env.SMTP_HOST, SMTP_USER: process.env.SMTP_USER, SMTP_PASS: process.env.SMTP_PASS };
     Object.assign(process.env, { SMTP_HOST: 'smtp.test', SMTP_USER: 'box@example.com', SMTP_PASS: 'x' });
-    st = { users: mkUsers(), mails: [], codes: [], attempts: {}, settings: {}, audits: [] };
+    st = { users: mkUsers(), mails: [], codes: [], attempts: {}, settings: {}, audits: [], tg: [] };
     app = build(st);
 });
 afterEach(() => { for (const k of Object.keys(env)) { if (env[k] === undefined) delete process.env[k]; else process.env[k] = env[k]; } });
@@ -535,6 +537,26 @@ describe('sesiuni: ultimele intrari si deconectarea celorlalte', () => {
 });
 
 // [2026-11-27] extra 6 — parole cunoscute ca furate refuzate la inscriere / schimbare / resetare
+describe('cerere noua de cont → mesaj pe Telegram la admin', () => {
+    test('o inscriere in asteptare anunta adminul, cu email mascat', async () => {
+        const r = await reg('persoana@example.org', '9.9.9.9');
+        expect(r.body.pending).toBe(true);
+        expect(st.tg).toHaveLength(1);
+        expect(st.tg[0][0]).toBe(1);
+        expect(st.tg[0][1]).toMatch(/p\*\*\*@example\.org/);
+    });
+    test('/auth/me spune daca panoul de admin se arata pe acest domeniu, fara sa dezvaluie adresa', async () => {
+        process.env.ADMIN_HOST = 'admin.zeus-terminal.com';
+        try {
+            const me = (host) => request(app).get('/auth/me').set('Host', host).set('Cookie', cookieOf(st.users['admin@example.com']));
+            const main = await me('zeus-terminal.com');
+            expect(main.body.adminPanelHere).toBe(false);
+            expect(JSON.stringify(main.body)).not.toContain('admin.zeus-terminal.com');
+            expect((await me('admin.zeus-terminal.com')).body.adminPanelHere).toBe(true);
+        } finally { delete process.env.ADMIN_HOST; }
+    });
+});
+
 describe('parole furate (Have I Been Pwned)', () => {
     const BAD = 'Password1234X';
     test('inscriere cu o parola furata → 400, contul nu se creeaza', async () => {

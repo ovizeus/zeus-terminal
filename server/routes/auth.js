@@ -315,6 +315,7 @@ router.post('/register', async (req, res) => {
         // nu trimite nimic (altfel oricine ar putea bombarda un cont existent).
         // Neasteptat: raspunsul nu depinde de email.
         void accountEmails.sendAccountEmail('registered', normalEmail);
+        require('../services/adminNotify').newAccountRequest(normalEmail);
         res.json({ ok: true, pending: true, message: 'Account created. Waiting for admin approval.' });
     } catch (err) {
         logger.error('AUTH', 'Register error', { error: err.message });
@@ -737,7 +738,8 @@ router.get('/me', (req, res) => {
         const _fresh = userId != null ? db.findUserById(userId) : null;
         res.json({ ok: true, id: userId, email: decoded.email, role: (_fresh && _fresh.role) || 'user',
             staffRole: adminRoles.staffRoleOf(_fresh), permissions: adminRoles.permissionsOf(_fresh),
-            adminHost: require('../middleware/adminHostGate').adminHostOf(process.env),
+            // [b448] doar DA/NU: adresa panoului nu se mai trimite catre aplicatie
+            adminPanelHere: require('../middleware/adminHostGate').isAdminPanelHost(req, process.env),
             accessLevel: accessLevel.levelOf(userId) });
     } catch (err) {
         res.clearCookie('zeus_token', { path: '/' });
