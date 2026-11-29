@@ -15655,3 +15655,7 @@ Cerut de operator („mai institutional, nu galben"): panou inchis cu linie de a
 ## 📭 2026-11-29 — b452: emailul de confirmare in Spam, cu linkurile dezactivate
 
 Proba operatorului: mesajul a ajuns in Spam, iar programul de email a oprit butonul (in jurnal nicio deschidere). Adaugata adresa scrisa, de copiat. **Cauza de fond:** trimitem prin `smtp.gmail.com` cu adresa @gmail.com, desi domeniul are DKIM Brevo si DMARC. Recomandat (asteapta): trimitere prin Brevo de pe noreply@zeus-terminal.com; cheia SMTP o pune operatorul (intrare ascunsa).
+
+## 🔕 2026-11-29 — testele trimiteau alerte reale pe Telegram
+
+„EXCHANGE CB OPENED" x6 pe telefonul operatorului = `exchange-circuit-breaker.test.js` (Jest incarca .env cu botul global). Reparat in `jest.setupAfterEnv.js`: TELEGRAM_* si SMTP_* goale in teste. Test `no-real-alerts-from-tests.test.js`. Suita server 11.312 verzi. Fara repornire (doar teste). **Regula:** sub teste nu exista cale de iesire.

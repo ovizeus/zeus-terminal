@@ -20,6 +20,11 @@
  * Only cheap, dependency-free modules belong here. Requiring something that
  * opens a database or starts a timer would make every test file pay for it.
  */
+// [2026-11-29] Fara cale de iesire din teste: botul Telegram global si SMTP-ul din .env trimiteau
+// alerte reale (testul disjunctorului: „EXCHANGE CB OPENED" pe telefonul operatorului la fiecare suita).
+// Setate GOL inainte ca vreun modul sa incarce .env (dotenv nu suprascrie o cheie existenta).
+for (const k of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASS']) process.env[k] = '';
+
 beforeEach(() => {
     try { require('./server/services/entryDedup')._reset(); } catch (_) { /* not present in this tree */ }
 });
