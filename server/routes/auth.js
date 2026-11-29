@@ -315,7 +315,8 @@ router.post('/register', async (req, res) => {
         // nu trimite nimic (altfel oricine ar putea bombarda un cont existent).
         // Neasteptat: raspunsul nu depinde de email.
         void accountEmails.sendAccountEmail('registered', normalEmail);
-        require('../services/adminNotify').newAccountRequest(normalEmail);
+        require('../services/adminNotify').newAccountRequest(normalEmail, Date.now(),
+            { ip: req.ip, ua: req.get('user-agent'), country: req.get('cf-ipcountry') });
         res.json({ ok: true, pending: true, message: 'Account created. Waiting for admin approval.' });
     } catch (err) {
         logger.error('AUTH', 'Register error', { error: err.message });

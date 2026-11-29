@@ -544,6 +544,10 @@ describe('cerere noua de cont → mesaj pe Telegram la admin', () => {
         expect(st.tg).toHaveLength(1);
         expect(st.tg[0][0]).toBe(1);
         expect(st.tg[0][1]).toMatch(/p\*\*\*@example\.org/);
+        await flush();
+        const toAdmin = st.mails.find((m) => m[0] === 'admin_new_request');
+        expect(toAdmin[1]).toBe('admin@example.com');
+        expect(toAdmin[2]).toMatchObject({ email: 'persoana@example.org', ip: '9.9.9.9' });
     });
     test('/auth/me spune daca panoul de admin se arata pe acest domeniu, fara sa dezvaluie adresa', async () => {
         process.env.ADMIN_HOST = 'admin.zeus-terminal.com';

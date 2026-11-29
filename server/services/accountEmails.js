@@ -252,6 +252,38 @@ function passkeyRemovedEmail(email, data) {
     return { subject: 'Zeus Terminal — passkey removed', text: _text(lines), html: _html('A passkey was removed', lines) };
 }
 
+// [2026-11-29] b449: catre ADMIN la o cerere noua de cont, cu detalii. Adresa panoului NU se scrie.
+// Tot ce vine de la strain (IP, tara, dispozitiv) se curata: fara randuri noi, fara caractere libere.
+function _countryName(code) {
+    if (code === 'T1') return 'Tor network';
+    if (!/^[A-Z]{2}$/.test(String(code || '')) || code === 'XX') return 'unknown';
+    try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; } catch (_) { return code; }
+}
+function _deviceLine(ua) {
+    const s = String(ua || '').slice(0, 300);
+    if (!s) return 'Unknown device';
+    const m = s.match(/Android ([\d.]+)(?:; ([^;)]+?)(?: Build\/[^;)]*)?[;)])?/);
+    const model = m && m[2] ? m[2].replace(/[^A-Za-z0-9 ._+-]/g, '').trim().slice(0, 40) : '';
+    const withModel = model && model !== 'K' && model !== 'wv' ? ` (${model})` : '';
+    if (m && /; wv\)/.test(s)) return `Zeus Android app, Android ${m[1]}${withModel}`;
+    return require('./newSignIn').deviceOf(s) + withModel;
+}
+function adminNewRequestEmail(_adminAddr, data) {
+    const d = data || {};
+    const who = String(d.email || 'unknown').replace(/\s+/g, '').slice(0, 120);
+    const ip = require('net').isIP(String(d.ip || '')) ? String(d.ip) : 'unknown';
+    const lines = [
+        'Someone asked for a Zeus Terminal account and is waiting for approval.',
+        `Email: ${who}`,
+        `When: ${fmtUtc(Number.isFinite(d.at) ? d.at : Date.now())}`,
+        `Country: ${_countryName(d.country)}`,
+        `IP address: ${ip}`,
+        `Device: ${_deviceLine(d.ua)}`,
+        'The country comes from the network used and can be wrong behind a VPN. Approve only if you know who this is, in the admin panel.',
+    ];
+    return { subject: 'Zeus Terminal — new account request', text: _text(lines), html: _html('New account request', lines) };
+}
+
 // ── Accesul ────────────────────────────────────────────────────────────────
 function accessFullEmail(email) {
     const lines = [
@@ -319,6 +351,7 @@ const BUILDERS = {
     new_sign_in: newSignInEmail,
     passkey_added: passkeyAddedEmail,
     passkey_removed: passkeyRemovedEmail,
+    admin_new_request: adminNewRequestEmail,
 };
 
 const _mask = (e) => String(e).replace(/^(.).*(@.*)$/, '$1***$2');
@@ -405,6 +438,6 @@ module.exports = {
     adminPasswordResetEmail, accountClosedEmail, emailChangedEmail, accessFullEmail,
     suspendedEmail, restoredEmail, supportReplyEmail,
     twoFactorEnabledEmail, twoFactorDisabledEmail, exchangeKeysChangedEmail, newSignInEmail, passkeyAddedEmail, passkeyRemovedEmail,
-    sendAccountEmail, appUrl, fromHeader, fmtUtc, cleanAntiPhishing, withAntiPhishing,
+    adminNewRequestEmail, sendAccountEmail, appUrl, fromHeader, fmtUtc, cleanAntiPhishing, withAntiPhishing,
     CODE_PURPOSES, SUPPORT_THROTTLE_MS, _resetThrottleForTest: () => _lastSupportMail.clear(),
 };

@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.422',
-    build: 448,
+    version: '1.7.423',
+    build: 449,
     date: '2026-11-29',
     changelog: [
+        'b449 v1.7.423 - La o cerere noua de cont adminul primeste si email cu detalii (adresa, ora, tara, IP, dispozitiv) (2026-11-29).',
         'b448 v1.7.422 - Admin scos din aplicatia principala (iconita si castile apar doar pe subdomeniul de admin, casuta de suport doar acolo; reparata ocolirea portii prin litere mari). Telegram fara mesajele Pending (peste 500 pe zi), pornirea doar la admin, nou: cerere de cont si mesaj de suport (2026-11-29).',
         'b447 v1.7.421 - Aplicatia nu mai ramane pe CONNECTING la deschidere: Journal cauta datele de intrare citind toate deciziile contului (27 s masurate, serverul oprit in tot acest timp); acum cauta dupa numarul tranzactiei (13 ms). Exista din b391 (2026-11-29).',
         'b446 v1.7.420 - Serverul nu mai ingheata 46-90 s dupa fiecare repornire si o data pe zi: curatarea istoricului NO_TRADE parcurgea aproape toata tabela (48 s masurate); index partial nou si interogare care il foloseste, regula de stergere neschimbata (server), 2026-11-29.',

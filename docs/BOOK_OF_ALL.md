@@ -15636,3 +15636,7 @@ Verificat in baza: 1 passkey pe contul de admin (uid 1). Codul anti-phishing **n
 **Telegram:** scoase cele 4 mesaje „Pending" (masurat pe 28 nov, contul 1: 280 create, 108 umplute + 1 momentum, 166 expirate); „Started" doar la admin, „Stopped" scos. **Nou:** cerere de cont (email mascat, max 5/ora) si mesaj de suport (fara text, max 1/10 min pe utilizator). Raman: intrari, iesiri, add-on, AT pornit/oprit, erori, halt, securitate.
 **Ramas, de hotarat:** alte rute de admin care raspund inca pe domeniul principal (doctor, ring5, BYOI admin, rapoarte de paritate, cateva din `server.js`/`trading.js`); mesajele de suport sosite live pe WebSocket ajung si la o sesiune de admin de pe domeniul principal.
 Test: `tests/unit/b448-admin-telegram.test.js`. Tag `pre-b448`.
+
+## 📧 2026-11-29 — b449: email catre admin la o cerere noua de cont
+
+**Cerut de operator.** La inscriere in asteptare pleaca, pe langa Telegram, un email la adresa contului de admin: adresa solicitantului, ora UTC, tara (antetul Cloudflare `CF-IPCountry`), IP, dispozitiv (aplicatia Android + model). Acelasi plafon de 5/ora; IP/tara/dispozitiv curatate; fara adresa panoului in email; cu codul anti-phishing. Test `b449-admin-request-email.test.js`. Tag `pre-b449`. Suita server 11.296 verzi.

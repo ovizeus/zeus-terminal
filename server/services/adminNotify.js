@@ -20,12 +20,25 @@ function _send(text, skipUid) {
     } catch (_) { /* instiintarea nu opreste niciodata cererea */ }
 }
 
-function newAccountRequest(email, now = Date.now()) {
+/** details: { ip, ua, country } — merg doar in emailul catre admin (b449). */
+function newAccountRequest(email, now = Date.now(), details = {}) {
     _requests = _requests.filter((t) => now - t < HOUR);
     if (_requests.length >= MAX_REQUESTS_PER_HOUR) return;
     _requests.push(now);
     const last = _requests.length === MAX_REQUESTS_PER_HOUR ? '\nMore requests in the next hour will not be announced.' : '';
-    _send('👤 New account request\n' + _mask(email) + '\nReview it in the admin panel.' + last);
+    _send('👤 New account request\n' + _mask(email) + '\nDetails sent by email. Review it in the admin panel.' + last);
+    _mail({ email, at: now, ip: details.ip, ua: details.ua, country: details.country });
+}
+
+function _mail(data) {
+    try {
+        const db = require('./database');
+        const mails = require('./accountEmails');
+        for (const uid of db.getAdminUserIds()) {
+            const admin = db.findUserById(uid);
+            if (admin && admin.email) void mails.sendAccountEmail('admin_new_request', admin.email, { data });
+        }
+    } catch (_) { /* emailul nu opreste niciodata cererea */ }
 }
 
 function supportMessage(fromUserId, now = Date.now()) {
