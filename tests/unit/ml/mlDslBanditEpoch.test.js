@@ -78,7 +78,8 @@ describe('posteriorul versionat', () => {
         bandit.update('c', 'bun', true); bandit.update('c', 'bun', true); bandit.update('c', 'bun', true);
         bandit.update('c', 'rau', false); bandit.update('c', 'rau', false); bandit.update('c', 'rau', false);
         const picks = {};
-        for (let i = 0; i < 200; i++) {
+        // Beta(4,1) vs Beta(1,4): „rau" castiga o tragere din 70; la 200 de trageri lipsea ~1 rulare din 18.
+        for (let i = 0; i < 2000; i++) {
             const a = bandit.sampleArm('c', ['bun', 'rau']);
             picks[a] = (picks[a] || 0) + 1;
         }
