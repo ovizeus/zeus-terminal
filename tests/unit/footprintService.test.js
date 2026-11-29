@@ -31,7 +31,7 @@ test('retentia sterge ce e mai vechi de 48h, din memorie si din baza', () => {
 });
 
 test('interogarea: moneda/interval nesuportate spun clar', () => {
-    expect(fp.get('XRPUSDT', '5m')).toMatchObject({ ok: false, error: 'unsupported' })
+    expect(fp.get('PEPEUSDT', '5m')).toMatchObject({ ok: false, error: 'unsupported' })
     expect(fp.get('BTCUSDT', '1d')).toMatchObject({ ok: false })
     const r = fp.get('BTCUSDT', '5m')
     expect(r).toMatchObject({ ok: true, source: 'bybit', unit: 'usd', bin: 10 })

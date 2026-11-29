@@ -341,6 +341,7 @@ function UserRow({
           {!isAdmin && isBanned && <span className="zac-b zac-b-banned">BANNED</span>}
           {!isAdmin && !isBanned && isBlocked && <span className="zac-b zac-b-blocked">BLOCKED</span>}
           {!isAdmin && !isBanned && !isBlocked && isPending && <span className="zac-b zac-b-pending">PENDING</span>}
+          {!isAdmin && isPending && u.emailConfirmed === false && <span className="zac-b zac-b-blocked" title="This address has not been confirmed by email yet">EMAIL NOT CONFIRMED</span>}
           {!isAdmin && !isBanned && !isBlocked && !isPending && <span className="zac-b zac-b-active">ACTIVE</span>}
           {/* [BETA-GATE] Nivelul de acces, vizibil pe fiecare cont. */}
           {!isAdmin && (u.accessLevel === 'full'

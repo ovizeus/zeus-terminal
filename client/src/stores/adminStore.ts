@@ -26,6 +26,8 @@ export interface AdminUser {
   staffRole?: string | null
   status: string
   approved: boolean
+  /** [b450] false = adresa inca neconfirmata pe email */
+  emailConfirmed?: boolean
   /** [BETA-GATE] 'viewer' = chart, date de piata, lichidari; 'full' = tot. */
   accessLevel?: 'viewer' | 'full'
   bannedUntil?: string | null

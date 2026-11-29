@@ -2277,6 +2277,8 @@
                 if (res.ok) {
                     if (data.pending) {
                         document.getElementById('registerErrorMsg').style.display = 'none';
+                        // [b450] email de confirmare: mesajul vine de la server
+                        if (data.confirm) document.getElementById('pendingMsg').textContent = data.message;
                         document.getElementById('pendingMsg').style.display = 'block';
                     } else { window.location.href = '/'; }
                 } else { showRegisterError(data.error || 'Unknown error'); }

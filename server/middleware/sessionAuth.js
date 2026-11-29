@@ -60,6 +60,7 @@ function createSessionAuth(jwtSecret) {
             '/terms.html',
             '/cookies.html',
             '/support.html',
+            '/confirm-email.html',
             '/robots.txt',
             '/auth/',
             '/sw.js',

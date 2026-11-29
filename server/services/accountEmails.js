@@ -84,6 +84,20 @@ const _text = (lines) => lines.filter(Boolean).join('\n\n') + `\n\n${TEAM}`;
 const _notYou = () => `If this was not you, reset your password right away with "Forgot password" on the sign-in page and contact us: ${supportUrl()}`;
 
 // ── Cererea si aprobarea ───────────────────────────────────────────────────
+function confirmEmail(_email, data) {
+    const link = String((data && data.link) || appUrl());
+    const lines = [
+        'Someone asked for a Zeus Terminal account with this email address. If it was you, confirm it: open the link and tap "Confirm my email".',
+        'The link works for 24 hours and only once. After you confirm, your request goes to approval.',
+        'If you did not ask for this, ignore this email — nothing happens without the confirmation.',
+    ];
+    return {
+        subject: 'Zeus Terminal — confirm your email',
+        text: _text([lines[0], `Confirm: ${link}`, ...lines.slice(1)]),
+        html: _html('Confirm your email', lines, { button: { href: link, label: 'Confirm my email' } }),
+    };
+}
+
 function registrationEmail(email) {
     const lines = [
         `We received your request for a Zeus Terminal account (${email}).`,
@@ -334,6 +348,7 @@ function supportReplyEmail(email, data) {
 }
 
 const BUILDERS = {
+    confirm_email: confirmEmail,
     registered: registrationEmail,
     approved: approvalEmail,
     password_changed: passwordChangedEmail,
@@ -438,6 +453,6 @@ module.exports = {
     adminPasswordResetEmail, accountClosedEmail, emailChangedEmail, accessFullEmail,
     suspendedEmail, restoredEmail, supportReplyEmail,
     twoFactorEnabledEmail, twoFactorDisabledEmail, exchangeKeysChangedEmail, newSignInEmail, passkeyAddedEmail, passkeyRemovedEmail,
-    adminNewRequestEmail, sendAccountEmail, appUrl, fromHeader, fmtUtc, cleanAntiPhishing, withAntiPhishing,
+    confirmEmail, adminNewRequestEmail, sendAccountEmail, appUrl, fromHeader, fmtUtc, cleanAntiPhishing, withAntiPhishing,
     CODE_PURPOSES, SUPPORT_THROTTLE_MS, _resetThrottleForTest: () => _lastSupportMail.clear(),
 };

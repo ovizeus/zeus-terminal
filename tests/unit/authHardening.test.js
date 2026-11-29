@@ -31,6 +31,11 @@ function build(st) {
         findUserByEmail: (e) => st.users[e] || null,
         findUserById: byId,
         getAdminUserIds: () => [1],
+        setEmailConfirmed: (id, yes) => { const u = byId(id); if (u) u.email_confirmed = yes ? 1 : 0; },
+        emailTokenPut: (uid, hash, exp, details) => { (st.tokens = st.tokens || {})[uid] = { user_id: uid, token_hash: hash, expires_at: exp, details }; },
+        emailTokenByHash: (h) => Object.values(st.tokens || {}).find((t) => t.token_hash === h) || null,
+        emailTokenByUser: (uid) => (st.tokens || {})[uid] || null,
+        emailTokenDelete: (uid) => { if (st.tokens) delete st.tokens[uid]; },
         listUsers: () => Object.values(st.users),
         countUsers: () => Object.keys(st.users).length,
         createUser: (email, hash, role, approved) => { const id = 100 + Object.keys(st.users).length; st.users[email] = { id, email, role, approved: approved ? 1 : 0, status: 'active', token_version: 0, password_hash: hash }; return id; },
@@ -537,10 +542,27 @@ describe('sesiuni: ultimele intrari si deconectarea celorlalte', () => {
 });
 
 // [2026-11-27] extra 6 — parole cunoscute ca furate refuzate la inscriere / schimbare / resetare
+describe('cereri neconfirmate pe email', () => {
+    test('[b450] nu se numara in asteptare si apar marcate in lista adminului', async () => {
+        st.users['neconf@example.com'] = { id: 50, email: 'neconf@example.com', role: 'user', status: 'active', token_version: 0, approved: 0, email_confirmed: 0, password_hash: HASH };
+        const admin = st.users['admin@example.com'];
+        st.totp = { 1: '123456' };
+        const get = (u) => request(app).get(u).set('Cookie', cookieOf(admin));
+        expect((await get('/auth/admin/pending-count')).body.count).toBe(1);      // doar pending@
+        const users = (await get('/auth/admin/users')).body.users;
+        expect(users.find((u) => u.email === 'neconf@example.com').emailConfirmed).toBe(false);
+        expect(users.find((u) => u.email === 'pending@example.com').emailConfirmed).toBe(true);
+    });
+});
+
 describe('cerere noua de cont → mesaj pe Telegram la admin', () => {
-    test('o inscriere in asteptare anunta adminul, cu email mascat', async () => {
+    test('dupa confirmarea adresei, cererea anunta adminul, cu email mascat', async () => {
         const r = await reg('persoana@example.org', '9.9.9.9');
         expect(r.body.pending).toBe(true);
+        await flush();
+        expect(st.tg).toHaveLength(0);                    // [b450] nimic pana nu confirma
+        const link = st.mails.find((m) => m[0] === 'confirm_email')[2].link;
+        await request(app).post('/auth/confirm-email').set('X-Zeus-Request', '1').send({ token: link.split('#t=')[1] }).expect(200);
         expect(st.tg).toHaveLength(1);
         expect(st.tg[0][0]).toBe(1);
         expect(st.tg[0][1]).toMatch(/p\*\*\*@example\.org/);

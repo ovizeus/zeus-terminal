@@ -21,7 +21,7 @@ export function DashboardSection() {
 
   const total = users.length
   const active = users.filter((u) => u.status === 'active' && u.approved).length
-  const pending = users.filter((u) => !u.approved && u.role !== 'admin').length
+  const pending = users.filter((u) => !u.approved && u.emailConfirmed !== false && u.role !== 'admin').length
   const blocked = users.filter((u) => u.status === 'blocked').length
   const banned = users.filter((u) => u.status === 'banned').length
   const withApi = users.filter((u) => u.exchange?.connected).length

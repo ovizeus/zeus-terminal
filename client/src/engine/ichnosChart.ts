@@ -67,6 +67,21 @@ function cfg() {
 }
 const chartTf = (): string => String(w.S?.chartTf || '5m')
 const chartSym = (): string => String(w.S?.symbol || 'BTCUSDT').toUpperCase()
+/** Rupe textul pe randuri care incap in latime ('\n' incepe rand nou). */
+function wrapLines(text: string, maxW: number, width: (s: string) => number): string[] {
+    const out: string[] = []
+    for (const part of text.split('\n')) {
+        let line = ''
+        for (const word of part.split(' ')) {
+            const next = line ? line + ' ' + word : word
+            if (line && width(next) > maxW) { out.push(line); line = word }
+            else line = next
+        }
+        out.push(line)
+    }
+    return out
+}
+
 const decOf = (b: number) => (String(b).includes('.') ? String(b).split('.')[1].length : 0)
 const hhmm = (t: number) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
 
@@ -104,7 +119,8 @@ export function renderIchnos(): void {
     const msg = st.status === 'ok' ? '' : st.status === 'loading' ? (st.msg || 'Collecting trades… the footprint fills from the moment the server started.') : st.msg
     if (msg || !st.candles.length || !st.bin) {
         ctx.textAlign = 'center'; ctx.fillStyle = '#7c8ea3'; ctx.font = `500 11px ${FONT}`
-        ctx.fillText(msg || 'Waiting for trades…', W / 2, H / 2)
+        const lines = wrapLines(msg || 'Waiting for trades…', W - 24, (s) => ctx.measureText(s).width)
+        lines.forEach((line, i) => ctx.fillText(line, W / 2, H / 2 + (i - (lines.length - 1) / 2) * 17))
         return
     }
     const bin = st.bin, dec = decOf(bin)
@@ -378,7 +394,9 @@ async function fetchFp(full: boolean): Promise<void> {
         const j = await r.json()
         if (j && j.ok === false && j.error === 'unsupported') {
             st.status = 'unsupported'
-            st.msg = `No trade data for ${sym.replace(/USDT$/, '')} — ICHNOS covers BTC, ETH, SOL and BNB.`
+            // [b450] mesaj in mijloc: ce moneda nu are date si la care sa treaca
+            const names: string[] = (Array.isArray(j.supported) && j.supported.length ? j.supported : ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT']).map((s: string) => s.replace(/USDT$/, ''))
+            st.msg = `ICHNOS has no data for ${sym.replace(/USDT$/, '')}.\nSwitch to: ${names.join(', ')}.`
             st.candles = []
         } else if (!j || !j.ok) {
             transient('Footprint unavailable — retrying shortly…', 15)

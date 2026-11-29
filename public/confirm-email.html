@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Confirm your email — Zeus Terminal</title>
+<style>
+  html,body{margin:0;background:#070b11;color:#c4cfda;font-family:Arial,Helvetica,sans-serif}
+  main{max-width:420px;margin:0 auto;padding:56px 22px;text-align:center}
+  h1{color:#f0c040;font-size:20px;margin:0 0 6px}
+  h2{color:#eaf2f8;font-size:17px;margin:0 0 18px;font-weight:600}
+  p{font-size:14px;line-height:1.6;margin:0 0 18px}
+  button{width:100%;min-height:48px;border:0;border-radius:8px;background:#f0c040;color:#0a0f14;font-size:15px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6}
+  button:focus-visible,a:focus-visible{outline:2px solid #eaf2f8;outline-offset:3px}
+  .msg{margin-top:18px}
+  .msg.good{color:#33d69f}
+  .msg.bad{color:#ff7a7a}
+  a{color:#8fb4d9}
+</style>
+</head>
+<body>
+<main>
+  <h1>Zeus Terminal</h1>
+  <h2>Confirm your email</h2>
+  <p>Tap the button to confirm that this email address is yours and that you asked for an account. If you did not, just close this page.</p>
+  <button id="confirmBtn" type="button">Confirm my email</button>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <p><a href="/login.html">Go to sign in</a></p>
+</main>
+<script src="/js/confirm-email.js"></script>
+</body>
+</html>

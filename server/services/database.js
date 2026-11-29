@@ -10807,6 +10807,18 @@ migrate('425_byoi_indicators', () => {
     db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_byoi_ind_pubname ON byoi_indicators(name) WHERE visibility = 'public'");
 });
 
+// [b450] Confirmarea adresei la inscriere. Conturile de dinainte raman confirmate (DEFAULT 1).
+migrate('439_email_confirm', () => {
+    db.exec('ALTER TABLE users ADD COLUMN email_confirmed INTEGER NOT NULL DEFAULT 1');
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS email_confirm_tokens (
+            user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            token_hash TEXT NOT NULL UNIQUE,
+            expires_at INTEGER NOT NULL,
+            details    TEXT
+        )`);
+});
+
 // ─── User methods ───
 
 // [2026-11-29] INDEXED BY: fara el planificatorul alege iar idx_bd_linked. Daca indexul lipseste
@@ -10839,7 +10851,7 @@ const _stmts = {
     countUsers: db.prepare('SELECT COUNT(*) as cnt FROM users'),
     insertUser: db.prepare('INSERT INTO users (email, password_hash, role, approved) VALUES (?, ?, ?, ?)'),
     setUserTermsConsent: db.prepare("UPDATE users SET terms_accepted_at = ?, terms_version = ?, updated_at = datetime('now') WHERE id = ?"),
-    listUsers: db.prepare('SELECT id, email, role, approved, status, access_level, created_at, app_version_code, app_version_name, app_platform, app_version_at FROM users ORDER BY created_at'),
+    listUsers: db.prepare('SELECT id, email, role, approved, status, access_level, email_confirmed, created_at, app_version_code, app_version_name, app_platform, app_version_at FROM users ORDER BY created_at'),
     setAccessLevel: db.prepare("UPDATE users SET access_level = ?, updated_at = datetime('now') WHERE id = ? AND role != 'admin'"),
     approveUser: db.prepare("UPDATE users SET approved = 1, updated_at = datetime('now') WHERE email = ?"),
     deleteUser: db.prepare('DELETE FROM users WHERE email = ? AND role != ?'),
@@ -12764,6 +12776,12 @@ module.exports = {
         return removed;
     },
     _bdPruneNoTradeSql: _BD_NOTRADE_SQL,
+    // [b450] confirmarea adresei
+    setEmailConfirmed: (userId, yes) => db.prepare("UPDATE users SET email_confirmed = ?, updated_at = datetime('now') WHERE id = ?").run(yes ? 1 : 0, userId).changes,
+    emailTokenPut: (userId, hash, expiresAt, details) => db.prepare('INSERT OR REPLACE INTO email_confirm_tokens (user_id, token_hash, expires_at, details) VALUES (?, ?, ?, ?)').run(userId, hash, expiresAt, details),
+    emailTokenByHash: (hash) => db.prepare('SELECT * FROM email_confirm_tokens WHERE token_hash = ?').get(hash) || null,
+    emailTokenByUser: (userId) => db.prepare('SELECT * FROM email_confirm_tokens WHERE user_id = ?').get(userId) || null,
+    emailTokenDelete: (userId) => db.prepare('DELETE FROM email_confirm_tokens WHERE user_id = ?').run(userId).changes,
     _bdMetaBySeqsSql,
     bdMetaBySeqs: (userId, seqs) => (seqs.length ? db.prepare(_bdMetaBySeqsSql(seqs.length)).all(userId, ...seqs) : []),
     // [AUDIT-F1 2026-06-11] ml_influence_audit retention — keep 30 days.

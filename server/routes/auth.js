@@ -12,6 +12,7 @@ const logger = require('../services/logger');
 const { getActiveSessions, resetActivity, createAdminIdleGuard } = require('../middleware/sessionAuth');
 const accessLevel = require('../services/accessLevel');
 const accountEmails = require('../services/accountEmails');
+const emailConfirm = require('../services/emailConfirm');
 function _mask(email) { if (!email) return '?'; const [u, d] = email.split('@'); return u[0] + '***@' + (d || '?'); }
 
 const router = express.Router();
@@ -227,6 +228,19 @@ router.get('/turnstile-config', (req, res) => {
 });
 
 // ─── POST /auth/register ───
+// [b450] acelasi raspuns pentru cont nou, adresa deja existenta sau adresa refuzata (nu se poate afla)
+function _registerReply() {
+    return emailConfirm.enabled()
+        ? { ok: true, pending: true, confirm: true, message: 'Check your email and open the link we sent to confirm it is you. After that your request goes to approval. Look in Spam too. The link works for 24 hours.' }
+        : { ok: true, pending: true, message: 'Account created. Waiting for admin approval.' };
+}
+const _requestDetails = (req) => ({ ip: req.ip, ua: req.get('user-agent'), country: req.get('cf-ipcountry') });
+/** Cererea e reala: am primit cererea (catre om) + instiintare (catre admin). */
+function _announceRequest(email, details) {
+    void accountEmails.sendAccountEmail('registered', email);
+    require('../services/adminNotify').newAccountRequest(email, Date.now(), details);
+}
+
 router.post('/register', async (req, res) => {
     if (!_checkLoginRate(req.ip)) return res.status(429).json({ error: 'Too many requests. Try again in a few minutes.' });
     if (!_registrationOpen()) return res.status(403).json({ error: 'Registrations are temporarily closed.' });
@@ -263,12 +277,15 @@ router.post('/register', async (req, res) => {
         // inscriere reusita (nu-i spunem botului ce a declansat), dar NU se creeaza contul si nu pleaca email.
         if (authGuard.isSuspiciousSignupEmail(normalEmail)) {
             db.auditLog(null, 'REGISTER_BLOCKED_SUSPICIOUS', { domain: normalEmail.split('@')[1] || '' }, req.ip);
-            return res.json({ ok: true, pending: true, message: 'Account created. Waiting for admin approval.' });
+            return res.json(_registerReply());
         }
 
         // Check if user exists — generic response to prevent email enumeration
-        if (db.findUserByEmail(normalEmail)) {
-            return res.json({ ok: true, pending: true, message: 'Account created. Waiting for admin approval.' });
+        const existing = db.findUserByEmail(normalEmail);
+        if (existing) {
+            // [b450] cont neconfirmat: link nou (parola NU se schimba de pe o cerere neautentificata)
+            if (!existing.approved && existing.email_confirmed === 0 && emailConfirm.enabled()) emailConfirm.resend(existing, _requestDetails(req));
+            return res.json(_registerReply());
         }
 
         // Limit max users (security — prevent mass registration)
@@ -314,10 +331,14 @@ router.post('/register', async (req, res) => {
         // NOU creat acum — ramura de mai sus, pentru o adresa care exista deja,
         // nu trimite nimic (altfel oricine ar putea bombarda un cont existent).
         // Neasteptat: raspunsul nu depinde de email.
-        void accountEmails.sendAccountEmail('registered', normalEmail);
-        require('../services/adminNotify').newAccountRequest(normalEmail, Date.now(),
-            { ip: req.ip, ua: req.get('user-agent'), country: req.get('cf-ipcountry') });
-        res.json({ ok: true, pending: true, message: 'Account created. Waiting for admin approval.' });
+        // [b450] intai confirmarea adresei; adminul afla abia dupa (fara SMTP: ca inainte)
+        if (emailConfirm.enabled()) {
+            db.setEmailConfirmed(userId, false);
+            emailConfirm.issue(userId, normalEmail, _requestDetails(req));
+        } else {
+            _announceRequest(normalEmail, _requestDetails(req));
+        }
+        res.json(_registerReply());
     } catch (err) {
         logger.error('AUTH', 'Register error', { error: err.message });
         res.status(500).json({ error: 'Internal error' });
@@ -337,6 +358,24 @@ router.get('/check-ref', (req, res) => {
         res.json({ ok: true, valid: true, inviter: name });
     } catch (_) {
         res.json({ ok: true, valid: false });
+    }
+});
+
+// ─── POST /auth/confirm-email — apasarea butonului de pe confirm-email.html ───
+router.post('/confirm-email', (req, res) => {
+    if (!authGuard.hit(db, 'confirm_ip', req.ip, 30, 10 * 60 * 1000)) {
+        return res.status(429).json({ error: 'Too many attempts. Try again in a few minutes.' });
+    }
+    try {
+        const done = emailConfirm.confirm(req.body && req.body.token);
+        if (!done) return res.status(400).json({ error: 'This link is no longer valid. Sign in with your email and password and we will send you a new one.' });
+        const user = db.findUserById(done.userId);
+        db.auditLog(done.userId, 'EMAIL_CONFIRMED', {}, req.ip);
+        if (user && !user.approved) _announceRequest(user.email, done.details);
+        res.json({ ok: true, message: 'Email confirmed. Your request is now waiting for approval — we will email you when it is approved.' });
+    } catch (err) {
+        logger.error('AUTH', 'Confirm email error', { error: err.message });
+        res.status(500).json({ error: 'Internal error' });
     }
 });
 
@@ -410,6 +449,10 @@ router.post('/login', async (req, res) => {
 
         // Check approval
         if (!user.approved) {
+            if (user.email_confirmed === 0 && emailConfirm.enabled()) {
+                emailConfirm.resend(user, _requestDetails(req));
+                return res.status(403).json({ error: 'Please confirm your email first. Open the link we sent to your inbox (check Spam too).' });
+            }
             return res.status(403).json({ error: 'You already have a pending access request — it is awaiting administrator approval.' });
         }
 
@@ -764,6 +807,7 @@ router.get('/admin/users', (req, res) => {
             role: u.role || 'user',
             staffRole: adminRoles.staffRoleOf(u),   // [2026-11-27] roluri reale
             approved: !!u.approved,
+            emailConfirmed: u.email_confirmed !== 0,   // [b450]
             accessLevel: accessLevel.levelOfUser(u),
             status: u.status || 'active',
             bannedUntil: u.banned_until || null,
@@ -812,7 +856,8 @@ router.get('/admin/pending-count', (req, res) => {
     const _g = _adminGuard(req, res, 'users.view'); if (!_g) return;
     try {
         const { caller, decoded } = _g; void decoded;
-        const count = db.listUsers().filter(u => !u.approved && (u.role || 'user') !== 'admin').length;
+        // [b450] cererile cu adresa neconfirmata nu se numara
+        const count = db.listUsers().filter(u => !u.approved && u.email_confirmed !== 0 && (u.role || 'user') !== 'admin').length;
         res.json({ ok: true, count });
     } catch (err) {
         res.status(401).json({ error: 'Token invalid' });
@@ -1187,6 +1232,7 @@ router.get('/admin/users/:id', (req, res) => {
             role: u.role || 'user',
             staffRole: adminRoles.staffRoleOf(u),   // [2026-11-27] roluri reale
             approved: !!u.approved,
+            emailConfirmed: u.email_confirmed !== 0,   // [b450]
             accessLevel: accessLevel.levelOfUser(u),
             status: u.status || 'active',
             bannedUntil: u.banned_until || null,

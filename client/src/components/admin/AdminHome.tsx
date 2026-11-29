@@ -59,7 +59,7 @@ export function AdminHome() {
     return () => { alive = false }
   }, [])
 
-  const pendingApprovals = users.filter((u) => !u.approved && u.role !== 'admin').length
+  const pendingApprovals = users.filter((u) => !u.approved && u.emailConfirmed !== false && u.role !== 'admin').length
   const counts = actionCounts({ pendingApprovals, indicatorRequests, supportUnread: supportUnread || 0 })
   const waiting = Object.values(counts).reduce<number>((a, b) => a + (b || 0), 0)
 

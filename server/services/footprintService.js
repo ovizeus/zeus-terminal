@@ -101,6 +101,11 @@ function start() {
     _startedAt = Date.now();
     try { const n = _load(); logger.info('ICHNOS', `footprint: ${n} minute incarcate din baza`); } catch (e) { logger.warn('ICHNOS', 'load failed: ' + e.message); }
     try { require('./bybitFeed').on('trade', _onTrade); } catch (e) { logger.warn('ICHNOS', 'bybit trade hook failed: ' + e.message); }
+    // [b450] celelalte monede ICHNOS: socket separat, doar pentru footprint
+    try {
+        const main = require('./bybitFeed').SYMBOLS;
+        require('./footprintFeed').start(Object.keys(F.BASE_BIN).filter((s) => !main.includes(s)), _onTrade);
+    } catch (e) { logger.warn('ICHNOS', 'alt feed failed: ' + e.message); }
     // Tine fluxul Bybit pornit si cand niciun cont nu tranzactioneaza pe Bybit.
     try { require('./feedManager').activateForUser(HOLDER, 'bybit'); } catch (e) { logger.warn('ICHNOS', 'feed hold failed: ' + e.message); }
     const t1 = setInterval(() => { try { persist(); } catch (e) { logger.warn('ICHNOS', 'persist: ' + e.message); } }, PERSIST_MS);
@@ -111,6 +116,7 @@ function start() {
 function stop() {
     for (const t of _timers) clearInterval(t);
     _timers = []; _started = false;
+    try { require('./footprintFeed').stop(); } catch (_) { /* */ }
 }
 
 function health() {

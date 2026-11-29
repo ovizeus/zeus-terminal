@@ -47,7 +47,27 @@ describe('ICHNOS — panoul', () => {
         texts.length = 0
         initIchnos()
         await new Promise((r) => setTimeout(r, 0)); await new Promise((r) => setTimeout(r, 0))
-        expect(texts.some((t) => t.includes('No trade data for XRP'))).toBe(true)
+        expect(texts.some((t) => t.includes('has no data for XRP'))).toBe(true)
+    })
+    it('[b450] moneda fara date: mesaj in mijloc, pe randuri care incap, cu monedele la care sa treaca', async () => {
+        document.body.innerHTML = '<div id="ichnosPanel"></div>'
+        const el = document.getElementById('ichnosPanel') as HTMLElement
+        Object.defineProperty(el, 'clientWidth', { value: 360 }); Object.defineProperty(el, 'clientHeight', { value: 460 })
+        HTMLCanvasElement.prototype.getContext = (() => fakeCtx()) as any
+        w.S = { symbol: 'SHIBUSDT', chartTf: '5m' }
+        const supported = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'BNBUSDT', 'XRPUSDT', 'DOGEUSDT', 'ADAUSDT', 'ZECUSDT', 'LINKUSDT', 'AVAXUSDT', 'SUIUSDT', 'LTCUSDT', 'ATOMUSDT', 'NEARUSDT', 'BCHUSDT', 'UNIUSDT']
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ ok: false, error: 'unsupported', supported }) })))
+        texts.length = 0
+        initIchnos()
+        await new Promise((r) => setTimeout(r, 0)); await new Promise((r) => setTimeout(r, 0))
+        const from = texts.findLastIndex((t) => t.includes('has no data for SHIB'))
+        expect(from).toBeGreaterThanOrEqual(0)
+        const lines = texts.slice(from)
+        const all = lines.join(' ')
+        expect(all).toContain('Switch to')
+        for (const s of supported) expect(all).toContain(s.replace('USDT', ''))
+        expect(lines.length).toBeGreaterThan(1)
+        expect(lines.every((t) => t.length * 7 <= 360)).toBe(true)
     })
     it('⛔ un 429 de moment NU sterge panoul si nu scrie eroare; asteapta Retry-After', async () => {
         vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })

@@ -20,7 +20,13 @@ const MIN_MS = 60000;
 
 // Pasul de pret al unui nivel, pe minut. Ales ca o lumanare de 1m obisnuita sa
 // aiba ~10-30 de niveluri.
-const BASE_BIN = Object.freeze({ BTCUSDT: 5, ETHUSDT: 0.5, SOLUSDT: 0.02, BNBUSDT: 0.1 });
+// [b450] 12 monede in plus. Pasul ramane FIX pe moneda (nivelurile salvate in baza depind de el).
+const BASE_BIN = Object.freeze({
+    BTCUSDT: 5, ETHUSDT: 0.5, SOLUSDT: 0.02, BNBUSDT: 0.1,
+    XRPUSDT: 0.0002, DOGEUSDT: 0.00002, ADAUSDT: 0.0001, ZECUSDT: 0.2,
+    LINKUSDT: 0.002, AVAXUSDT: 0.002, SUIUSDT: 0.0002, LTCUSDT: 0.02,
+    ATOMUSDT: 0.001, NEARUSDT: 0.001, BCHUSDT: 0.1, UNIUSDT: 0.001,
+});
 
 // Pe intervale mai mari lumanarea e mai inalta: nivelurile se unesc.
 const TF_MIN = Object.freeze({ '1m': 1, '3m': 3, '5m': 5, '15m': 15, '30m': 30, '1h': 60, '2h': 120, '4h': 240 });

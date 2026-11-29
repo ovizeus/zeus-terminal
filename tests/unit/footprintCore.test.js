@@ -29,7 +29,7 @@ describe('ICHNOS — agregarea pe minut', () => {
     });
     test('gunoiul si monedele fara pas sunt ignorate', () => {
         const s = new Map();
-        expect(F.addTrade(s, tr({ symbol: 'XRPUSDT' }))).toBe(false);
+        expect(F.addTrade(s, tr({ symbol: 'PEPEUSDT' }))).toBe(false);
         expect(F.addTrade(s, tr({ qty: 0 }))).toBe(false);
         expect(F.addTrade(s, tr({ side: 'X' }))).toBe(false);
         expect(F.addTrade(s, tr({ price: NaN }))).toBe(false);
@@ -62,6 +62,6 @@ describe('ICHNOS — unirea pe interval', () => {
     });
     test('interval sau moneda necunoscuta → nimic', () => {
         expect(F.mergeTf([m(0, [])], 'BTCUSDT', '1d')).toEqual({ bin: null, candles: [] });
-        expect(F.mergeTf([m(0, [])], 'XRPUSDT', '5m')).toEqual({ bin: null, candles: [] });
+        expect(F.mergeTf([m(0, [])], 'PEPEUSDT', '5m')).toEqual({ bin: null, candles: [] });
     });
 });

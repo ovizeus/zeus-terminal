@@ -346,6 +346,8 @@ export function LoginPage() {
   const [refInviter, setRefInviter] = useState<string | null>(null)
   const [registerErrorMsg, setRegisterErrorMsg] = useState('')
   const [showPendingMsg, setShowPendingMsg] = useState(false)
+  // [b450] „verifica emailul” — textul vine de la server
+  const [confirmMsg, setConfirmMsg] = useState('')
   const [registerBtnText, setRegisterBtnText] = useState('Request an Invite')
   // [Task 1A 2026-05-28] Terms consent — server requires termsAcceptedAt +
   // termsVersion (GDPR Art. 7). Without these the register POST returns 400
@@ -656,6 +658,7 @@ export function LoginPage() {
       if (res.ok) {
         if (data.pending) {
           setRegisterErrorMsg('')
+          setConfirmMsg(data.confirm ? String(data.message) : '')
           setShowPendingMsg(true)
         } else {
           await checkAuth()
@@ -815,9 +818,11 @@ export function LoginPage() {
                 <div className="subtitle">AI Trading Analytics Platform</div>
                 <div className="error-msg" id="registerErrorMsg" style={{ display: registerErrorMsg ? 'block' : 'none' }}>{registerErrorMsg}</div>
                 <div className="pending-msg" id="pendingMsg" style={{ display: showPendingMsg ? 'block' : 'none' }}>
-                  Access request submitted.<br />
-                  Your account is pending administrator approval.<br />
-                  <span style={{ fontSize: '10px', color: '#445', marginTop: '6px', display: 'inline-block' }}>This is a private beta — approval is manual and may take time.</span>
+                  {confirmMsg || (<>
+                    Access request submitted.<br />
+                    Your account is pending administrator approval.<br />
+                    <span style={{ fontSize: '10px', color: '#445', marginTop: '6px', display: 'inline-block' }}>This is a private beta — approval is manual and may take time.</span>
+                  </>)}
                 </div>
                 <label>Email</label>
                 <input type="email" id="regEmail" placeholder="you@example.com" required autoComplete="email" value={regEmail} onChange={e => setRegEmail(e.target.value)} />
