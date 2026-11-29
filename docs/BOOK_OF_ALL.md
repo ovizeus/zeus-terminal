@@ -15617,3 +15617,4 @@ Verificat in baza: 1 passkey pe contul de admin (uid 1). Codul anti-phishing **n
 **Pe viu:** Zeus oprit ~1 min, index construit in 56 s; interogarea 1 ms / 0 ms. 25 pozitii deschise, toate demo; backup local + Drive din aceeasi noapte.
 **Teste:** `brain-prune-no-trade-index.test.js` (3; 2 picau inainte), server 11.276 verzi. Revenire: `DROP INDEX idx_bd_notrade_ts` + tag `pre-b446-prune`.
 **Ramas mic:** `mlAuditPrune` sterge intr-o singura instructiune (~2 s de scanare).
+**Confirmat pe viu** (04:03:17 UTC): curatarea a sters 2.905 NO_TRADE + 736 blocked; cea mai lunga tacere din jurnal de la pornire 11 s (inainte 46–90 s), fara GLOBAL HALT.
