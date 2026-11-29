@@ -19,6 +19,8 @@
 > **backupul nu se mai poate deschide**. Iar cheile de exchange din bază se citesc doar cu `ENCRYPTION_KEY` din `.env`.
 
 ### 1. De salvat în afara serverului (nu sunt pe GitHub, nici pe Drive)
+> **Cel mai simplu:** pe server `bash /root/zeus-salvare-chei.sh` → alegi o parolă → descarci `/root/zeus-chei-AAAALLZZ.enc` (Termius › SFTP) și îl ții în altă parte; parola separat. Conține tot ce e bifat mai jos + configurarea nginx. **Se reface după orice schimbare de chei** (`.env`, certificat, Drive).
+> Deschidere: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in FISIER.enc -out chei.tar.gz` apoi `tar -xzf chei.tar.gz`.
 - [ ] `/root/.zeus_backup_key` — deschide backupurile de pe Drive
 - [ ] `/opt/zeus-terminal/.env` — `ENCRYPTION_KEY`, `JWT_SECRET`, Brevo, Turnstile, Telegram, `ADMIN_HOST`
 - [ ] `/etc/ssl/zeus/` — certificatul de origine (`cert.pem`, `key.pem`)
