@@ -18,6 +18,9 @@
 > criptată cu o cheie care stă **numai pe server**. Dacă serverul se pierde și cheia nu e salvată în altă parte,
 > **backupul nu se mai poate deschide**. Iar cheile de exchange din bază se citesc doar cu `ENCRYPTION_KEY` din `.env`.
 
+### 0. BACKUP COMPLET pe stick (cod + baza + chei + setari, ~2 GB)
+Pe server: `bash /root/zeus-backup-full.sh` → parola → merge in fundal ~12 min → mesaj Telegram → descarci `/root/zeus-full-AAAALLZZ.tar.zst.enc` (+ `.sha256`) pe stick. Deschidere si pasii de refacere: `REFACERE.md` din arhiva; `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in FISIER | zstd -d | tar -xf -`. Probat 2026-11-29: 2,0 GB, 6.996 fisiere, redeschidere OK. **Refacerea pe un server nou nu a fost inca probata.** De refacut lunar si dupa schimbari de chei.
+
 ### 1. De salvat în afara serverului (nu sunt pe GitHub, nici pe Drive)
 > **Cel mai simplu:** pe server `bash /root/zeus-salvare-chei.sh` → alegi o parolă → descarci `/root/zeus-chei-AAAALLZZ.enc` (Termius › SFTP) și îl ții în altă parte; parola separat. Conține tot ce e bifat mai jos + configurarea nginx. **Se reface după orice schimbare de chei** (`.env`, certificat, Drive).
 > Deschidere: `openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in FISIER.enc -out chei.tar.gz` apoi `tar -xzf chei.tar.gz`.
