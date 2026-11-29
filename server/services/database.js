@@ -10583,6 +10583,14 @@ migrate('429_news_prefs', () => {
     `);
 });
 
+migrate('438_bd_notrade_ts_index', () => {
+    // [2026-11-29] Curatarea NO_TRADE ingheta serverul ~48 s: folosea idx_bd_linked (aproape toata
+    // tabela) cand ramaneau sub un lot. Index partial doar pe randurile pe care regula le poate sterge.
+    // Pe baza vie (9 GB) indexul se construieste cu Zeus OPRIT; aici e pentru baze noi/restaurate.
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_bd_notrade_ts ON brain_decisions(ts)
+             WHERE final_tier = 'NO_TRADE' AND linked_seq IS NULL`);
+});
+
 migrate('437_user_passkeys', () => {
     // [2026-11-28] Passkey (WebAuthn): intrare cu amprenta/fata/PIN-ul telefonului sau calculatorului, fara
     // parola si fara cod. Pastram doar CHEIA PUBLICA (nu e secreta); cheia privata nu paraseste dispozitivul.
@@ -10801,6 +10809,14 @@ migrate('425_byoi_indicators', () => {
 
 // ─── User methods ───
 
+// [2026-11-29] INDEXED BY: fara el planificatorul alege iar idx_bd_linked. Daca indexul lipseste
+// (migrare esuata) ramane interogarea fara indicatie — lenta, dar aplicatia porneste.
+const _BD_NOTRADE_HINT = db.prepare("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_bd_notrade_ts'").get()
+    ? 'INDEXED BY idx_bd_notrade_ts' : '';
+const _BD_NOTRADE_SQL = `DELETE FROM brain_decisions WHERE rowid IN (
+        SELECT rowid FROM brain_decisions ${_BD_NOTRADE_HINT}
+         WHERE final_tier = 'NO_TRADE' AND linked_seq IS NULL AND ts < ? LIMIT ?)`;
+
 const _stmts = {
     findByEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
     findById: db.prepare('SELECT * FROM users WHERE id = ?'),
@@ -10973,9 +10989,7 @@ const _stmts = {
     //     multi-second event-loop freeze, the exact class of the 2026-10-07
     //     outage. rowid IN (SELECT ... LIMIT ?) is the same idiom as
     //     _parityPruneBatch a few hundred lines below.
-    bdPruneNoTrade: db.prepare(`DELETE FROM brain_decisions WHERE rowid IN (
-        SELECT rowid FROM brain_decisions
-         WHERE final_tier = 'NO_TRADE' AND linked_seq IS NULL AND ts < ? LIMIT ?)`),
+    bdPruneNoTrade: db.prepare(_BD_NOTRADE_SQL),
     bdPruneBlocked: db.prepare(`DELETE FROM brain_decisions WHERE rowid IN (
         SELECT rowid FROM brain_decisions
          WHERE final_action IN (${_BRAIN_ACTIONS.BLOCKED_ACTIONS.map(() => '?').join(',')})
@@ -12743,6 +12757,7 @@ module.exports = {
         }
         return removed;
     },
+    _bdPruneNoTradeSql: _BD_NOTRADE_SQL,
     // [AUDIT-F1 2026-06-11] ml_influence_audit retention — keep 30 days.
     mlAuditPrune: (now = Date.now()) => _stmts.mlAuditPruneOld.run(now - 30 * 86400000).changes,
     // [AUDIT-F2 2026-06-11] brain_parity_log retention — keep 60 days.

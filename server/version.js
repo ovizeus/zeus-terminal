@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.419',
-    build: 445,
-    date: '2026-11-28',
+    version: '1.7.420',
+    build: 446,
+    date: '2026-11-29',
     changelog: [
+        'b446 v1.7.420 - Serverul nu mai ingheata 46-90 s dupa fiecare repornire si o data pe zi: curatarea istoricului NO_TRADE parcurgea aproape toata tabela (48 s masurate); index partial nou si interogare care il foloseste, regula de stergere neschimbata (server), 2026-11-29.',
         'b445 v1.7.419 - Lacatul de PIN nu se mai ridica atunci cand serverul nu raspunde (cerere refuzata de limita, retea). Starea necunoscuta pastreaza lacatul si semnul de pe dispozitiv si se intreaba din nou de cel mult 4 ori (client), 2026-11-28.',
         'b444 v1.7.418 - Butonul Sign in with a passkey se vede, raportat de operator cu poza de pe telefon. Mostenea textul inchis #080c14 al butonului principal, dar cu fundal transparent: text inchis pe fundal inchis. Acum are clasa proprie passkey-btn, cu text si rama turcoaz, in ambele pagini de login (login.html si LoginPage React). Test nou care pica fara reparatie, 2026-11-28.',
         'b443 v1.7.417 - Bara EXECUTION MODE arata starea AutoTrade, cerut de operator. Punctul era mov fix; acum e VERDE cand AT are pozitii deschise in modul curent (sub mod scrie AUTOTRADE ON si cate sunt deschise) si ROSU cand nu are (scrie AUTOTRADE ON fara pozitii, AUTOTRADE OFF sau KILL SWITCH). La fel pe DEMO, TESTNET si REAL. Culoarea vine dintr-un atribut data-at, pe care updateModeBar (calea veche) nu il rescrie (client), 2026-11-28.',
