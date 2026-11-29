@@ -5,6 +5,7 @@
 // Per-user isolation: each userId has independent state, positions, balance.
 'use strict';
 
+const { fmtPrice } = require('./fmtPrice');
 const crypto = require('crypto');
 const Sentry = require('@sentry/node');
 const logger = require('./logger');
@@ -1746,12 +1747,12 @@ function processBrainDecision(decision, stc, userId, userIntent) {
     const modeEmoji = _tgEnv === 'TESTNET' ? '🟡' : (entry.mode === 'live' ? '🔴' : '🎮');
     telegram.sendToUser(userId,
         `📥 *${_tgEnv} ENTRY*\n` +
-        `${modeEmoji} ${side === 'LONG' ? '🟢' : '🔴'} \`${side}\` \`${entry.symbol}\` @ \`$${price.toFixed(0)}\`\n` +
+        `${modeEmoji} ${side === 'LONG' ? '🟢' : '🔴'} \`${side}\` \`${entry.symbol}\` @ \`$${fmtPrice(price)}\`\n` +
         `Size: \`$${finalSize}\` | Lev: \`${lev}x\` | Tier: \`${tier}\`\n` +
-        `SL: \`$${entry.sl.toFixed(0)}\` | TP: \`$${entry.tp.toFixed(0)}\`\n` +
+        `SL: \`$${fmtPrice(entry.sl)}\` | TP: \`$${fmtPrice(entry.tp)}\`\n` +
         `Confidence: \`${fusion.confidence}%\` | Score: \`${fusion.score}\``
     );
-    _phone(userId, 'atEntry', `${_tgEnv} ${side} ${entry.symbol.replace(/USDT$/, '')} @ $${price.toFixed(price >= 100 ? 0 : 4)} · ${lev}x · conf ${fusion.confidence}%`);
+    _phone(userId, 'atEntry', `${_tgEnv} ${side} ${entry.symbol.replace(/USDT$/, '')} @ $${fmtPrice(price)} · ${lev}x · conf ${fusion.confidence}%`);
 
     // ── Live execution (only if mode is 'live') ──
     if (entry.mode === 'live') {
@@ -2259,7 +2260,7 @@ async function _executeLiveEntry(entry, stc) {
     if (!slPlaced) {
         logger.error('AT_LIVE', `[${entry.seq}] CRITICAL: Position LIVE without SL — binanceOps SL placement exhausted`);
         _phone(userId, 'safety', `${entry.side} ${entry.symbol} has NO stop loss on the exchange — check now`);
-        telegram.sendToUser(userId, `🚨 *CRITICAL: NO SL PROTECTION*\n${entry.side} ${entry.symbol} @ $${avgPrice.toFixed(2)}\nSL retries exhausted inside exchange router.\nPosition is UNPROTECTED. Place manual SL immediately!`);
+        telegram.sendToUser(userId, `🚨 *CRITICAL: NO SL PROTECTION*\n${entry.side} ${entry.symbol} @ $${fmtPrice(avgPrice)}\nSL retries exhausted inside exchange router.\nPosition is UNPROTECTED. Place manual SL immediately!`);
     }
 
     _pushLog(userId, 'LIVE_ENTRY', {
@@ -3052,9 +3053,9 @@ function _closePosition(idx, pos, exitType, price, pnl) {
     const modeTag = _exitEnv === 'TESTNET' ? '🟡 TESTNET' : (pos.mode === 'live' ? '🔴 LIVE' : '🎮 DEMO');
     const phaseLabel = dslState ? ` | DSL: ${dslState.phase}` : '';
     telegram.sendToUser(userId,
-        `${emoji} *${modeTag} EXIT — ${exitType}*\n` +
+        `${emoji} *${modeTag} EXIT — ${String(exitType).replace(/_/g, ' ')}*\n` +
         `${pos.side === 'LONG' ? '🟢' : '🔴'} \`${pos.side}\` \`${pos.symbol}\`\n` +
-        `Entry: \`$${pos.price.toFixed(0)}\` → Exit: \`$${price.toFixed(0)}\`\n` +
+        `Entry: \`$${fmtPrice(pos.price)}\` → Exit: \`$${fmtPrice(price)}\`\n` +
         `PnL: \`$${pnl.toFixed(2)}\`${phaseLabel} | Hold: \`${holdMin}min\`\n` +
         `Total: \`$${us.stats.pnl.toFixed(2)}\` | W/L: \`${us.stats.wins}/${us.stats.losses}\``
     );
@@ -3203,7 +3204,7 @@ async function _updateLiveSL(pos, newSL) {
     if (!newSlOrder) {
         // DON'T set LIVE_NO_SL — old SL is still there
         logger.warn('AT_LIVE', `[${pos.seq}] DSL SL update failed — old SL still active at previous level`);
-        telegram.sendToUser(userId, `⚠️ *DSL SL Update Failed*\n${pos.side} ${pos.symbol}\nOld SL still active. New SL ($${newSL.toFixed(2)}) could not be placed.\nPosition remains protected at previous SL level.`);
+        telegram.sendToUser(userId, `⚠️ *DSL SL Update Failed*\n${pos.side} ${pos.symbol}\nOld SL still active. New SL ($${fmtPrice(newSL)}) could not be placed.\nPosition remains protected at previous SL level.`);
     }
     } finally { // [TL-05] Release lock and drain queued SL if any
         pos._slUpdateInFlight = false;
@@ -4679,7 +4680,7 @@ async function _executeLiveEntryCore(entryInput, stc, creds) {
             // binanceOps exhausted SL retries — alert operator
             try {
                 _phone(entry.userId, 'safety', `Emergency close FAILED for ${entry.side} ${entry.symbol} — act now`);
-                telegram.sendToUser(entry.userId, `🚨🚨 *EMERGENCY CLOSE FAILED*\n${entry.side} ${entry.symbol} @ $${fillPrice.toFixed(2)}\nPosition is UNPROTECTED by optimal SL.\nSafety mechanisms exhausted inside exchange router.\n*IMMEDIATE MANUAL INTERVENTION REQUIRED!*`);
+                telegram.sendToUser(entry.userId, `🚨🚨 *EMERGENCY CLOSE FAILED*\n${entry.side} ${entry.symbol} @ $${fmtPrice(fillPrice)}\nPosition is UNPROTECTED by optimal SL.\nSafety mechanisms exhausted inside exchange router.\n*IMMEDIATE MANUAL INTERVENTION REQUIRED!*`);
             } catch (_) {}
         }
 
@@ -4787,7 +4788,7 @@ async function _placeProtectionForExistingEntry(entry, creds) {
     if (!slOrder) {
         logger.error('AT_LIVE_PB', `[${liveSeq}] ALL SL retries exhausted — EMERGENCY MARKET CLOSE`);
         try { Sentry.captureMessage(`PB EMERGENCY CLOSE: SL failed ${entry.symbol} ${entry.side}`, { level: 'fatal', tags: { module: 'AT', action: 'pb_emergency_close_sl', symbol: entry.symbol } }); } catch (_) {}
-        try { telegram.sendToUser(userId, `🚨 *EMERGENCY CLOSE (Path B)*\n${entry.side} ${entry.symbol} @ $${avgPrice.toFixed(2)}\nAll ${SL_RETRY_DELAYS.length + 1} SL attempts failed.\nEmergency market-closing.`); } catch (_) {}
+        try { telegram.sendToUser(userId, `🚨 *EMERGENCY CLOSE (Path B)*\n${entry.side} ${entry.symbol} @ $${fmtPrice(avgPrice)}\nAll ${SL_RETRY_DELAYS.length + 1} SL attempts failed.\nEmergency market-closing.`); } catch (_) {}
         try {
             const emgResult = await sendSignedRequest('POST', '/fapi/v1/order', {
                 symbol: entry.symbol, side: closeSide, type: 'MARKET',
@@ -4801,7 +4802,7 @@ async function _placeProtectionForExistingEntry(entry, creds) {
             const emgPnl = avgPrice > 0 ? (entry.side === 'LONG'
                 ? +((emgPrice - avgPrice) / avgPrice * size * lev).toFixed(2)
                 : +((avgPrice - emgPrice) / avgPrice * size * lev).toFixed(2)) : 0;
-            try { telegram.sendToUser(userId, `✅ Emergency close EXECUTED for ${entry.symbol} ${entry.side} @ $${emgPrice.toFixed(2)} — PnL: $${emgPnl.toFixed(2)}`); } catch (_) {}
+            try { telegram.sendToUser(userId, `✅ Emergency close EXECUTED for ${entry.symbol} ${entry.side} @ $${fmtPrice(emgPrice)} — PnL: $${emgPnl.toFixed(2)}`); } catch (_) {}
             try { audit.record('PB_EMERGENCY_CLOSE', { userId, seq: liveSeq, symbol: entry.symbol, side: entry.side, emgPrice, emgPnl, reason: 'SL_ALL_RETRIES_FAILED' }, 'PATH_B'); } catch (_) {}
             if (safetySlOrder && safetySlOrder.orderId) {
                 await _cancelOrderSafe(entry.symbol, safetySlOrder.orderId, creds, userId);
@@ -4812,7 +4813,7 @@ async function _placeProtectionForExistingEntry(entry, creds) {
             try { Sentry.captureException(emgErr, { level: 'fatal', tags: { module: 'AT', action: 'pb_emergency_close_failed', symbol: entry.symbol } }); } catch (_) {}
             const safetyMsg = safetySlOrder ? `\nSafety SL (15% OTM) still active.` : '';
             _phone(userId, 'safety', `Emergency close FAILED for ${entry.side} ${entry.symbol} — act now`);
-            try { telegram.sendToUser(userId, `🚨🚨 *EMERGENCY CLOSE FAILED (Path B)*\n${entry.side} ${entry.symbol} @ $${avgPrice.toFixed(2)}\nUNPROTECTED on Binance.${safetyMsg}\n*MANUAL INTERVENTION REQUIRED!*\nError: ${emgErr.message}`); } catch (_) {}
+            try { telegram.sendToUser(userId, `🚨🚨 *EMERGENCY CLOSE FAILED (Path B)*\n${entry.side} ${entry.symbol} @ $${fmtPrice(avgPrice)}\nUNPROTECTED on Binance.${safetyMsg}\n*MANUAL INTERVENTION REQUIRED!*\nError: ${emgErr.message}`); } catch (_) {}
             return { slOrderId: safetySlOrder ? safetySlOrder.orderId : null, tpOrderId: null, status: 'LIVE_NO_SL', reason: 'SL_RETRIES_AND_EMERGENCY_FAILED' };
         }
     }
@@ -4844,7 +4845,7 @@ async function _placeProtectionForExistingEntry(entry, creds) {
         if (!tpOrder) {
             logger.error('AT_LIVE_PB', `[${liveSeq}] ALL TP retries exhausted (DSL OFF) — EMERGENCY MARKET CLOSE`);
             try { Sentry.captureMessage(`PB EMERGENCY CLOSE: TP failed ${entry.symbol} ${entry.side}`, { level: 'fatal', tags: { module: 'AT', action: 'pb_emergency_close_tp', symbol: entry.symbol } }); } catch (_) {}
-            try { telegram.sendToUser(userId, `🚨 *TP EMERGENCY CLOSE (Path B)*\n${entry.side} ${entry.symbol} @ $${avgPrice.toFixed(2)}\nAll TP attempts failed (DSL OFF requires TP).\nEmergency closing.`); } catch (_) {}
+            try { telegram.sendToUser(userId, `🚨 *TP EMERGENCY CLOSE (Path B)*\n${entry.side} ${entry.symbol} @ $${fmtPrice(avgPrice)}\nAll TP attempts failed (DSL OFF requires TP).\nEmergency closing.`); } catch (_) {}
             // [Fix #2 2026-05-20] Anti-race: emergency close FIRST, SL cancel
             // ONLY on success. Pre-fix: SL was cancelled before emergency
             // attempt, so if emergency failed, position was unprotected (no SL,
@@ -4867,7 +4868,7 @@ async function _placeProtectionForExistingEntry(entry, creds) {
                 const tpEmgPnl = avgPrice > 0 ? (entry.side === 'LONG'
                     ? +((tpEmgPrice - avgPrice) / avgPrice * size * lev).toFixed(2)
                     : +((avgPrice - tpEmgPrice) / avgPrice * size * lev).toFixed(2)) : 0;
-                try { telegram.sendToUser(userId, `✅ TP emergency close EXECUTED for ${entry.symbol} ${entry.side} @ $${tpEmgPrice.toFixed(2)} — PnL: $${tpEmgPnl.toFixed(2)}`); } catch (_) {}
+                try { telegram.sendToUser(userId, `✅ TP emergency close EXECUTED for ${entry.symbol} ${entry.side} @ $${fmtPrice(tpEmgPrice)} — PnL: $${tpEmgPnl.toFixed(2)}`); } catch (_) {}
                 try { audit.record('PB_EMERGENCY_CLOSE', { userId, seq: liveSeq, symbol: entry.symbol, side: entry.side, emgPrice: tpEmgPrice, emgPnl: tpEmgPnl, reason: 'TP_ALL_RETRIES_FAILED' }, 'PATH_B'); } catch (_) {}
                 return { slOrderId: null, tpOrderId: null, status: 'EMERGENCY_CLOSED', emergencyClosed: true, emergencyPrice: tpEmgPrice, emergencyPnl: tpEmgPnl, reason: 'TP_ALL_RETRIES_FAILED' };
             } catch (tpEmgErr) {
@@ -5679,7 +5680,7 @@ async function addOnPosition(userId, seq, options = {}) {
 
             telegram.sendToUser(userId,
                 `➕ *LIVE ADD-ON #${pos.addOnCount}*\n` +
-                `${pos.side === 'LONG' ? '🟢' : '🔴'} \`${pos.side}\` \`${pos.symbol}\` @ \`$${fillPrice.toFixed(2)}\`\n` +
+                `${pos.side === 'LONG' ? '🟢' : '🔴'} \`${pos.side}\` \`${pos.symbol}\` @ \`$${fmtPrice(fillPrice)}\`\n` +
                 `Margin: \`+$${actualAddOnSize}\` → \`$${pos.size}\`\n` +
                 `Entry: \`$${oldEntry.toFixed(2)}\` → \`$${pos.price}\`\n` +
                 `SL: \`$${pos.sl}\` | TP: \`$${pos.tp}\`\n` +
@@ -5759,7 +5760,7 @@ async function addOnPosition(userId, seq, options = {}) {
 
         telegram.sendToUser(userId,
             `➕ *ADD-ON #${pos.addOnCount}*\n` +
-            `${pos.side === 'LONG' ? '🟢' : '🔴'} \`${pos.side}\` \`${pos.symbol}\` @ \`$${curPrice.toFixed(0)}\`\n` +
+            `${pos.side === 'LONG' ? '🟢' : '🔴'} \`${pos.side}\` \`${pos.symbol}\` @ \`$${fmtPrice(curPrice)}\`\n` +
             `Margin: \`+$${addOnSize}\` → \`$${pos.size}\`\n` +
             `Entry: \`$${oldEntry.toFixed(0)}\` → \`$${pos.price}\`\n` +
             `SL: \`$${pos.sl}\` | TP: \`$${pos.tp}\``
@@ -6373,7 +6374,7 @@ async function _runReconciliation(isStartup) {
                         _orphanPending.set(_orphanKey, { firstSeen: Date.now(), bpos, userId, symbol });
                         logger.warn(label, `ORPHAN detected uid=${userId}: ${bpos.side} ${symbol} amt=${bpos.amt} — pending confirmation (next cycle)`);
                         telegram.sendToUser(userId,
-                            `⚠️ *RECON: Orphan Detected*\n${bpos.side} ${symbol} | Qty: ${bpos.amt}\nEntry: $${bpos.entryPrice.toFixed(2)} | uPnL: $${bpos.unrealizedProfit.toFixed(2)}\nVerifying in next recon cycle (60s)...`
+                            `⚠️ *RECON: Orphan Detected*\n${bpos.side} ${symbol} | Qty: ${bpos.amt}\nEntry: $${fmtPrice(bpos.entryPrice)} | uPnL: $${bpos.unrealizedProfit.toFixed(2)}\nVerifying in next recon cycle (60s)...`
                         );
                         audit.record('SAT_RECON_ORPHAN_PENDING', { symbol, side: bpos.side, amt: bpos.amt, userId }, 'SERVER_AT');
                     } else {
@@ -6424,7 +6425,7 @@ async function _runReconciliation(isStartup) {
                                 const fillPrice = (Number.isFinite(_orphRaw) && _orphRaw > 0) ? _orphRaw : bpos.markPrice;
                                 logger.info(label, `ORPHAN auto-closed uid=${userId}: ${bpos.side} ${symbol} @ $${fillPrice.toFixed(2)}`);
                                 telegram.sendToUser(userId,
-                                    `✅ *RECON: Orphan Auto-Closed*\n${bpos.side} ${symbol} | Qty: ${bpos.amt}\nFill: $${fillPrice.toFixed(2)} | uPnL was: $${bpos.unrealizedProfit.toFixed(2)}\nPosition was not tracked by server — closed for safety.`
+                                    `✅ *RECON: Orphan Auto-Closed*\n${bpos.side} ${symbol} | Qty: ${bpos.amt}\nFill: $${fmtPrice(fillPrice)} | uPnL was: $${bpos.unrealizedProfit.toFixed(2)}\nPosition was not tracked by server — closed for safety.`
                                 );
                                 audit.record('SAT_RECON_ORPHAN_CLOSED', { symbol, side: bpos.side, amt: bpos.amt, fillPrice, userId }, 'SERVER_AT');
                                 // Cancel any remaining SAT_ orders on this symbol (regular + algo)
@@ -6623,7 +6624,7 @@ async function _checkOrderHealth(pos, creds, label) {
             // "Unknown order" → success when it was genuinely gone).
             try { await _cancelOrderSafe(pos.symbol, _oldSlOrderId, creds, userId); } catch (_) { /* best-effort */ }
             logger.info(label, `[${pos.seq}] SL re-placed successfully → algoId=${newSl.orderId}`);
-            telegram.sendToUser(userId, `✅ *SL Re-placed*\n${pos.side} ${pos.symbol}\nSL order was missing on Binance — automatically re-placed at $${currentSL.toFixed(2)}`);
+            telegram.sendToUser(userId, `✅ *SL Re-placed*\n${pos.side} ${pos.symbol}\nSL order was missing on Binance — automatically re-placed at $${fmtPrice(currentSL)}`);
         } catch (err) {
             pos.live.status = 'LIVE_NO_SL';
             pos.live.slOrderId = null;
@@ -6897,7 +6898,7 @@ function onUserDataEvent(userId, event) {
                                     // backstop only (server-process death = unprotected).
                                     logger.error('AT_RECON', `[SAFETY-SL] uid=${userId} ${p.symbol} ${side} EXCHANGE stop FAILED after ${SAFETY_SL_ATTEMPTS} attempts — relying on server-net backstop ONLY. lastErr=${_lastErr}`);
                                     try {
-                                        telegram.sendToUser(userId, `🚨 *RECON SAFETY-SL FAILED*\n${side} ${p.symbol} @ ~$${_mark.toFixed(2)}\nExchange protective stop could NOT be placed after ${SAFETY_SL_ATTEMPTS} attempts.\n*Position is protected by the server-net SL ONLY (no exchange-side stop). Place a manual stop on the exchange.*\nlastErr: ${_lastErr}`);
+                                        telegram.sendToUser(userId, `🚨 *RECON SAFETY-SL FAILED*\n${side} ${p.symbol} @ ~$${fmtPrice(_mark)}\nExchange protective stop could NOT be placed after ${SAFETY_SL_ATTEMPTS} attempts.\n*Position is protected by the server-net SL ONLY (no exchange-side stop). Place a manual stop on the exchange.*\nlastErr: ${_lastErr}`);
                                     } catch (_) {}
                                     try { audit.record('RECON_SAFETY_SL_FAILED', { userId, symbol: p.symbol, side, stopPrice: _stop, attempts: SAFETY_SL_ATTEMPTS, lastErr: String(_lastErr) }, 'AT_RECON'); } catch (_) {}
                                 }

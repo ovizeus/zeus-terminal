@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.427',
-    build: 454,
+    version: '1.7.428',
+    build: 455,
     date: '2026-11-29',
     changelog: [
+        'b455 v1.7.428 - Mesajele de pe Telegram si de pe telefon arata preturile cu zecimale (nu $1 / SL $0 la monedele ieftine); DSL PL fara bara (2026-11-29).',
         'b454 v1.7.427 - Emailurile poarta antetul nostru de dezabonare (catre pagina de suport), ca o apasare pe Dezabonare sa nu blocheze codurile de login (2026-11-29).',
         'b452 v1.7.426 - Emailul de confirmare arata si adresa scrisa, pentru cazul in care programul de email dezactiveaza butonul (mesaj ajuns in Spam) (2026-11-29).',
         'b451 v1.7.425 - Anuntul limitei zilnice de tranzactii refacut: panou sobru in loc de eticheta galbena, text clar si ora la care se reia (client, fara repornire) (2026-11-29).',

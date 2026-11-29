@@ -3,6 +3,7 @@
 // Zero dependencies — uses Node.js built-in https
 'use strict';
 
+const { fmtPrice } = require('./fmtPrice');
 const https = require('https');
 const config = require('../config');
 
@@ -110,7 +111,7 @@ async function cmdBrain(bot) {
     const g = d.gates;
 
     let text = '🧠 *Brain — Last Decision*\n\n';
-    text += '💰 BTC: `$' + (d.price ? d.price.toFixed(0) : '?') + '`\n';
+    text += '💰 BTC: `$' + (d.price ? fmtPrice(d.price) : '?') + '`\n';
     text += '📈 Regime: `' + r.regime + '` (' + r.trendBias + ', ' + r.volatilityState + ')\n';
     text += '🎯 Confluence: `' + d.confluence.score + '/100`\n';
     text += '🧭 Direction: `' + f.dir + '`\n';
@@ -134,7 +135,7 @@ async function cmdPrice(bot) {
 
     const ind = snap.indicators || {};
     let text = '💰 *BTCUSDT*\n\n';
-    text += 'Price: `$' + snap.price.toFixed(2) + '`\n';
+    text += 'Price: `$' + fmtPrice(snap.price) + '`\n';
     text += 'RSI (4h): `' + (ind.rsi != null ? ind.rsi.toFixed(1) : '?') + '`\n';
     text += 'ADX: `' + (ind.adx != null ? ind.adx.toFixed(1) : '?') + '`\n';
     text += 'MACD: `' + (ind.macdDir || '?') + '` (hist: `' + (ind.macdHist != null ? ind.macdHist.toFixed(0) : '?') + '`)\n';
@@ -207,10 +208,10 @@ async function cmdShadow(bot) {
         for (const p of positions) {
             const dsl = dslStates[String(p.seq)] || p.dsl || {};
             const dslPhase = dsl.phase || 'WAIT';
-            const dslSL = dsl.currentSL ? '$' + dsl.currentSL.toFixed(0) : '-';
+            const dslSL = dsl.currentSL ? '$' + fmtPrice(dsl.currentSL) : '-';
             const mTag = (p.mode || 'demo') === 'live' ? '🔴' : '🎮';
-            text += '• ' + mTag + ' `' + p.side + '` @ `$' + (p.price || 0).toFixed(0) + '`';
-            text += ' | SL: `' + dslSL + '` TP: `$' + (p.tp || 0).toFixed(0) + '`';
+            text += '• ' + mTag + ' `' + p.side + '` @ `$' + fmtPrice(p.price) + '`';
+            text += ' | SL: `' + dslSL + '` TP: `$' + fmtPrice(p.tp) + '`';
             text += ' | DSL: `' + dslPhase + '`';
             if (dsl.progress != null) text += ' `' + dsl.progress.toFixed(0) + '%`';
             if (dsl.ttpArmed) text += ' 📈TTP';
@@ -234,8 +235,8 @@ async function cmdPositions(bot) {
     for (const p of positions) {
         const age = Math.round((Date.now() - p.ts) / 60000);
         const mTag = (p.mode || 'demo') === 'live' ? '🔴' : '🎮';
-        text += '\n' + mTag + ' `' + p.side + '` `' + (p.symbol || '?') + '` @ `$' + (p.price || 0).toFixed(0) + '`';
-        text += '\n   SL: `$' + (p.sl || 0).toFixed(0) + '` TP: `$' + (p.tp || 0).toFixed(0) + '`';
+        text += '\n' + mTag + ' `' + p.side + '` `' + (p.symbol || '?') + '` @ `$' + fmtPrice(p.price) + '`';
+        text += '\n   SL: `$' + fmtPrice(p.sl) + '` TP: `$' + fmtPrice(p.tp) + '`';
         text += ' | ' + age + 'm ago';
         if (p.live && p.live.status === 'LIVE') text += ' | qty: `' + (p.live.executedQty || p.qty || '?') + '`';
         text += '\n';

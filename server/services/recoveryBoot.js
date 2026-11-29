@@ -23,6 +23,7 @@
  * of each successfully reconciled user.
  */
 
+const { fmtPrice } = require('./fmtPrice');
 const exchangeOps = require('./exchangeOps');
 const decisionKey = require('./decisionKey');
 const { db } = require('./database');
@@ -441,7 +442,7 @@ async function _handleExchangeOnlyPosition(uid, exchange, symbol, exchPos) {
             const telegram = require('./telegram');
             await telegram.sendToUser(uid,
                 '🔴 *EXCHANGE-ONLY POSITION DETECTED*\n'
-                + '`' + symbol + '` ' + side + ' qty=' + qty + ' @ mark=' + mark.toFixed(2) + '\n'
+                + '`' + symbol + '` ' + side + ' qty=' + qty + ' @ mark=' + fmtPrice(mark) + '\n'
                 + 'Auto-SL placed at ' + result.stopPrice + ' (2% adverse from current mark).\n'
                 + (retried ? '_Initial SL would have triggered immediately — retried after markPrice refetch._\n' : '')
                 + '_Position opened on exchange but missing from Zeus DB — manual review recommended._');

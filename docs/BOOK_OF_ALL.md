@@ -15713,3 +15713,9 @@ Cerut de operator („da pune al nostru"). Brevo punea „Dezabonare" pe emailur
 ## 🔒 2026-11-29 — Brevo inchis pe IP-ul serverului
 
 Operatorul: sters cheile SMTP nefolosite (ramasa cea din .env, `…OsAC9L`) si expeditorul proton; autorizat 178.104.64.124 si 2a01:4f8:1c19:bc68::1; blocarea IP pornita pentru SMTP si API. Proba dupa blocare: `250 OK queued` la 13:47 UTC. **Daca serverul isi schimba IP-ul, emailurile se opresc** pana se adauga noua adresa in Brevo › Security › Authorized IPs. De facut cand confirma: revocarea parolei de aplicatie Gmail.
+
+## 💲 2026-11-29 — b455: preturile din mesaje
+
+`toFixed(0)` arata `$1 → $1` (XRP) si `SL: $0` (DOGE). `services/fmtPrice.js` (doar afisare) in mesajele de motor, bot si notificari; tipul iesirii fara `_` (nu mai apare `DSL\_PL`). Logica de tranzactionare neatinsa. Test `telegram-price-format.test.js`; suita server 11.320 verzi. ICHNOS confirmat de operator pe telefonul Honor.
+
+**Diseara cu operatorul:** SSH (parola root verificata). Ramase: verificarea stickului, curatenia copiilor de pe server (asteapta „sterge"), parola de aplicatie Gmail.
