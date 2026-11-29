@@ -15626,3 +15626,4 @@ Verificat in baza: 1 passkey pe contul de admin (uid 1). Codul anti-phishing **n
 **Vechime:** din b391 (20 nov); in jurnale apare si pe 24–28 nov (pana la 41 s). Nu vine de la b446.
 **Reparat:** `database.bdMetaBySeqs` cu `INDEXED BY idx_bd_linked`, folosit de `routes/journal.js`. Test `journal-entry-meta-index.test.js` (3; picau inainte). Tag `pre-b447-journal`.
 **Greseala mea in timpul lucrului:** oprind o suita de teste pornita prea devreme, `kill` a ajuns la PID 1 (procesul parinte era deja orfan). Pentru systemd, SIGTERM = re-executare (11:22:02); serviciile au ramas active, Zeus nerepornit. **Regula:** inainte de `kill` pe un PPID verifica sa nu fie 1.
+**Confirmat pe viu** (11:25 UTC): aplicatia s-a reconectat, `/api/journal` 200 fara intrari `[SLOW]`. Suita server: 11.278 verzi, 3 sarite, 1 picat = test cu tragere la sorti `mlDslBanditEpoch` (~1 din 18 rulari), nelegat; reparat (200 -> 2000 trageri, commit 839d3a40).
