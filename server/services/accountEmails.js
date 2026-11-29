@@ -34,6 +34,10 @@ function appUrl() {
 const loginUrl = () => appUrl() + '/login.html';
 const supportUrl = () => appUrl() + '/support.html';
 
+// [2026-11-29] b454: antetul NOSTRU de dezabonare (altfel serviciul de trimitere pune unul al lui, iar o
+// apasare poate bloca adresa si pentru codurile de login). Duce la pagina de suport, fara efect automat.
+const mailHeaders = () => ({ 'List-Unsubscribe': `<${supportUrl()}>` });
+
 /**
  * Antetul „From". Adresa vine din mediu; daca nu are deja un nume afisat,
  * primeste „Zeus Terminal". Fara asta, omul vedea in casuta o adresa goala.
@@ -441,7 +445,7 @@ async function sendAccountEmail(kind, email, opts) {
             return false;
         }
         const m = withAntiPhishing(build(to, o.data), _antiPhishingFor(to));
-        await transport.sendMail({ from: fromHeader(), to, subject: m.subject, text: m.text, html: m.html });
+        await transport.sendMail({ from: fromHeader(), to, subject: m.subject, text: m.text, html: m.html, headers: mailHeaders() });
         logger.info('MAIL', `account email "${kind}" sent`, { to: _mask(to) });
         return true;
     } catch (err) {
@@ -455,6 +459,6 @@ module.exports = {
     adminPasswordResetEmail, accountClosedEmail, emailChangedEmail, accessFullEmail,
     suspendedEmail, restoredEmail, supportReplyEmail,
     twoFactorEnabledEmail, twoFactorDisabledEmail, exchangeKeysChangedEmail, newSignInEmail, passkeyAddedEmail, passkeyRemovedEmail,
-    confirmEmail, adminNewRequestEmail, sendAccountEmail, appUrl, fromHeader, fmtUtc, cleanAntiPhishing, withAntiPhishing,
+    mailHeaders, confirmEmail, adminNewRequestEmail, sendAccountEmail, appUrl, fromHeader, fmtUtc, cleanAntiPhishing, withAntiPhishing,
     CODE_PURPOSES, SUPPORT_THROTTLE_MS, _resetThrottleForTest: () => _lastSupportMail.clear(),
 };

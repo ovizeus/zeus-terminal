@@ -15663,3 +15663,7 @@ Proba operatorului: mesajul a ajuns in Spam, iar programul de email a oprit buto
 ## 📮 2026-11-29 — emailurile trec pe Brevo, de pe noreply@zeus-terminal.com
 
 In loc de smtp.gmail.com cu adresa @gmail.com (proba de inscriere ajunsese in Spam). Domeniul era deja Authenticated (DKIM), expeditorul nou Verified, cheia SMTP pusa de operator cu intrare ascunsa (`/root/zeus-brevo.sh`), testata (`verify`) inainte de mutare. Modificat doar .env (SMTP_HOST/USER/PASS/FROM). Revenire: `/root/env-backup-20261129-132346-before-brevo` + reload. Email de proba plecat 13:23 UTC. **De facut:** operatorul confirma sosirea; apoi blocare IP pentru cheile SMTP in Brevo; stersul cheilor nefolosite.
+
+## ✉️ 2026-11-29 — b454: antetul nostru de dezabonare
+
+Cerut de operator („da pune al nostru"). Brevo punea „Dezabonare" pe emailuri; apasarea putea bloca si codurile de login. `mailHeaders()` → `List-Unsubscribe: <…/support.html>` pe toate cele 3 cai (fara one-click). **Neconfirmat** daca Brevo il pastreaza: proba trimisa 13:27 UTC, operatorul verifica antetele (NU apasa butonul). Test `mail-unsubscribe-header.test.js`.

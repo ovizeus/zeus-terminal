@@ -43,6 +43,7 @@ async function sendCriticalEmail(subject, body) {
                     to: a.email,
                     subject: `[Zeus alert] ${subject}`,
                     text: body,
+                    headers: require('./accountEmails').mailHeaders(),
                 });
                 sent++;
             } catch (e) {

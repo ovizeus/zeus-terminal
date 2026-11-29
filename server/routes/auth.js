@@ -128,7 +128,7 @@ async function _sendCode(email, code, purpose) {
         let m = accountEmails.codeEmail(purpose || 'login', code, CODE_TTL / 60000);
         // [2026-11-27] cod anti-phishing si in emailurile cu cod
         try { m = accountEmails.withAntiPhishing(m, db.getAntiPhishingByEmail(email)); } catch (_) { /* fara cuvant */ }
-        await mailer.sendMail({ from: accountEmails.fromHeader(), to: email, subject: m.subject, text: m.text, html: m.html });
+        await mailer.sendMail({ from: accountEmails.fromHeader(), to: email, subject: m.subject, text: m.text, html: m.html, headers: accountEmails.mailHeaders() });
         logger.info('AUTH', '2FA code sent', { to: _mask(email) });
         return true;
     } catch (err) {

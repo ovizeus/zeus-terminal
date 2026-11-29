@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.426',
-    build: 452,
+    version: '1.7.427',
+    build: 454,
     date: '2026-11-29',
     changelog: [
+        'b454 v1.7.427 - Emailurile poarta antetul nostru de dezabonare (catre pagina de suport), ca o apasare pe Dezabonare sa nu blocheze codurile de login (2026-11-29).',
         'b452 v1.7.426 - Emailul de confirmare arata si adresa scrisa, pentru cazul in care programul de email dezactiveaza butonul (mesaj ajuns in Spam) (2026-11-29).',
         'b451 v1.7.425 - Anuntul limitei zilnice de tranzactii refacut: panou sobru in loc de eticheta galbena, text clar si ora la care se reia (client, fara repornire) (2026-11-29).',
         'b450 v1.7.424 - La inscriere pleaca un email de confirmare; cererea ajunge la admin abia dupa confirmare. ICHNOS pe 16 monede (ZEC, XRP, DOGE, ADA, ATOM etc.), cu mesaj in mijloc pentru celelalte (2026-11-29).',
