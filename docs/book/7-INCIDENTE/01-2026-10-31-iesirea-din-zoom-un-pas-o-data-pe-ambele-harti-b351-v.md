@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 9853 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 9888 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## ↩️ 2026-10-31 — Ieşirea din zoom, un pas o dată, pe ambele hărţi (b351 v1.7.325, doar client)
 

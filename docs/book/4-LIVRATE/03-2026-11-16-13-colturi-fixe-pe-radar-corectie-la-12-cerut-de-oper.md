@@ -1,0 +1,4 @@
+<!-- generat din docs/BOOK_OF_ALL.md linia 14981 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+
+## 📌 2026-11-16 (13) — Colturi FIXE pe radar (corectie la (12), cerut de operator)
+„Designul nu-l schimba": BTC stanga sus, ETH dreapta sus, SOL dreapta jos — toate trei MEREU vizibile, pe locul lor; principala doar se MARCHEAZA. Varianta din (12) muta fosta principala in coltul celei atinse — nu asta se ceruse. Acum: `satsOf` = toata lista (principala inclusa), `isMain` pe satelitul principalei → inel plin in culoarea modului + „MAIN" in cerc; razele de consens nu pornesc din principala; atingerea principalei nu schimba nimic. Lista salvata in ordinea veche (BTC, SOL, ETH sau `sats`) se rescrie la BTC, ETH, SOL. Max 3 monede (trei colturi). Backup: tag `pre-fixed-corners`.

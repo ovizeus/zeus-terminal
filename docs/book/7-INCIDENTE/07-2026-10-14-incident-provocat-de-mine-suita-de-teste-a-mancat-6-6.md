@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 3383 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 3418 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🔴 2026-10-14 — INCIDENT PROVOCAT DE MINE: suita de teste a mâncat 6,6 GB și a fost ucisă de OOM
 

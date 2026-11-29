@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 9718 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 9753 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🔍 2026-10-31 — NEREUS ZOOM: tap pe hartă intri mai adânc în zona atinsă (b348 v1.7.322)
 

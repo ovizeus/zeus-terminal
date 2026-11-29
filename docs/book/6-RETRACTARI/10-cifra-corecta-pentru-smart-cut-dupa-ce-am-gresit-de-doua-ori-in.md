@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 1565 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 1600 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🎯 CIFRA CORECTĂ pentru `SMART_CUT` — după ce am greşit de două ori, în direcţii opuse — 2026-10-21
 

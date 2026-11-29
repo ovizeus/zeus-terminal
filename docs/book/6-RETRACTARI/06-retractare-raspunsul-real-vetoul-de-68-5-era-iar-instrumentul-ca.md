@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 862 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 897 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## ⛔ RETRACTARE + RĂSPUNSUL REAL — vetoul de 68,5% era iar instrumentul. Calea vie e alta — 2026-10-23
 

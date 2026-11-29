@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 3214 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 3249 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🔴 2026-10-14 TÂRZIU — CORECTEZ PLANUL PE CARE TOCMAI L-AM DAT: paritatea NU se poate aduna peste noapte
 

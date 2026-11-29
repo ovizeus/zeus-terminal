@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 1971 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 2006 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🔴 R16 — banurile Binance sunt pe TESTNET, iar protecția noastră e oarbă acolo (2026-10-11)
 

@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 1622 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 1657 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## ⚠️ RETRACTARE (depăşită de secţiunea de deasupra) — dovada pentru `SMART_CUT` aşa cum arăta înainte de calibrare — 2026-10-21
 

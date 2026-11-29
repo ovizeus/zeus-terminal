@@ -1,0 +1,19 @@
+<!-- generat din docs/BOOK_OF_ALL.md linia 15303 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+
+## 🔔 2026-11-22 — b422: notificari pe telefon + cifra pe iconita (server + client + APK 1.7.17)
+
+Operatorul, cu poze (bulina „2" de pe ADMIN, ecranul telefonului cu cifre pe iconite, notificarile Android): „poti sa o faci si afara, pe iconita… si sa-mi vina notificare pe telefon cand am mesaje importante de la suport". Apoi: „daca schimbi ceva, schimba peste tot, si pe pagina web la descarcare" si „la urma da-mi o notificare de proba doar mie".
+
+**Fara Firebase.** Notificarile instantanee pe Android cer serviciul Google (FCM) — cont Google si `google-services.json`, ale operatorului. Am facut varianta fara cont: aplicatia verifica singura, in fundal, la **15 minute** (minimul permis de Android pentru WorkManager), plus imediat la deschiderea aplicatiei. Daca vrea instant, urmatorul pas e Firebase (cere contul lui).
+
+**Ce e „important":** oricine — raspunsurile suportului necitite; admin — mesajele utilizatorilor necitite + conturile care asteapta aprobarea (aceeasi cifra ca bulina ADMIN). Cifra de pe iconita = notificarile Zeus active (`setNumber`); cand totul e citit, notificarile Zeus se sterg.
+
+**Server:** migrarea **431** `notify_devices` (cont, HASH-ul cheii, revocat). `services/notifyDevices.js` (cheie de 32 de octeti, se intoarce o singura data; `pending` pe cont/rol). Rute `routes/notify.js`: `POST /api/notify/register` (cu sesiune; permis si conturilor beta — raspunsurile suportului), `GET /api/notify/pending` si `POST /api/notify/revoke` FARA sesiune, cu antetul `X-Zeus-Notify-Token` (in `sessionAuth` doar acestea doua sunt publice, nu `/register`). Inventarul `viewerGate` actualizat (montarea `/api/notify`, ruta permisa, „scrie doar in contul propriu"). Notificare de proba: `data/notify-test.json` = {userId,title,body} → livrata O DATA telefonului acelui cont, apoi fisierul se sterge (in .gitignore).
+
+**APK 1.7.17 (versionCode 43):** pluginul `ZeusNotify` (`notify/ZeusNotifyPlugin.java`: hasToken, setToken, clearToken, requestPermission, sync) + `ZeusNotifyWorker.java` (WorkManager periodic 15 min, cu retea; canal „Important messages", prioritate mare; id-uri deja anuntate tinute minte; 401 → cheia se uita). `POST_NOTIFICATIONS` in manifest, `androidx.work:work-runtime:2.9.1`. Semnat cu aceeasi cheie (SHA-256 `dafb5ff7…`). Publicat PESTE TOT: `public/download/zeus-terminal.apk` (pagina de start, codul QR, `/app`) si `app-version.json` → 43 (aplicatiile instalate propun actualizarea). Copii: `zeus-terminal.apk.bak-v42-20261122`, `app-version.json.bak-v42`.
+
+**Client:** `core/phoneNotify.ts` — dupa pornire (6 s): daca exista pluginul (APK nou), cere cheia o data per CONT (`zt-notify-uid`, cheie de DISPOZITIV — trecuta in lista DEVICE_WIDE din `lsUserScoping`, cu motivul), o da pluginului, cere voie pentru notificari, verifica imediat; la revenirea in aplicatie verifica din nou; la deconectare pluginul uita cheia. Pe web si pe APK-ul vechi nu face nimic.
+
+Teste: server `notifyDevices.test.js` (7), `viewerGate.test.js` actualizat; client `phoneNotify.test.ts` (6). Server si client verzi.
+
+**b423 (22 nov) — prima proba pe telefon.** Operatorul a instalat APK 1.7.17: au venit 3 notificari reale (2 conturi de aprobat, o alerta de chei API) cu iconita Zeus — mecanismul merge. Lipsea PROBA: telefonul a verificat la 10:04:06, imediat dupa inregistrare, INAINTE de „Allow"; serverul stergea fisierul la prima citire → proba s-a pierdut (cele reale raman in baza pana se citesc, deci au venit la verificarea urmatoare). Acum proba are id stabil si ramane 15 minute (telefonul nu arata acelasi id de doua ori), apoi fisierul se sterge. Si: mesajele automate din firul de suport (`[zeus:key-health] …`) apar ca „Zeus alert", fara eticheta, nu „Zeus Support replied". Proba repusa la 10:10 UTC.

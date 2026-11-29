@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 938 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 973 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🧨 RĂSTURNARE — „cele două creiere se contrazic" era un ARTEFACT. Sunt de acord în 99% — 2026-10-23
 

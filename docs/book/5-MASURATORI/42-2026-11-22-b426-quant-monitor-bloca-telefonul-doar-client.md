@@ -1,0 +1,14 @@
+<!-- generat din docs/BOOK_OF_ALL.md linia 15345 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+
+## 🧊 2026-11-22 — b426: Quant Monitor bloca telefonul (doar client)
+
+Operatorul: „intru in Quantitative Monitor si imi blocheaza aplicatia, trebuie sa ies de tot, nu merge nici scroll nici nimic". (A doua oara: pe 15 nov s-a rarit desenul la o data pe secunda pe telefon.)
+
+**Masurat, nu ghicit.** Analiza statica (bucle `while`/`for`, `repeat`/`padStart`, bare, lichidari, OKX, potrivirea fontului) n-a gasit o bucla infinita; cu date goale si cu date REALE Binance (lumanari 5m/1h/1d, ticker, raport L/S) panoul NU ingheta in Chrome cu timp simulat. Apoi: panoul real, construit cu esbuild, rulat in Chrome in TIMP REAL, prin DevTools, cu procesorul incetinit de 6× (ca un telefon mediu). Fiecare tic (o data pe secunda) rescria TOT ecranul: ~111 KB, **3.983 de bucati colorate** — parsare 38 ms + asezare 99 ms; pauza pe firul principal **163 ms la fiecare secunda**, plus prima desenare ~300 ms. Iar scroll-ul asteapta firul principal (ascultatorul `touchmove` al pull-to-refresh nu e pasiv) → pe telefon, cu restul aplicatiei, „nu merge nimic".
+
+**Reparat:** `renderFrameLines()` intoarce randurile (cate un `L()`), `renderFrame()` ramane (le uneste); bucla deseneaza prin `paintLines()`: fiecare rand e un `<div class="qml">`, iar la fiecare tic se rescriu DOAR randurile al caror text s-a schimbat (de obicei ~5 din 530). Numar de randuri schimbat → rescriere completa. Rand gol → un spatiu (isi pastreaza inaltimea). Masurat in aceleasi conditii: pauza **163 ms → 2 ms**, parsare 1 ms, asezare 5 ms. Captura la 390 px: ecranul arata identic.
+
+Teste: `quantmonitor/__tests__/paintLines.test.ts` (3). Client 2.352 verzi.
+⚠️ Metoda (de pastrat): pentru „se blocheaza pe telefon" fara eroare → Chrome prin DevTools (`node --experimental-websocket`, `Emulation.setCPUThrottlingRate`), TIMP REAL, ca zeus; timpul simulat (`--virtual-time-budget`) NU arata costul.
+
+**Completare 22 nov — pagina de start: titlul „REQUEST ACCESS" taiat pe desktop.** Operatorul, cu poze de pe monitor: titlul formularului de inscriere iesea taiat sus. Masurat in Chrome cu pagina reala: caseta `.container` are `min-height: 520px`, formularul de inscriere (4 campuri + bifa + buton + link) ~532 px, centrat vertical cu `overflow: hidden` → iesea 13 px sus (si jos); cu fontul real pe monitorul lui, mai mult. Reparat in `login.html`: `.container.active { min-height: 620px }` (doar cat e deschisa inscrierea; login-ul ramane 520) cu tranzitie de 0,6 s, si `justify-content: safe center` pe formular (daca vreodata nu incape, porneste de sus in loc sa-si taie titlul). Dupa: titlul la 37 px de margine, ultimul rand la 583/620 px; pe telefon neschimbat (incapea: 572/580). Copie: `login.html.bak-pre-register-fit-20261122`.

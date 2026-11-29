@@ -1,0 +1,6 @@
+<!-- generat din docs/BOOK_OF_ALL.md linia 15501 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+
+## 🔏 2026-11-27 — Authenticated Origin Pulls (extra 7) — pregatit, PORNESTE operatorul
+`scripts/origin-pulls.sh status|enable|disable` + certificatul public Cloudflare `scripts/nginx/cloudflare-origin-pull-ca.pem` (CN origin-pull.cloudflare.net, SHA-256 9A:1A:C2:B4…A2:B9, expira 2029). nginx va cere certificatul de client al Cloudflare → doar Cloudflare poate vorbi cu serverul, dovedit criptografic (completeaza lista de IP-uri din `cf-origin-lock.sh`).
+**Ordinea:** 1) Cloudflare → SSL/TLS → Origin Server → „Authenticated Origin Pulls" ON; 2) `sudo /opt/zeus-terminal/scripts/origin-pulls.sh enable`. Scriptul verifica pe TRAFICUL REAL din jurnalul nginx (o cerere de pe server prin Cloudflare ia 403 de la Bot Fight Mode — nu dovedeste nimic): ≥3 raspunsuri 2xx/3xx in 2 min → ramane; 400 de certificat sau trafic insuficient → revine singur. Revenire manuala: `… disable`.
+⚠️ Prins inainte de folosire: primul marcaj `# [origin-pulls]` era citit de grep ca o clasa de caractere → `status` spunea ON fara sa fie. Acum cuvant simplu cautat literal (`grep -F`). Proba dus-intors pe o copie a configuratiei: identica.

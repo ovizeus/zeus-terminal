@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 2023 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 2058 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🚨 CRASH RAPORTAT DE OPERATOR 2026-10-11 — găsit și reparat
 

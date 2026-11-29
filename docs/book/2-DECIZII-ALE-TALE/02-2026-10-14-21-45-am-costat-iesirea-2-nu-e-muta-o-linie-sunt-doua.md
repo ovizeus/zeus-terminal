@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 2232 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 2267 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🔬 2026-10-14, 21:45 — AM COSTAT IEȘIREA 2: nu e „mută o linie", sunt DOUĂ forme, cu preț diferit
 

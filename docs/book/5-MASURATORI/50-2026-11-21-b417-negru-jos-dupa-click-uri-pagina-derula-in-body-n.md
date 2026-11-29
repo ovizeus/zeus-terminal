@@ -1,0 +1,11 @@
+<!-- generat din docs/BOOK_OF_ALL.md linia 15221 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+
+## ⬛ 2026-11-21 — b417: „negru jos dupa click-uri" — pagina derula IN `<body>`, nu documentul (doar client)
+
+Operatorul, cu poza: „cand dau click pe unele sau altele se face negru jos, se intampla des". In poza: pagina derulata pana la dock, taietura dreapta prin mijlocul creierului, dedesubt culoarea exacta a fundalului (#0a0a0a, `--bg`).
+
+**Cauza (masurata, nu ghicita).** `public/css/main.css` (incarcat DUPA `app.css`) are `html, body { height: 100%; overflow-x: hidden !important }`. Cu `overflow-x` pe `<html>`, overflow-ul lui `<body>` nu mai trece la fereastra, deci `<body>` devenea el insusi un cadru de derulare INALT CAT ECRANUL si pagina derula in el. Tot codul presupunea ca deruleaza documentul: inchiderea panourilor (`window.scrollTo(0,0)`), scroll-lock-ul (html+body), butonul ⇅, sonda `LAYOUT_TAIL` (de aceea n-a raportat niciodata nimic — asculta `window`), `scrollBoot`. Orice clipa in care cadrul lui `<body>` nu acoperea ecranul (sau era promovat/retras de Chrome Android ca „root scroller" la blocarea scroll-ului cand se deschide un panou) lasa jos fundalul gol. Masurat in Chrome cu AMBELE foi reale: inainte `body` 752 px, `scrollY` mereu 0, `window.scrollTo` ignorat; dupa `body` 3.680 px, documentul deruleaza, blocarea si deblocarea pastreaza pozitia (in mijlocul ecranului ramane continutul derulat).
+
+**Reparat:** `app.css` — `html > body { height: auto; }` (specificitate 0,0,2, bate `html, body` din main.css fara `!important`). Scos `window.scrollTo(0, 0)` din `closePageView`: pana azi nu facea nimic (operatorul ramanea la dock dupa inchiderea unui panou); acum ar fi functionat si l-ar fi aruncat sus — comportamentul cunoscut ramane.
+
+⚠️ Lectie: la „negru jos", intai intreaba CINE deruleaza pagina (`document.scrollingElement` vs `<body>`), cu foile de stil reale incarcate in ordinea aplicatiei. Patru reparatii anterioare (iunie scroll-lock, 16 nov memorie grafica, 16 nov restaurarea scroll-ului, sonda) au pornit toate de la premisa ca deruleaza fereastra. Test: `components/__tests__/documentScroller.test.ts` (2). Client 2.342 verzi.

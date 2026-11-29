@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 2006 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 2041 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## ⏸️ PAUZĂ 2026-10-11 dimineață — ce rămâne de decis
 

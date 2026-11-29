@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 9799 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 9834 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🔬 2026-10-31 — ZOOM pe axa de preţ a hărţii de lichidări, şi două buguri găsite randând (b350 v1.7.324)
 

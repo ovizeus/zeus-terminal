@@ -1,0 +1,4 @@
+<!-- generat din docs/BOOK_OF_ALL.md linia 15498 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+
+## 🔑 2026-11-27 — b435: tokenul revocat nu mai trece nici pe rutele de cont
+Gasit pe drum: `/auth/me`, `/auth/pin/*`, `/auth/change-password/*`, `/auth/change-email/*`, `/auth/close-account/*` verificau doar SEMNATURA tokenului (`/auth/` e public in sessionAuth). Deci dupa „Sign out everywhere else", schimbarea parolei sau force-logout, o sesiune furata mai putea seta/scoate PIN-ul, porni schimbarea emailului sau inchiderea contului (unele cereau si parola/codul pe email). Acum o garda unica (`router.use([...])` in auth.js) cere versiunea curenta a tokenului si cont `active`; altfel 401 + cookie sters. Fara token / token invalid → ruta raspunde ca inainte. Teste: 8 noi in authHardening.

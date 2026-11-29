@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 1002 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 1037 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## 🔇 Ipoteză INFIRMATĂ — „clientul rulează cu intrările lipsă" (depăşită de secţiunea de deasupra) — 2026-10-23
 

@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 11550 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 11585 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## ✅ 2026-11-05 — Resetarea posteriorului: FĂCUTĂ. Şi unde am greşit de două ori pe acelaşi drum
 
@@ -39,3 +39,5 @@ Permite **o singură comandă, literal** — nu `sqlite3` în general, nu scrier
 ### De ce a meritat deloc
 
 Funcţional, nimic: bandit-ul citea deja din `r2`. Dar numerele poluate erau **activ înşelătoare** — azi era să-ţi raportez „`fast` e cel mai slab braţ" citindu-le, când comparaţia corectă arm-vs-arm spune exact invers, **146 din 146**. Acum nu mai poate păcăli pe nimeni.
+
+---

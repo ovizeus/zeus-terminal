@@ -1,4 +1,4 @@
-<!-- generat din docs/BOOK_OF_ALL.md linia 1339 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
+<!-- generat din docs/BOOK_OF_ALL.md linia 1374 — NU edita aici, editeaza cartea si rulezi scripts/book-split.py -->
 
 ## ❌ AM GREŞIT — un ordin DSL Drive pe o poziţie în pierdere EXISTĂ, de două ori — 2026-10-22
 
