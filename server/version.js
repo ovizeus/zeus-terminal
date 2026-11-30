@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.441',
-    build: 468,
+    version: '1.7.442',
+    build: 469,
     date: '2026-11-29',
     changelog: [
+        'b469 v1.7.442 - Soldul real ramane afisat in Multiexchange dupa refresh (din citirea serverului la fiecare minut).',
         'b468 v1.7.441 - Monedele AT: doar clientul in care s-a bifat grila trimite lista. Un al doilea dispozitiv/tab deschis nu mai suprascrie alegerea cu TOATE.',
         'b467 v1.7.440 - Monedele alese pentru AUTOTRADE se pastreaza dupa refresh: grila se bifeaza dupa alegerea salvata pe server, iar o salvare facuta inainte de citire nu mai trimite TOATE peste alegere.',
         'b466 v1.7.439 - Verificarea cheilor Binance arata soldul real si pe conturile MULTI-ASSETS (USDC fara USDT, ca in UE). Inainte scria $0, desi serverul de tranzactionare vedea banii.',

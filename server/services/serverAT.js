@@ -7175,6 +7175,8 @@ module.exports = {
     resetKill,
     setKillPct,
     setLiveBalanceRef,
+    // [b469] soldul real citit de la bursa la fiecare ciclu (60 s) — doar citire, pentru afisare
+    getLiveBalanceRef: (userId) => { try { const v = +(_uState(userId).liveBalanceRef || 0); return Number.isFinite(v) && v > 0 ? v : null } catch (_) { return null } },
     // Change listener
     onChange,
     // [V3] State access for brain modules

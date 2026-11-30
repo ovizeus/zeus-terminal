@@ -156,9 +156,18 @@ router.get('/status', (req, res) => {
     // [P7.0b] All connected (verified) exchanges, not just the active one — so the
     // client can show both and offer a one-click Switch to the inactive one.
     const accounts = db.getConnectedExchanges(req.user.id);
+    // [2026-11-30] b469: soldul disparea la refresh (venea doar din raspunsul la RE-VERIFY). Pentru
+    // contul ACTIV pe bani reali punem soldul pe care serverul il citeste oricum de la bursa la fiecare
+    // minut (liveBalanceRef) — fara niciun apel nou catre bursa.
+    let liveBal = null;
+    try { liveBal = typeof serverAT.getLiveBalanceRef === 'function' ? serverAT.getLiveBalanceRef(req.user.id) : null; } catch (_) { liveBal = null; }
     res.json({
         ok: true,
-        accounts: accounts.map(_maskAndFormat),
+        accounts: accounts.map((a) => {
+            const out = _maskAndFormat(a);
+            if (liveBal != null && a.is_active === 1 && a.mode === 'live') out.balance = liveBal;
+            return out;
+        }),
     });
 });
 

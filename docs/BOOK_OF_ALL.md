@@ -15814,3 +15814,28 @@ Profil tipic de urmarire a trendului: castiga rar (o data din trei) dar castigur
 **Cauza:** `core/bootstrapStartApp.ts` construia grila cu TOATE casutele bifate si punea `w._atSelectedSymbols = null` (toate) fara sa citeasca alegerea salvata; orice salvare urmatoare (`pushTCtoServer`) trimitea `symbols: null` si stergea alegerea de pe server (`stc:1` avea `symbols: null`).
 **Reparat:** la pornire se citeste `/api/tc/current` si grila se bifeaza dupa `stc.symbols` (`ui/atSymbols.ts`, `savedAtSymbols`); pana la citire `pushTCtoServer` nu mai trimite cheia `symbols` (`atSymbolsForPush` → serverul pastreaza ce are). Test: `ui/__tests__/atSymbols.test.ts`.
 - 2026-11-30 **b468**: dupa b467 alegerea BTC tot se pierdea: audit `TC_CONFIG_SYNC` arata BTC la 03:20:07 si `null` la 03:20:47, acelasi IP, 4 clienti conectati — un al doilea client (PC/alt tab, cu copia lui veche) retrimitea `symbols:null` cand primea actualizarea setarilor. Acum `atSymbolsForPush(sel, touchedHere)`: lista pleaca doar din clientul unde s-a bifat grila (`w._atSymbolsTouched`). Clientii cu pachet vechi trebuie reincarcati o data.
+
+## 📌 DE FACUT dupa vineri 5 dec 2026 (APROBAT de operator pe 30 nov): jurnal pe medii + reset LIVE
+
+„Da, reseteaza live dupa vineri ... fiecare cu jurnalul din starea care e: demo, live, testnet."
+- Contoarele LIVE (258 tranz., −2755 $) sunt din rularile TESTNET apr–aug, numarate ca „live". Pornesc de la zero la primul cont real (30 nov).
+- Jurnal si statistici separate pe trei medii: **DEMO**, **LIVE (bani reali)**, **TESTNET**. Istoricul vechi ramane in baza de date, etichetat TESTNET.
+- Backup inainte; modificarea in memoria serverului (serverAT), nu direct in DB; review complet (cale cu bani).
+
+## 🚀 2026-11-30 05:27 (ora Romaniei) — PRIMA PORNIRE LIVE PE BANI REALI
+
+**Moment istoric pentru Zeus.** Telegram: „🟢 AT Activated (LIVE) — brain entries enabled", 30 noiembrie 2026, **05:27** (03:27 UTC). Comutarea DEMO → LIVE la 05:09.
+- Bursa: **Binance USDⓈ-M Futures**, cont Multi-Assets (UE), **15,61 $ in USDC** depusi de operator.
+- Setari la pornire: size 10 $ marja, levier 20x, SL 1%, confluenta ≥ 75, semnale aliniate ≥ 4, max 5 intrari/zi, doar **BTC**.
+- Reparate in aceeasi noapte ca sa se poata porni: b466 (soldul Multi-Assets la verificare), b467–b468 (monedele alese se pastreaza).
+- Contoarele „live" vechi (258 tranz., −2755 $) sunt din testnet — se separa dupa vineri (vezi DE FACUT).
+
+## ⚡ 2026-11-30 — b469: SERVER_AT ACTIVAT (aprobat explicit: „activeaza-l") + soldul ramane afisat
+
+**Gasit:** dupa pornirea LIVE (03:27 UTC) contul operatorului nu mai primea nicio decizie: `migration_flags.json` avea `SERVER_AT: false`, deci `serverBrain._isServerAuthoritativeForUser` il sarea tacut (pe demo si testnet existau carve-out-uri; pe REAL nu). A doua poarta pentru bani reali, `_SRV_POS_REAL_ENABLED`, era deja `true`.
+**Verificat inainte:** singurul cont cu chei REALE e uid=1; ceilalti cu AT pornit sunt pe demo, fara chei reale. Suita server 11.339 teste verde.
+**Facut:** backup `/root/migration_flags.json.bak-pre-server-at-20261130`; `SERVER_AT: true`; o singura repornire. Tot aici: `/api/exchange/status` pune pe contul activ live soldul citit de server la fiecare minut (`serverAT.getLiveBalanceRef`), ca Multiexchange sa nu mai arate 0 dupa refresh (test `b469-status-live-balance.test.js`).
+**Revenire:** `cp /root/migration_flags.json.bak-pre-server-at-20261130 data/migration_flags.json` + `sudo -u zeus pm2 reload zeus`.
+
+**⛔ CORECTIE b469 (03:46 UTC):** activarea `SERVER_AT` a fost **ANULATA**. La repornire serverul a refuzat sa porneasca (`Migration flag mutex violation`): `SERVER_AT` nu poate fi true impreuna cu `CLIENT_AT`, `SERVER_AT_DEMO`, `SERVER_AT_TESTNET`, `SERVER_AT_TESTNET_EXEC`. Am pus imediat fisierul vechi inapoi (backup), Zeus a revenit online in ~2 min, fara pozitii live deschise. `SERVER_AT` e din nou `false`; ramane doar partea cu soldul din b469.
+**Ce ramane de decis cu operatorul:** (A) flip complet de 5 comutatoare (SERVER_AT on; CLIENT_AT, SERVER_AT_DEMO, SERVER_AT_TESTNET, SERVER_AT_TESTNET_EXEC off) sau (B) recomandat: o portita noua `SERVER_AT_REAL` (ca cea de testnet) doar pentru conturile live reale, cu teste, fara a atinge restul.
