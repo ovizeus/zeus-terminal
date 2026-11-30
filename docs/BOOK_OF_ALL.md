@@ -15800,3 +15800,4 @@ Profil tipic de urmarire a trendului: castiga rar (o data din trei) dar castigur
 **Revenire:** scoate `import './styles/panels3d.css'` din `App.tsx` + build (tag `pre-b463`).
 
 - 2026-11-30 **b464** (doar aspect): butoanele din antet `.hdr .hdr-btns .sbtn` (Decision Log, Support — il vad conturile ne-admin, cautare, setari, iesire) = taste 3D in `styles/panels3d.css`, ca dock-ul. Iesirea pastreaza rama rosie, adminul auriul. Revenire: tag `pre-b464`.
+- 2026-11-30 **b465** (aspect): `.hdr .hdr-r .hdr-price { margin-top: 7px }` — eticheta DEMO/LIVE nu mai e atinsa de umbra tastelor din antet.

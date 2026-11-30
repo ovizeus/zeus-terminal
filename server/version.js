@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.437',
-    build: 464,
+    version: '1.7.438',
+    build: 465,
     date: '2026-11-29',
     changelog: [
+        'b465 v1.7.438 - Eticheta DEMO/LIVE din antet coborata 7px, ca umbra tastelor de deasupra sa nu mai intre in ea.',
         'b464 v1.7.437 - Doar aspect: butoanele din antet (jurnal decizii, suport, cautare, setari, iesire) devin taste 3D ca pictogramele din dock; iesirea isi pastreaza rama rosie.',
         'b463 v1.7.436 - Doar aspect: casetele DEMO MODE, GLOBAL MARKETS si MARKET NEWS devin placi 3D (margini, lumina sus, umbra jos, butoane-tasta, lumini de stare ca bile de sticla), iar pictogramele din dock taste 3D care coboara la apasare. Culorile si functiile neschimbate.',
         'b462 v1.7.435 - TERMINATOR WIN RATE: caseta pe chart cand TERMINATOR e pornit. Testeaza regula mereu-in-piata (intoarcerea inchide si deschide) pe barele INCHISE de pe chart, cu comisioane si alunecare scazute: win rate, net, PF, castig/pierdere medie, drawdown maxim, pozitia deschisa.',
