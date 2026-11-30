@@ -55,6 +55,9 @@ const DEVICE_WIDE = new Set([
   // dispozitiv: comparata intre conturi tocmai ca sa vada cand pe telefon intra alt cont.
   // Scopata per cont, contul 1 ar crede ca telefonul inca e al lui dupa ce a intrat contul 2.
   'zt-notify-uid',
+  // [2026-11-30] b460: bara chartului stransa intr-un rand. Tine de ECRAN (telefon ingust vs PC lat),
+  // nu de cont: acelasi om o vrea stransa pe telefon si desfacuta pe PC.
+  'zeus_chart_tb_folded',
 ])
 
 // ⚠️ DATORIE CUNOSCUTA — scade, nu creste niciodata.

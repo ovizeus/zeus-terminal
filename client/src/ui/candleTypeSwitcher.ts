@@ -246,11 +246,20 @@ function _installUpdateHook() {
 export function rebuildCandleSeriesFromKlines(): void {
   // Called by renderChart AFTER klines refresh, so series matches current type.
   if (!w.mainChart || !w.S || !w.S.klines) return
-  if (_currentType === 'candles' && w.cSeries) {
+  // [2026-11-30] b460: urmeaza tipul SALVAT, nu doar `_currentType`. Aplicarea de la pornire
+  // ruleaza o singura data si, pe telefon, de obicei inainte sa existe chartul: applyCandleType
+  // iesea fara sa faca nimic, `_currentType` ramanea 'candles', iar fiecare reincarcare refacea
+  // lumanari obisnuite. Meniul arata tipul ales, chartul altul („revine la loc").
+  let want: CandleType = _currentType
+  try {
+    const saved = USER_SETTINGS && USER_SETTINGS.chart && USER_SETTINGS.chart.candleType
+    if (typeof saved === 'string' && CANDLE_TYPES.some(c => c.id === saved)) want = saved as CandleType
+  } catch (_) { }
+  if (want === 'candles' && _currentType === 'candles' && w.cSeries) {
     // default series already handled by caller's setData; nothing to do
     return
   }
-  applyCandleType(_currentType, { persist: false })
+  applyCandleType(want, { persist: false })
 }
 
 // Expose globally for legacy bootstrap

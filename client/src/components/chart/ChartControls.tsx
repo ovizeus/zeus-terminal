@@ -823,6 +823,17 @@ export function ChartControls() {
     return () => { alive = false }
   }, [indPanelOpen])
   const [fsMode, setFsMode] = useState(false)
+  // [2026-11-30] b460: bara se poate strange intr-un singur rand (alegere pe dispozitiv, ramane dupa refresh).
+  const [tbFolded, setTbFolded] = useState<boolean>(() => { try { return localStorage.getItem('zeus_chart_tb_folded') === '1' } catch (_) { return false } })
+  function toggleTbFold() {
+    setTbFolded((f) => {
+      const n = !f
+      try { localStorage.setItem('zeus_chart_tb_folded', n ? '1' : '0') } catch (_) { /* private mode */ }
+      // chartul isi masoara spatiul liber; ii spunem ca s-a schimbat
+      setTimeout(() => { try { window.dispatchEvent(new Event('resize')) } catch (_) { /* */ } }, 60)
+      return n
+    })
+  }
   // [Pack D.1 + D.2] Read initial state with FOUR fallback layers because
   // module load order isn't guaranteed: panels.ts IIFE may run BEFORE
   // state.ts assigns `w.S = S` (panels.ts has no import-side dep on
@@ -1186,14 +1197,20 @@ export function ChartControls() {
       <div className="slbl" style={{ justifyContent: 'space-between' }}>
         <span>&#128200; <span id="chartTitleLbl">{symbol}</span> &#8212; LIVE CHART</span>
         {/* [2026-11-15] Fusul ales de FIECARE utilizator, nu „RO" scris de mana. */}
-        <span id="chartTZLbl" title={tzName} style={{ color: '#44aaff', fontSize: '7px', fontWeight: 700 }}>{tzCode}</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+          <button type="button" className="zt-fold" aria-expanded={!tbFolded} title={tbFolded ? 'Show all chart tools' : 'Fold chart tools into one row'} onClick={toggleTbFold}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={tbFolded ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'} /></svg>
+            <span>{tbFolded ? 'TOOLS' : 'FOLD'}</span>
+          </button>
+          <span id="chartTZLbl" title={tzName} style={{ color: '#44aaff', fontSize: '7px', fontWeight: 700 }}>{tzCode}</span>
+        </span>
       </div>
 
       {/* ── Controls container ── */}
       {/* [2026-11-30] b459: aspectul barei e in styles/chartToolbar.css (clasa zt-tb). Doar vizual: aceleasi butoane, aceleasi id-uri, aceleasi functii. */}
-      <div className="ctrls zt-tb">
+      <div className={'ctrls zt-tb' + (tbFolded ? ' zt-folded' : '')}>
         {/* Row 1: Timeframe + Settings + Symbol */}
-        <div className="crow">
+        <div className="crow zt-r1">
           <div className={`ztf-wrap${tfOpen ? ' open' : ''}`} id="ztfWrap" ref={tfRef}>
             <button className="ztf-trigger" id="ztfTrigger" onClick={() => setTfOpen(!tfOpen)}>
               <span id="ztfLabel">{chartTf}</span> <span className="ztf-arrow">&#9662;</span>
@@ -1219,7 +1236,7 @@ export function ChartControls() {
               </svg>
             ) : '\u26F6'}
           </button>
-          <button className="tfb ztf-sibling" title="Chart Settings" onClick={() => openModal('charts')}>&#9881;</button>
+          <button className="tfb ztf-sibling zt-gear" title="Chart Settings" onClick={() => openModal('charts')}>&#9881;</button>
           <div className={`ztf-wrap${ctOpen ? ' open' : ''}`} ref={ctRef} style={{ position: 'relative' }}>
             <button className="tfb ztf-sibling" title="Chart Type" onClick={() => setCtOpen(o => !o)}>
               {CANDLE_TYPES.find(c => c.id === candleType)?.icon || '▮'}
@@ -1293,7 +1310,7 @@ export function ChartControls() {
         </div>
 
         {/* Row 2: Sessions + VWAP — [batch3-A] OVI moved to SELECT INDICATOR panel */}
-        <div className="crow">
+        <div className="crow zt-r2">
           {/* [Pack D.1] className now declarative: React syncs the `on`
               class from _sessions.X state so on-mount restored values
               from w.S.sessions show as ON (gold underline) without
@@ -1319,7 +1336,7 @@ export function ChartControls() {
         </div>
 
         {/* Row 3: Indicators + Drawing Tools — [batch3-A] LIQ/SUPREMUS/S/R/LLV moved to SELECT INDICATOR panel */}
-        <div className="crow">
+        <div className="crow zt-r3">
           {/* [M11] Operator-precedence fix — `?? : ?:` was parsed as
               `activeInds.X ?? (indicators.X ? ' act' : '')`, so when
               activeInds.X = true the template literal coerced to
