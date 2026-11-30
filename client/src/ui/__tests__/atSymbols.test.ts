@@ -10,9 +10,14 @@ describe('autotrade symbol selection survives a refresh', () => {
   })
   it('drops coins that are no longer offered', () => { expect(savedAtSymbols(ALL, ['BTCUSDT', 'PEPEUSDT'])).toEqual(['BTCUSDT']) })
   it('does not push a selection that was never read (keeps the server value)', () => {
-    expect(atSymbolsForPush(undefined)).toBeUndefined()
-    expect(JSON.parse(JSON.stringify({ symbols: atSymbolsForPush(undefined) }))).toEqual({})
-    expect(atSymbolsForPush(null)).toBeNull()
-    expect(atSymbolsForPush(['BTCUSDT'])).toEqual(['BTCUSDT'])
+    expect(atSymbolsForPush(undefined, true)).toBeUndefined()
+    expect(JSON.parse(JSON.stringify({ symbols: atSymbolsForPush(undefined, true) }))).toEqual({})
+    expect(atSymbolsForPush(null, true)).toBeNull()
+    expect(atSymbolsForPush(['BTCUSDT'], true)).toEqual(['BTCUSDT'])
+  })
+  it('a second client that never touched the grid does not overwrite the choice', () => {
+    expect(atSymbolsForPush(null)).toBeUndefined()
+    expect(atSymbolsForPush(null, false)).toBeUndefined()
+    expect(atSymbolsForPush(['ETHUSDT'], false)).toBeUndefined()
   })
 })

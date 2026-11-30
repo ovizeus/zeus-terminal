@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.440',
-    build: 467,
+    version: '1.7.441',
+    build: 468,
     date: '2026-11-29',
     changelog: [
+        'b468 v1.7.441 - Monedele AT: doar clientul in care s-a bifat grila trimite lista. Un al doilea dispozitiv/tab deschis nu mai suprascrie alegerea cu TOATE.',
         'b467 v1.7.440 - Monedele alese pentru AUTOTRADE se pastreaza dupa refresh: grila se bifeaza dupa alegerea salvata pe server, iar o salvare facuta inainte de citire nu mai trimite TOATE peste alegere.',
         'b466 v1.7.439 - Verificarea cheilor Binance arata soldul real si pe conturile MULTI-ASSETS (USDC fara USDT, ca in UE). Inainte scria $0, desi serverul de tranzactionare vedea banii.',
         'b465 v1.7.438 - Eticheta DEMO/LIVE din antet coborata 7px, ca umbra tastelor de deasupra sa nu mai intre in ea.',

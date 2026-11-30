@@ -302,7 +302,7 @@ export function pushTCtoServer() {
     rr: TC.rr,
     dslMode: (typeof DSL !== 'undefined' && DSL.mode) ? DSL.mode : undefined,
     // [b467] lipsa cat timp alegerea nu a fost citita de pe server (altfel suprascria alegerea cu toate)
-    symbols: atSymbolsForPush(w._atSelectedSymbols),
+    symbols: atSymbolsForPush(w._atSelectedSymbols, w._atSymbolsTouched === true),
   }
   _tcPushVersion++
   void _tcPushVersion

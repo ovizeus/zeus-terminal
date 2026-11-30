@@ -10,8 +10,11 @@ export function savedAtSymbols(configured: string[], saved: unknown): string[] |
   return keep
 }
 
-/** Ce trimite pushTCtoServer: nimic (cheie lipsa) cat timp alegerea nu a fost inca citita. */
-export function atSymbolsForPush(selected: string[] | null | undefined): string[] | null | undefined {
-  if (selected === undefined) return undefined
+/** Ce trimite pushTCtoServer. [b468] Doar tabul/dispozitivul in care omul a BIFAT efectiv grila trimite
+ *  lista. Altfel un al doilea client deschis (PC, alt tab) primea actualizarea setarilor si retrimitea
+ *  copia lui veche („toate") peste alegere, la ~40 s dupa SAVE. Fara bifare aici: cheia lipseste si
+ *  serverul pastreaza ce are. */
+export function atSymbolsForPush(selected: string[] | null | undefined, touchedHere = false): string[] | null | undefined {
+  if (!touchedHere || selected === undefined) return undefined
   return selected || null
 }
