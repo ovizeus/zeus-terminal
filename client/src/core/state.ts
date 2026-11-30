@@ -4,6 +4,7 @@
  * Phase 7E — HIGH RISK foundation file
  */
 
+import { atSymbolsForPush } from '../ui/atSymbols'
 import { getATObject, getBrainMetrics, getDSLObject } from '../services/stateAccessors'
 import { shouldSerializeDemoPosition } from './syncPositionFilter'
 import { isValidMarketPrice } from '../utils/dom'
@@ -300,7 +301,8 @@ export function pushTCtoServer() {
     slPct: TC.slPct,
     rr: TC.rr,
     dslMode: (typeof DSL !== 'undefined' && DSL.mode) ? DSL.mode : undefined,
-    symbols: w._atSelectedSymbols || null,
+    // [b467] lipsa cat timp alegerea nu a fost citita de pe server (altfel suprascria alegerea cu toate)
+    symbols: atSymbolsForPush(w._atSelectedSymbols),
   }
   _tcPushVersion++
   void _tcPushVersion

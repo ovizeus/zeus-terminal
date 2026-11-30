@@ -15807,3 +15807,9 @@ Profil tipic de urmarire a trendului: castiga rar (o data din trei) dar castigur
 **Raportat de operator:** a depus pe Binance (Futures), a trecut pe LIVE, dar Multiexchange → RE-VERIFY scria „Verified! Balance: $0.00". Pe Binance: Avbl 15,62 BNFCR.
 **Masurat (o citire, doar sold):** cont **multiAssetsMargin = true**, USDC 15,62 depus, USDT 0; disponibil pe cont 15,61 $. `binanceOps.getBalance` (folosit de autotrade si de kill switch) intorcea deja corect **15,61** (reparat 22 nov). Doar `_testBinanceKeys` din `routes/exchange.js` citea numai USDT.
 **Reparat:** cand USDT e gol, verificarea cere `binanceOps.getBalance` (aceeasi functie ca serverul); fail-closed la eroare; testnet neschimbat. Test: `tests/unit/b466-verify-multiassets.test.js`.
+
+## 🪙 2026-11-30 — b467: monedele alese pentru AUTOTRADE nu se pastrau
+
+**Raportat de operator:** bifeaza doar BTC, SAVE, la refresh revin toate.
+**Cauza:** `core/bootstrapStartApp.ts` construia grila cu TOATE casutele bifate si punea `w._atSelectedSymbols = null` (toate) fara sa citeasca alegerea salvata; orice salvare urmatoare (`pushTCtoServer`) trimitea `symbols: null` si stergea alegerea de pe server (`stc:1` avea `symbols: null`).
+**Reparat:** la pornire se citeste `/api/tc/current` si grila se bifeaza dupa `stc.symbols` (`ui/atSymbols.ts`, `savedAtSymbols`); pana la citire `pushTCtoServer` nu mai trimite cheia `symbols` (`atSymbolsForPush` → serverul pastreaza ce are). Test: `ui/__tests__/atSymbols.test.ts`.
