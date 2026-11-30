@@ -1,0 +1,97 @@
+/* [2026-11-30] b463 — DOAR ASPECT, cerut de operator: cele trei casete de sub chart (DEMO MODE, GLOBAL
+   MARKETS, MARKET NEWS) si pictogramele din dock „3D", in acelasi limbaj cu bara chartului (b459–b461):
+   placi cu volum, lumina sus, umbra jos, taste care coboara la apasare. Culorile, textele, animatiile si
+   comportamentul raman cele de dinainte. Prin id ca sa bata main.css (incarcat dupa) si app.css.
+   Revenire: scoate importul din App.tsx (tag pre-b463). */
+
+/* ── cele trei casete: placi ─────────────────────────────── */
+#zeus-mode-bar.zeus-mode-bar,
+#zeus-markets-bar.zmk-bar,
+#zeus-news-bar.zmk-bar {
+  margin: 7px 8px 0;
+  border-radius: 13px;
+  border: 1px solid rgba(120, 160, 210, .16);
+  border-top-color: rgba(200, 225, 255, .14);
+  border-bottom-color: rgba(0, 0, 0, .7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    inset 0 -3px 8px rgba(0, 0, 0, .35),
+    0 3px 0 #04070d,
+    0 8px 16px rgba(0, 0, 0, .45);
+}
+#zeus-news-bar.zmk-bar { margin-bottom: 9px }
+#zeus-mode-bar[data-zmb-mode="demo"] { border-color: rgba(0, 212, 255, .24); border-top-color: rgba(120, 235, 255, .30); border-bottom-color: rgba(0, 0, 0, .7) }
+#zeus-mode-bar[data-zmb-mode="testnet"] { border-color: rgba(255, 120, 30, .26); border-top-color: rgba(255, 170, 90, .30); border-bottom-color: rgba(0, 0, 0, .7) }
+#zeus-mode-bar[data-zmb-mode="real"] { border-color: rgba(255, 60, 80, .30); border-top-color: rgba(255, 130, 140, .32); border-bottom-color: rgba(0, 0, 0, .7) }
+#zeus-mode-bar[data-zmb-mode="locked"] { border-color: rgba(255, 140, 0, .24); border-top-color: rgba(255, 190, 90, .28); border-bottom-color: rgba(0, 0, 0, .7) }
+
+/* luminile de stare: bila de sticla (pastreaza culoarea si pulsul lor) */
+#zeus-mode-bar .zmb-indicator,
+#zeus-markets-bar .zmk-indicator,
+#zeus-news-bar .zmk-indicator {
+  width: 12px; height: 12px;
+  background-image: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .85) 0, rgba(255, 255, 255, .25) 28%, transparent 52%);
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .35), 0 0 0 2px rgba(0, 0, 0, .35);
+}
+
+/* butoanele din casete: taste */
+#zeus-mode-bar .zmb-btn,
+#zeus-markets-bar .zmk-btn,
+#zeus-news-bar .zmk-btn {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .03) 55%, rgba(0, 0, 0, .18) 100%);
+  border-top-color: rgba(220, 235, 255, .35);
+  border-bottom-color: rgba(0, 0, 0, .65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 0 #04070d, 0 4px 9px rgba(0, 0, 0, .45);
+  transition: transform .08s, box-shadow .12s;
+}
+#zeus-mode-bar .zmb-btn:active,
+#zeus-markets-bar:active .zmk-btn,
+#zeus-news-bar:active .zmk-btn {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), 0 0 0 #04070d;
+}
+#zeus-markets-bar:active.zmk-bar,
+#zeus-news-bar:active.zmk-bar { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 -2px 6px rgba(0, 0, 0, .35), 0 2px 0 #04070d, 0 5px 10px rgba(0, 0, 0, .4) }
+
+/* ── dock: pictogramele ca taste ─────────────────────────── */
+#zeus-dock .zd-item .zd-icon {
+  background:
+    radial-gradient(120% 70% at 50% -12%, rgba(255, 255, 255, .11), transparent 62%),
+    linear-gradient(180deg, #1c2840 0%, #121b2d 55%, #0b1220 100%);
+  border: 1px solid #24344c;
+  border-top-color: #3a5175;
+  border-bottom-color: #060a11;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    inset 0 -3px 6px rgba(0, 0, 0, .38),
+    0 3px 0 #04070d,
+    0 7px 12px rgba(0, 0, 0, .5);
+  transition: transform .08s, box-shadow .12s, border-color .2s, background .2s;
+}
+#zeus-dock .zd-item .zd-icon svg {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .75)) drop-shadow(0 0 4px color-mix(in srgb, currentColor 30%, transparent));
+}
+/* apasare: tasta coboara (inlocuieste micsorarea veche a intregii pictograme) */
+#zeus-dock .zd-item:active { transform: none; background: transparent }
+#zeus-dock .zd-item:active .zd-icon {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .6), 0 0 0 #04070d, 0 2px 4px rgba(0, 0, 0, .4);
+}
+/* deschisa: tasta „intrata", cu rama si lumina in albastrul aplicatiei */
+#zeus-dock .zd-item.active .zd-icon {
+  background:
+    radial-gradient(120% 70% at 50% -12%, rgba(0, 212, 255, .16), transparent 62%),
+    linear-gradient(180deg, #0f2236 0%, #0b1a2b 60%, #08131f 100%);
+  border-color: color-mix(in srgb, var(--blu, #00b8d4) 70%, #0b1220);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, .5),
+    inset 0 -2px 0 var(--blu, #00b8d4),
+    0 1px 0 #04070d,
+    0 0 14px rgba(0, 184, 212, .30);
+  transform: translateY(2px);
+}
+#zeus-dock .zd-item .zd-label { margin-top: 7px }
+
+@media (prefers-reduced-motion: reduce) {
+  #zeus-dock .zd-item .zd-icon, #zeus-mode-bar .zmb-btn, #zeus-markets-bar .zmk-btn, #zeus-news-bar .zmk-btn { transition: none }
+}

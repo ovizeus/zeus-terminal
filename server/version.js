@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.435',
-    build: 462,
+    version: '1.7.436',
+    build: 463,
     date: '2026-11-29',
     changelog: [
+        'b463 v1.7.436 - Doar aspect: casetele DEMO MODE, GLOBAL MARKETS si MARKET NEWS devin placi 3D (margini, lumina sus, umbra jos, butoane-tasta, lumini de stare ca bile de sticla), iar pictogramele din dock taste 3D care coboara la apasare. Culorile si functiile neschimbate.',
         'b462 v1.7.435 - TERMINATOR WIN RATE: caseta pe chart cand TERMINATOR e pornit. Testeaza regula mereu-in-piata (intoarcerea inchide si deschide) pe barele INCHISE de pe chart, cu comisioane si alunecare scazute: win rate, net, PF, castig/pierdere medie, drawdown maxim, pozitia deschisa.',
         'b461 v1.7.434 - Bara chartului: si randul de sus e in casute (timeframe | unelte | moneda); casutele se aseaza ca niste caramizi si trec intregi pe randul urmator, deci nicio tasta nu mai e taiata la margine. Pe ecran complet taste mai joase, fara EXP/BYOI, sesiuni si setari.',
         'b460 v1.7.433 - Stilul lumanarilor se pastreaza (pe telefon se aplica inainte sa existe chartul si se pierdea; acum fiecare reincarcare urmeaza stilul salvat). BTC/USDT la fel ca celelalte taste. Bara chartului: indicatorii si desenul pe un rand care se gliseaza, buton FOLD/TOOLS, pe ecran complet un singur rand subtire.',

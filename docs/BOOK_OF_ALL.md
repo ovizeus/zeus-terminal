@@ -15792,3 +15792,9 @@ Operatorul: sters cheile SMTP nefolosite (ramasa cea din .env, `…OsAC9L`) si e
 | 14 zile | 14 | 36% | +5,32% | 1,47 | 6,88% |
 | ~20 zile | 18 | 33% | +13,69% | 1,93 | 8,52% |
 Profil tipic de urmarire a trendului: castiga rar (o data din trei) dar castigurile medii (~+3–4,7%) sunt de 3–4 ori pierderile medii (~−1,2%). **Atentie la levier:** la 10x, drawdown-ul de 8,5% devine ~85% din marja. Fereastra e scurta (o singura perioada de piata) — nu e dovada; de urmarit in timp, pe mai multe monede.
+
+## 🧊 2026-11-30 — b463: casetele de sub chart si pictogramele dock-ului in 3D (doar aspect)
+
+**Cerut de operator:** „cele 3 casute (demo, markets, news) si cele 30 de pictograme 3D — doar aspect".
+**Facut:** `client/src/styles/panels3d.css`, importat dupa `chartToolbar.css`. Casetele `#zeus-mode-bar`, `#zeus-markets-bar`, `#zeus-news-bar` = placi (margine 8px, colturi rotunjite, rama in culoarea modului, lumina sus, umbra jos); luminile de stare = bile de sticla; butoanele EXIT DEMO / › = taste. Pictogramele `#zeus-dock .zd-icon` = taste cu volum care coboara 3px la apasare; cea deschisa sta „intrata", cu dunga si lumina albastra. Nicio clasa, text, culoare de grup sau functie schimbata.
+**Revenire:** scoate `import './styles/panels3d.css'` din `App.tsx` + build (tag `pre-b463`).
