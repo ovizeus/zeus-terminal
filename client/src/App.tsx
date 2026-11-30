@@ -25,6 +25,7 @@ import './app.css'
 import './styles/institutional.css'
 import './styles/liqmap.css'
 import './styles/betagate.css'
+import './styles/chartToolbar.css'
 
 export function App() {
   const theme = useUiStore((s) => s.theme)

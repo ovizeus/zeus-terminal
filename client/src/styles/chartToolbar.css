@@ -1,0 +1,155 @@
+/* [2026-11-30] b459 — bara de deasupra chartului, aspect „instrument": taste cu volum, toate de aceeasi
+   inaltime (32px in afara, 26px in tavite), grupate pe functii. Ceruta de operator: „mai institutionale,
+   3D, placute la vedere, cat de cat la fel de mari". DOAR vizual: aceleasi butoane, id-uri si functii.
+   Specificitatea (.ctrls.zt-tb ...) bate public/css/main.css, care se incarca DUPA app.css.
+   Revenire: tag pre-b459 sau /root/ChartControls.tsx.bak-pre-b459 + scoaterea importului din App.tsx. */
+
+.ctrls.zt-tb {
+  --tb-h: 32px;
+  --tb-h-in: 26px;
+  --tb-key-top: #1b273a;
+  --tb-key-mid: #121b2b;
+  --tb-key-bot: #0c1421;
+  --tb-edge: #25374f;
+  --tb-edge-hi: #34496a;
+  --tb-edge-lo: #070b13;
+  --tb-tray: #070c16;
+  --tb-tray-edge: #182740;
+  --tb-txt: #a8b9cc;
+  --tb-txt-hi: #eef5fc;
+  --tb-shadow: rgba(0, 0, 0, .5);
+  --tb-gloss: rgba(255, 255, 255, .07);
+  gap: 7px;
+  padding: 8px 12px 9px;
+}
+[data-theme="light"] .ctrls.zt-tb {
+  --tb-key-top: #ffffff;
+  --tb-key-mid: #f3f6fa;
+  --tb-key-bot: #e4eaf2;
+  --tb-edge: #c9d4e2;
+  --tb-edge-hi: #dde5ef;
+  --tb-edge-lo: #a9b7c9;
+  --tb-tray: #e6ecf3;
+  --tb-tray-edge: #cfd9e5;
+  --tb-txt: #3b4b5f;
+  --tb-txt-hi: #0b1624;
+  --tb-shadow: rgba(30, 50, 80, .18);
+  --tb-gloss: rgba(255, 255, 255, .9);
+}
+
+.ctrls.zt-tb .crow { gap: 7px; flex-wrap: wrap; align-items: center }
+.ctrls.zt-tb .crow > span:empty { display: none }
+
+/* tavita: un grup de taste inrudite */
+.ctrls.zt-tb .zt-seg {
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px;
+  border-radius: 10px; background: var(--tb-tray); border: 1px solid var(--tb-tray-edge);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35), 0 1px 0 var(--tb-gloss);
+}
+
+/* ── tasta ─────────────────────────────────────────── */
+.ctrls.zt-tb .ztf-trigger,
+.ctrls.zt-tb .tfb,
+.ctrls.zt-tb .indb,
+.ctrls.zt-tb .ovrb,
+.ctrls.zt-tb .sess-btn,
+.ctrls.zt-tb .vwap-btn,
+.ctrls.zt-tb .dt-btn {
+  --acc: #00e5ff;
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: var(--tb-h); min-width: var(--tb-h); padding: 0 12px; margin: 0;
+  font-family: var(--ff); font-size: 11.5px; font-weight: 700; letter-spacing: 1px; line-height: 1;
+  color: var(--tb-txt); text-shadow: none; white-space: nowrap;
+  background: linear-gradient(180deg, var(--tb-key-top) 0%, var(--tb-key-mid) 55%, var(--tb-key-bot) 100%);
+  border: 1px solid var(--tb-edge); border-top-color: var(--tb-edge-hi); border-bottom-color: var(--tb-edge-lo);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 var(--tb-gloss), 0 2px 0 var(--tb-edge-lo), 0 4px 8px var(--tb-shadow);
+  cursor: pointer; transition: color .15s, border-color .15s, box-shadow .15s, transform .08s, background .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ctrls.zt-tb .zt-seg > button {
+  height: var(--tb-h-in); min-width: var(--tb-h-in); padding: 0 10px; border-radius: 7px;
+  box-shadow: inset 0 1px 0 var(--tb-gloss), 0 1px 0 var(--tb-edge-lo), 0 2px 4px var(--tb-shadow);
+}
+.ctrls.zt-tb .ztf-trigger:hover,
+.ctrls.zt-tb .tfb:hover,
+.ctrls.zt-tb .indb:hover,
+.ctrls.zt-tb .ovrb:hover,
+.ctrls.zt-tb .sess-btn:hover,
+.ctrls.zt-tb .vwap-btn:hover,
+.ctrls.zt-tb .dt-btn:hover { color: var(--tb-txt-hi); border-color: var(--tb-edge-hi); background: linear-gradient(180deg, var(--tb-key-top) 0%, var(--tb-key-top) 40%, var(--tb-key-mid) 100%) }
+.ctrls.zt-tb button:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 2px }
+/* apasare: tasta coboara */
+.ctrls.zt-tb .ztf-trigger:active,
+.ctrls.zt-tb .tfb:active,
+.ctrls.zt-tb .indb:active,
+.ctrls.zt-tb .ovrb:active,
+.ctrls.zt-tb .sess-btn:active,
+.ctrls.zt-tb .vwap-btn:active,
+.ctrls.zt-tb .dt-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .55), 0 0 0 var(--tb-edge-lo) }
+
+/* aprinsa: tasta „intrata", cu dunga luminoasa jos in culoarea ei */
+.ctrls.zt-tb .indb.act,
+.ctrls.zt-tb .ovrb.act,
+.ctrls.zt-tb .sess-btn.on,
+.ctrls.zt-tb .vwap-btn.on,
+.ctrls.zt-tb .dt-btn.on,
+.ctrls.zt-tb .tfb.act,
+.ctrls.zt-tb .ztf-wrap.open > .ztf-trigger,
+.ctrls.zt-tb .ztf-wrap.open > .tfb {
+  color: var(--acc);
+  border-color: color-mix(in srgb, var(--acc) 45%, var(--tb-edge));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 16%, var(--tb-key-bot)) 0%, color-mix(in srgb, var(--acc) 8%, var(--tb-key-bot)) 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), inset 0 -2px 0 var(--acc), 0 0 12px color-mix(in srgb, var(--acc) 22%, transparent);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--acc) 45%, transparent);
+}
+
+/* ── randul 1: timeframe, unelte, moneda ─────────────── */
+.ctrls.zt-tb .ztf-trigger { color: #00e5ff; min-width: 64px; justify-content: space-between; text-shadow: 0 0 8px rgba(0, 229, 255, .35) }
+[data-theme="light"] .ctrls.zt-tb .ztf-trigger { color: #0077a8; text-shadow: none }
+.ctrls.zt-tb .ztf-arrow { font-size: 9px; opacity: .7 }
+.ctrls.zt-tb .crow:first-child .ztf-sibling:not(#symSel) { width: 38px; padding: 0; font-size: 15px; color: #7fdcff }
+[data-theme="light"] .ctrls.zt-tb .crow:first-child .ztf-sibling:not(#symSel) { color: #0a6f99 }
+.ctrls.zt-tb #symSel.tfb { --acc: #b07cff; min-width: 112px; color: #d9c7ff; border-color: #3a2f5e; border-top-color: #4b3d78 }
+.ctrls.zt-tb #symSel.tfb:hover { color: #f0e8ff; border-color: #5a4890 }
+[data-theme="light"] .ctrls.zt-tb #symSel.tfb { color: #5b34b0; border-color: #cbbde8 }
+
+/* ── randul 2: EXP / BYOI si sesiunile ──────────────── */
+.ctrls.zt-tb .expo-toggle-btn { --acc: #c07cff; color: #c9a3ff !important; background: linear-gradient(180deg, var(--tb-key-top) 0%, var(--tb-key-mid) 55%, var(--tb-key-bot) 100%) !important; border-color: var(--tb-edge) !important; letter-spacing: 1.2px; font-size: 11.5px }
+.ctrls.zt-tb .expo-toggle-btn.active { color: #e2ccff !important; border-color: #7a4fc0 !important; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), inset 0 -2px 0 #c07cff !important }
+.ctrls.zt-tb #byoiToggleBtn { --acc: #f0c040; color: #f3d27a }
+[data-theme="light"] .ctrls.zt-tb .expo-toggle-btn { color: #7a3fc4 !important }
+[data-theme="light"] .ctrls.zt-tb #byoiToggleBtn { color: #9a6a00 }
+
+.ctrls.zt-tb .sess-btn::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); opacity: .45; flex: none; transition: opacity .15s, box-shadow .15s }
+.ctrls.zt-tb .sess-btn.on::before { opacity: 1; box-shadow: 0 0 6px var(--acc) }
+.ctrls.zt-tb .sess-btn.asia { --acc: #ffcc33 }
+.ctrls.zt-tb .sess-btn.london { --acc: #4f8dff }
+.ctrls.zt-tb .sess-btn.ny { --acc: #ff7a4d }
+
+/* ── randul 3: indicatori (cu VWAP) si desen ─────────── */
+.ctrls.zt-tb .indb { --acc: #00d0ff; min-width: 44px }
+.ctrls.zt-tb .vwap-btn { --acc: #00d97a; min-width: 50px }
+.ctrls.zt-tb .ovrb { --acc: #b07cff; min-width: 44px }
+.ctrls.zt-tb .dt-btn { --acc: #f0c040; width: var(--tb-h-in); padding: 0 }
+.ctrls.zt-tb .dt-btn.zt-danger { --acc: #ff4f63; color: #ff7484 }
+.ctrls.zt-tb .dt-btn.zt-danger:hover { color: #ff9aa5 }
+.ctrls.zt-tb .zt-ico { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block }
+
+/* telefon: aceleasi taste, putin mai stranse, ca randurile sa incapa */
+@media (max-width: 480px) {
+  .ctrls.zt-tb { --tb-h: 32px; --tb-h-in: 27px; gap: 6px; padding: 7px 10px 8px }
+  .ctrls.zt-tb .crow { gap: 6px }
+  .ctrls.zt-tb .ztf-trigger, .ctrls.zt-tb .tfb, .ctrls.zt-tb .indb, .ctrls.zt-tb .ovrb,
+  .ctrls.zt-tb .sess-btn, .ctrls.zt-tb .vwap-btn, .ctrls.zt-tb .dt-btn { font-size: 11px; letter-spacing: .7px; padding: 0 9px }
+  .ctrls.zt-tb .zt-seg > button { padding: 0 8px }
+  .ctrls.zt-tb .indb, .ctrls.zt-tb .ovrb { min-width: 38px }
+  .ctrls.zt-tb .vwap-btn { min-width: 44px }
+  .ctrls.zt-tb .crow:first-child .ztf-sibling:not(#symSel) { width: 36px }
+  .ctrls.zt-tb .dt-btn { width: var(--tb-h-in); padding: 0 }
+  .ctrls.zt-tb #symSel.tfb { min-width: 100px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctrls.zt-tb button { transition: none }
+}

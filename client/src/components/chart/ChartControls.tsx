@@ -1190,7 +1190,8 @@ export function ChartControls() {
       </div>
 
       {/* ── Controls container ── */}
-      <div className="ctrls">
+      {/* [2026-11-30] b459: aspectul barei e in styles/chartToolbar.css (clasa zt-tb). Doar vizual: aceleasi butoane, aceleasi id-uri, aceleasi functii. */}
+      <div className="ctrls zt-tb">
         {/* Row 1: Timeframe + Settings + Symbol */}
         <div className="crow">
           <div className={`ztf-wrap${tfOpen ? ' open' : ''}`} id="ztfWrap" ref={tfRef}>
@@ -1284,11 +1285,6 @@ export function ChartControls() {
               document.body,
             )}
           </div>
-          <button className={'tfb ztf-sibling expo-toggle-btn' + (betaLocked ? ' zbeta-locked' : '')} id="expoToggleBtn" title={betaLocked ? 'Exposure Dashboard — locked during beta' : 'Exposure Dashboard'} onClick={() => openModal('exposure')}>EXP{betaLocked && <BetaLockGlyph />}</button>
-          {/* [2026-11-06] Build Your Own Indicator. Same classes as EXP on purpose:
-              a bespoke control here would read as bolted on, and this sits in the
-              row the user already scans for chart tools. */}
-          <button className={'tfb ztf-sibling' + (betaLocked ? ' zbeta-locked' : '')} id="byoiToggleBtn" title={betaLocked ? 'Build Your Own Indicator — locked during beta' : 'Build Your Own Indicator'} onClick={() => openModal('byoi')}>BYOI{betaLocked && <BetaLockGlyph />}</button>
         </div>
 
         {/* Exposure inline panel (hidden by default) */}
@@ -1304,14 +1300,22 @@ export function ChartControls() {
               requiring a re-toggle. The imperative classList.toggle in
               toggleSession (panels.ts) still runs, but React's next
               render reconciles and keeps both in sync via setSessions. */}
-          <button className={`sess-btn asia${_sessions.asia ? ' on' : ''}`} id="sessAsia" title="Asia Session" onClick={(e) => handleSession('asia', e.currentTarget)}><span className="z-badge z-badge--cyan" style={{ padding: 0, border: 0, background: 'none', fontSize: 'inherit', letterSpacing: 'inherit' }}>ASI</span> ASIA</button>
-          <button className={`sess-btn london${_sessions.london ? ' on' : ''}`} id="sessLondon" title="London Session" onClick={(e) => handleSession('london', e.currentTarget)}><span style={{ fontSize: '8px', fontWeight: 700, color: '#4488ff' }}>UK</span> LON</button>
-          <button className={`sess-btn ny${_sessions.ny ? ' on' : ''}`} id="sessNY" title="New York Session" onClick={(e) => handleSession('ny', e.currentTarget)}><span style={{ fontSize: '8px', fontWeight: 700, color: '#00d97a' }}>US</span> NY</button>
-          {/* [Pack E] VWAP button now declarative `on` class via React
-              state so restored vwapOn surfaces visually on mount.
-              toggleVWAP (panels.ts) still imperatively classList.toggles,
-              setVwapOn keeps both layers in sync. */}
-          <button className={`vwap-btn${_vwapOn ? ' on' : ''}`} id="vwapBtn" title="VWAP + Bands" onClick={(e) => handleVWAP(e.currentTarget)}>VWAP</button>
+          <div className="zt-seg">
+            <button className={'tfb ztf-sibling expo-toggle-btn' + (betaLocked ? ' zbeta-locked' : '')} id="expoToggleBtn" title={betaLocked ? 'Exposure Dashboard — locked during beta' : 'Exposure Dashboard'} onClick={() => openModal('exposure')}>EXP{betaLocked && <BetaLockGlyph />}</button>
+            {/* [2026-11-06] Build Your Own Indicator. Same classes as EXP on purpose:
+                a bespoke control here would read as bolted on, and this sits in the
+                row the user already scans for chart tools. */}
+            <button className={'tfb ztf-sibling' + (betaLocked ? ' zbeta-locked' : '')} id="byoiToggleBtn" title={betaLocked ? 'Build Your Own Indicator — locked during beta' : 'Build Your Own Indicator'} onClick={() => openModal('byoi')}>BYOI{betaLocked && <BetaLockGlyph />}</button>
+          </div>
+          <div className="zt-seg zt-sess">
+            <button className={`sess-btn asia${_sessions.asia ? ' on' : ''}`} id="sessAsia" title="Asia Session" onClick={(e) => handleSession('asia', e.currentTarget)}>ASIA</button>
+            <button className={`sess-btn london${_sessions.london ? ' on' : ''}`} id="sessLondon" title="London Session" onClick={(e) => handleSession('london', e.currentTarget)}>LON</button>
+            <button className={`sess-btn ny${_sessions.ny ? ' on' : ''}`} id="sessNY" title="New York Session" onClick={(e) => handleSession('ny', e.currentTarget)}>NY</button>
+            {/* [Pack E] VWAP button now declarative `on` class via React
+                state so restored vwapOn surfaces visually on mount.
+                toggleVWAP (panels.ts) still imperatively classList.toggles,
+                setVwapOn keeps both layers in sync. */}
+          </div>
         </div>
 
         {/* Row 3: Indicators + Drawing Tools — [batch3-A] LIQ/SUPREMUS/S/R/LLV moved to SELECT INDICATOR panel */}
@@ -1331,19 +1335,21 @@ export function ChartControls() {
               The extra argument was silently dropped, and the comment had been
               describing a mechanism that does not exist. Behaviour unchanged;
               only the lie is gone. */}
+          <div className="zt-seg zt-ind">
           <button className={`indb${(activeInds.ema ?? indicators.ema) ? ' act' : ''}`} id="bema" onClick={() => togInd('ema')}>EMA</button>
           <button className={`indb${(activeInds.wma ?? indicators.wma) ? ' act' : ''}`} id="bwma" onClick={() => togInd('wma')}>WMA</button>
           <button className={`indb${(activeInds.st ?? indicators.st) ? ' act' : ''}`} id="bst" onClick={() => togInd('st')}>ST</button>
           <button className={`indb${(activeInds.vp ?? indicators.vp) ? ' act' : ''}`} id="bvp" onClick={() => togInd('vp')}>VOLP</button>
-          <span style={{ width: '8px' }}></span>
-          <button className={`ovrb${tsOn ? ' act' : ''}`} id="ts-toggle-btn" title="Time &amp; Sales tape (T)" onClick={toggleTimeSales}>&#128200; T&amp;S</button>
-          <span style={{ width: '8px' }}></span>
-          <span className="dt-sep">|</span>
-          <button className={`dt-btn${drawTool === 'hline' ? ' on' : ''}`} id="dt-hline" title="Horizontal Line (H)" onClick={() => handleDrawTool('hline')}>&#9473;</button>
-          <button className={`dt-btn${drawTool === 'tline' ? ' on' : ''}`} id="dt-tline" title="Trendline (click 2 points)" onClick={() => handleDrawTool('tline')}>&#9585;</button>
-          <button className={`dt-btn${drawTool === 'eraser' ? ' on' : ''}`} id="dt-eraser" title="Eraser (click near line)" onClick={() => handleDrawTool('eraser')}>&#9003;</button>
-          <button className={`dt-btn${!drawingsVisible ? ' on' : ''}`} id="dt-eye" title="Toggle drawings visibility" onClick={handleDrawToggleVis}>&#128065;</button>
-          <button className="dt-btn" title="Clear all drawings" style={{ color: 'var(--red, #ff3355)' }} onClick={handleDrawClearAll}>&#128465;</button>
+            <button className={`vwap-btn${_vwapOn ? ' on' : ''}`} id="vwapBtn" title="VWAP + Bands" onClick={(e) => handleVWAP(e.currentTarget)}>VWAP</button>
+            <button className={`ovrb${tsOn ? ' act' : ''}`} id="ts-toggle-btn" title="Time &amp; Sales tape (T)" onClick={toggleTimeSales}>T&amp;S</button>
+          </div>
+          <div className="zt-seg zt-draw">
+          <button className={`dt-btn${drawTool === 'hline' ? ' on' : ''}`} id="dt-hline" title="Horizontal Line (H)" onClick={() => handleDrawTool('hline')}><svg className="zt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/></svg></button>
+          <button className={`dt-btn${drawTool === 'tline' ? ' on' : ''}`} id="dt-tline" title="Trendline (click 2 points)" onClick={() => handleDrawTool('tline')}><svg className="zt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L20 5"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg></button>
+          <button className={`dt-btn${drawTool === 'eraser' ? ' on' : ''}`} id="dt-eraser" title="Eraser (click near line)" onClick={() => handleDrawTool('eraser')}><svg className="zt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20H9L4 15l9-9 7 7-6 7"/><path d="M8.5 10.5l6 6"/></svg></button>
+          <button className={`dt-btn${!drawingsVisible ? ' on' : ''}`} id="dt-eye" title="Toggle drawings visibility" onClick={handleDrawToggleVis}><svg className="zt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+          <button className="dt-btn zt-danger" title="Clear all drawings" onClick={handleDrawClearAll}><svg className="zt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
+          </div>
         </div>
       </div>
 

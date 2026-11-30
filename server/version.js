@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.431',
-    build: 458,
+    version: '1.7.432',
+    build: 459,
     date: '2026-11-29',
     changelog: [
+        'b459 v1.7.432 - Bara de deasupra chartului redesenata: taste 3D de aceeasi marime, grupate (EXP/BYOI + sesiuni; EMA WMA ST VOLP VWAP T&S; uneltele de desen cu pictograme la fel de mari). VWAP pe randul indicatorilor. Doar aspect, functiile neschimbate.',
         'b458 v1.7.431 - Pagina de pornire: scena noua deasupra titlului (laptop + telefon + robot Zeus 3D cu logo ZT, ochii dupa starea pietei, urmareste privirea, clipeste, face cu mana la atingere). three.js servit de noi, incarcat doar cand scena ajunge pe ecran.',
         'b457 v1.7.430 - Termeni, Confidentialitate, Cookie-uri si Suport aduse la zi cu aplicatia (v2.0, 29 nov). Tranzactionarea cu bani reali permisa conturilor aprobate, numai dupa acceptarea explicita a riscului, cu dovada pastrata (data, versiune, IP). O singura versiune a termenilor la inscriere (2026-11-29).',
         'b456 v1.7.429 - Pretul din antet nu mai ramane blocat dupa schimbarea monedei (garda de salt se deblocheaza cand preturile reale se potrivesc; ticul monedei vechi nu mai scrie). In replay, REPLAY mare rosu pulsand in mijlocul radarului. Client, fara repornire (2026-11-29).',
