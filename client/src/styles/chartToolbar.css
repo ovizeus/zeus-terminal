@@ -1,12 +1,14 @@
 /* [2026-11-30] b459 — bara de deasupra chartului, aspect „instrument": taste cu volum, toate de aceeasi
-   inaltime (32px in afara, 26px in tavite), grupate pe functii. Ceruta de operator: „mai institutionale,
-   3D, placute la vedere, cat de cat la fel de mari". DOAR vizual: aceleasi butoane, id-uri si functii.
+   inaltime, grupate pe functii in „tavite". Ceruta de operator: „mai institutionale, 3D, placute la
+   vedere, cat de cat la fel de mari". DOAR vizual: aceleasi butoane, id-uri si functii.
    Specificitatea (.ctrls.zt-tb ...) bate public/css/main.css, care se incarca DUPA app.css.
-   Revenire: tag pre-b459 sau /root/ChartControls.tsx.bak-pre-b459 + scoaterea importului din App.tsx. */
+   [b461] Toate tastele stau in tavite, iar tavitele se aseaza ca niste caramizi: una care nu mai incape
+   trece INTREAGA pe randul urmator. Nimic nu mai e taiat la margine (b460 glisa randul de jos si
+   ultimele taste se vedeau pe jumatate).
+   Revenire: tag pre-b459 / pre-b460 / pre-b461. */
 
 .ctrls.zt-tb {
-  --tb-h: 32px;
-  --tb-h-in: 26px;
+  --tb-h-in: 27px;
   --tb-key-top: #1b273a;
   --tb-key-mid: #121b2b;
   --tb-key-bot: #0c1421;
@@ -19,8 +21,9 @@
   --tb-txt-hi: #eef5fc;
   --tb-shadow: rgba(0, 0, 0, .5);
   --tb-gloss: rgba(255, 255, 255, .07);
-  gap: 7px;
-  padding: 8px 12px 9px;
+  /* toate tavitele devin piese ale aceluiasi rand care se rupe singur */
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start;
+  gap: 7px; padding: 8px 12px 9px;
 }
 [data-theme="light"] .ctrls.zt-tb {
   --tb-key-top: #ffffff;
@@ -37,12 +40,22 @@
   --tb-gloss: rgba(255, 255, 255, .9);
 }
 
-.ctrls.zt-tb .crow { gap: 7px; flex-wrap: wrap; align-items: center }
+/* randurile vechi nu mai fac randuri: tavitele lor intra direct in bara */
+.ctrls.zt-tb > .crow { display: contents }
 .ctrls.zt-tb .crow > span:empty { display: none }
+/* ordinea pe ecran: unelte sus, apoi EXP/BYOI, sesiuni, desen, apoi indicatorii */
+.ctrls.zt-tb .zt-tf { order: 1 }
+.ctrls.zt-tb .zt-tools { order: 2 }
+.ctrls.zt-tb .zt-sym { order: 3 }
+.ctrls.zt-tb .zt-xb { order: 4 }
+.ctrls.zt-tb .zt-sess { order: 5 }
+.ctrls.zt-tb .zt-draw { order: 6 }
+.ctrls.zt-tb .zt-ind { order: 7 }
+.ctrls.zt-tb #expoInlinePanel { order: 8; flex-basis: 100% }
 
 /* tavita: un grup de taste inrudite */
 .ctrls.zt-tb .zt-seg {
-  display: inline-flex; align-items: center; gap: 3px; padding: 3px;
+  display: inline-flex; align-items: center; flex: none; gap: 3px; padding: 3px;
   border-radius: 10px; background: var(--tb-tray); border: 1px solid var(--tb-tray-edge);
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35), 0 1px 0 var(--tb-gloss);
 }
@@ -58,19 +71,15 @@
   --acc: #00e5ff;
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: var(--tb-h); min-width: var(--tb-h); padding: 0 12px; margin: 0;
+  height: var(--tb-h-in); min-width: var(--tb-h-in); padding: 0 10px; margin: 0;
   font-family: var(--ff); font-size: 11.5px; font-weight: 700; letter-spacing: 1px; line-height: 1;
   color: var(--tb-txt); text-shadow: none; white-space: nowrap;
   background: linear-gradient(180deg, var(--tb-key-top) 0%, var(--tb-key-mid) 55%, var(--tb-key-bot) 100%);
   border: 1px solid var(--tb-edge); border-top-color: var(--tb-edge-hi); border-bottom-color: var(--tb-edge-lo);
-  border-radius: 8px;
-  box-shadow: inset 0 1px 0 var(--tb-gloss), 0 2px 0 var(--tb-edge-lo), 0 4px 8px var(--tb-shadow);
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 var(--tb-gloss), 0 1px 0 var(--tb-edge-lo), 0 2px 4px var(--tb-shadow);
   cursor: pointer; transition: color .15s, border-color .15s, box-shadow .15s, transform .08s, background .15s;
   -webkit-tap-highlight-color: transparent;
-}
-.ctrls.zt-tb .zt-seg > button {
-  height: var(--tb-h-in); min-width: var(--tb-h-in); padding: 0 10px; border-radius: 7px;
-  box-shadow: inset 0 1px 0 var(--tb-gloss), 0 1px 0 var(--tb-edge-lo), 0 2px 4px var(--tb-shadow);
 }
 .ctrls.zt-tb .ztf-trigger:hover,
 .ctrls.zt-tb .tfb:hover,
@@ -105,17 +114,33 @@
   text-shadow: 0 0 8px color-mix(in srgb, var(--acc) 45%, transparent);
 }
 
-/* ── randul 1: timeframe, unelte, moneda ─────────────── */
-.ctrls.zt-tb .ztf-trigger { color: #00e5ff; min-width: 64px; justify-content: space-between; text-shadow: 0 0 8px rgba(0, 229, 255, .35) }
+/* ── unelte: timeframe, ecran complet, setari, lumanari, indicatori, moneda ── */
+.ctrls.zt-tb .ztf-trigger { color: #00e5ff; min-width: 60px; justify-content: space-between; text-shadow: 0 0 8px rgba(0, 229, 255, .35) }
 [data-theme="light"] .ctrls.zt-tb .ztf-trigger { color: #0077a8; text-shadow: none }
 .ctrls.zt-tb .ztf-arrow { font-size: 9px; opacity: .7 }
-.ctrls.zt-tb .crow:first-child .ztf-sibling:not(#symSel) { width: 38px; padding: 0; font-size: 15px; color: #7fdcff }
-[data-theme="light"] .ctrls.zt-tb .crow:first-child .ztf-sibling:not(#symSel) { color: #0a6f99 }
-.ctrls.zt-tb #symSel.tfb { --acc: #b07cff; min-width: 112px; color: #d9c7ff; border-color: #3a2f5e; border-top-color: #4b3d78 }
-.ctrls.zt-tb #symSel.tfb:hover { color: #f0e8ff; border-color: #5a4890 }
+.ctrls.zt-tb .zt-tools .ztf-sibling { width: 34px; padding: 0; font-size: 15px; color: #7fdcff }
+[data-theme="light"] .ctrls.zt-tb .zt-tools .ztf-sibling { color: #0a6f99 }
+
+/* BTC/USDT: main.css il prinde dupa id (#symSel), deci si noi tot prin id */
+.ctrls.zt-tb #symSel.tfb {
+  --acc: #b07cff; min-width: 104px; padding: 0 11px; font-size: 11.5px; text-shadow: none;
+  color: #d9c7ff; border-color: #3a2f5e; border-top-color: #4b3d78;
+  background: linear-gradient(180deg, color-mix(in srgb, #b07cff 10%, var(--tb-key-top)) 0%, var(--tb-key-mid) 55%, var(--tb-key-bot) 100%);
+  box-shadow: inset 0 1px 0 var(--tb-gloss), 0 1px 0 var(--tb-edge-lo), 0 2px 4px var(--tb-shadow);
+}
+.ctrls.zt-tb #symSel.tfb:hover, .ctrls.zt-tb #symSel.tfb:focus-visible {
+  color: #f0e8ff; border-color: #5a4890;
+  background: linear-gradient(180deg, color-mix(in srgb, #b07cff 16%, var(--tb-key-top)) 0%, var(--tb-key-mid) 100%);
+}
+.ctrls.zt-tb #symSel.tfb:active { box-shadow: inset 0 1px 3px rgba(0, 0, 0, .55) }
+.ctrls.zt-tb .sym-wrap.open > #symSel.tfb { border-color: #6a54a8; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), inset 0 -2px 0 #b07cff }
 [data-theme="light"] .ctrls.zt-tb #symSel.tfb { color: #5b34b0; border-color: #cbbde8 }
 
-/* ── randul 2: EXP / BYOI si sesiunile ──────────────── */
+/* meniul tipului de lumanare: cate un rand pe tip */
+.ctrls.zt-tb .ztf-wrap:not(#ztfWrap) > .ztf-dropdown { display: flex !important; flex-direction: column; gap: 2px; padding: 6px }
+.ctrls.zt-tb .ztf-wrap:not(#ztfWrap) > .ztf-dropdown > .ztf-item { display: flex; align-items: center; gap: 6px; width: 100%; white-space: nowrap; border-radius: 7px }
+
+/* ── EXP / BYOI si sesiunile ──────────────── */
 .ctrls.zt-tb .expo-toggle-btn { --acc: #c07cff; color: #c9a3ff !important; background: linear-gradient(180deg, var(--tb-key-top) 0%, var(--tb-key-mid) 55%, var(--tb-key-bot) 100%) !important; border-color: var(--tb-edge) !important; letter-spacing: 1.2px; font-size: 11.5px }
 .ctrls.zt-tb .expo-toggle-btn.active { color: #e2ccff !important; border-color: #7a4fc0 !important; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), inset 0 -2px 0 #c07cff !important }
 .ctrls.zt-tb #byoiToggleBtn { --acc: #f0c040; color: #f3d27a }
@@ -128,38 +153,16 @@
 .ctrls.zt-tb .sess-btn.london { --acc: #4f8dff }
 .ctrls.zt-tb .sess-btn.ny { --acc: #ff7a4d }
 
-/* ── randul 3: indicatori (cu VWAP) si desen ─────────── */
-.ctrls.zt-tb .indb { --acc: #00d0ff; min-width: 44px }
-.ctrls.zt-tb .vwap-btn { --acc: #00d97a; min-width: 50px }
-.ctrls.zt-tb .ovrb { --acc: #b07cff; min-width: 44px }
+/* ── indicatori (cu VWAP) si desen ─────────── */
+.ctrls.zt-tb .indb { --acc: #00d0ff; min-width: 40px }
+.ctrls.zt-tb .vwap-btn { --acc: #00d97a; min-width: 46px }
+.ctrls.zt-tb .ovrb { --acc: #b07cff; min-width: 40px }
 .ctrls.zt-tb .dt-btn { --acc: #f0c040; width: var(--tb-h-in); padding: 0 }
 .ctrls.zt-tb .dt-btn.zt-danger { --acc: #ff4f63; color: #ff7484 }
 .ctrls.zt-tb .dt-btn.zt-danger:hover { color: #ff9aa5 }
 .ctrls.zt-tb .zt-ico { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block }
 
-/* ── b460: BTC/USDT ca celelalte taste. main.css il prinde dupa id (#symSel), deci si noi tot prin id ── */
-.ctrls.zt-tb #symSel.tfb {
-  font-size: 11.5px; padding: 0 12px; text-shadow: none;
-  background: linear-gradient(180deg, color-mix(in srgb, #b07cff 10%, var(--tb-key-top)) 0%, var(--tb-key-mid) 55%, var(--tb-key-bot) 100%);
-  box-shadow: inset 0 1px 0 var(--tb-gloss), 0 2px 0 var(--tb-edge-lo), 0 4px 8px var(--tb-shadow);
-}
-.ctrls.zt-tb #symSel.tfb:hover, .ctrls.zt-tb #symSel.tfb:focus-visible {
-  background: linear-gradient(180deg, color-mix(in srgb, #b07cff 16%, var(--tb-key-top)) 0%, var(--tb-key-mid) 100%);
-  box-shadow: inset 0 1px 0 var(--tb-gloss), 0 2px 0 var(--tb-edge-lo), 0 4px 10px var(--tb-shadow);
-}
-.ctrls.zt-tb #symSel.tfb:active { box-shadow: inset 0 1px 3px rgba(0, 0, 0, .55) }
-.ctrls.zt-tb .sym-wrap.open > #symSel.tfb { border-color: #6a54a8; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), inset 0 -2px 0 #b07cff }
-
-/* meniul tipului de lumanare: cate un rand pe tip (se puneau doua pe acelasi rand) */
-.ctrls.zt-tb .ztf-wrap:not(#ztfWrap) > .ztf-dropdown { display: flex !important; flex-direction: column; gap: 2px; padding: 6px }
-.ctrls.zt-tb .ztf-wrap:not(#ztfWrap) > .ztf-dropdown > .ztf-item { display: flex; align-items: center; gap: 6px; width: 100%; white-space: nowrap; border-radius: 7px }
-
-/* randul 3 nu se mai rupe in doua: ce nu incape se gliseaza cu degetul */
-.ctrls.zt-tb .zt-r3 { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 5px; margin-bottom: -5px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain }
-.ctrls.zt-tb .zt-r3::-webkit-scrollbar { display: none }
-.ctrls.zt-tb .zt-r3 > .zt-seg { flex: none }
-
-/* strangere: doar randul de sus */
+/* strangere (FOLD): raman doar uneltele de sus */
 .ctrls.zt-tb.zt-folded .zt-r2,
 .ctrls.zt-tb.zt-folded .zt-r3 { display: none }
 
@@ -176,28 +179,35 @@
 .zt-fold svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
 [data-theme="light"] .zt-fold { color: #3b5878; background: linear-gradient(180deg, #fff, #e9eef5); border-color: #c9d4e2 }
 
-/* ecran complet: un singur rand subtire. Sus: timeframe, iesire, lumanari, indicatori, moneda;
-   in continuare indicatorii si desenul, care se gliseaza. EXP/BYOI, sesiunile si setarile stau ascunse. */
-#csec.fsm .ctrls.zt-tb { --tb-h: 30px; --tb-h-in: 25px; flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 6px; padding: 5px 10px 6px }
+/* ecran complet: taste mai joase; EXP/BYOI, sesiunile si setarile stau ascunse.
+   Indicatorii vin inaintea desenului, ca pe telefon sa incapa in doua randuri. */
+#csec.fsm .ctrls.zt-tb { --tb-h-in: 24px; gap: 5px; padding: 5px 8px 6px }
 #csec.fsm .ctrls.zt-tb .zt-r2,
 #csec.fsm .ctrls.zt-tb .zt-gear,
 #csec.fsm .ctrls.zt-tb #expoInlinePanel { display: none !important }
-#csec.fsm .ctrls.zt-tb .zt-r1 { flex: none; flex-wrap: nowrap; gap: 5px }
-#csec.fsm .ctrls.zt-tb .zt-r3 { flex: 1 1 auto; min-width: 0 }
-#csec.fsm .ctrls.zt-tb #symSel.tfb { min-width: 0 }
+#csec.fsm .ctrls.zt-tb .zt-ind { order: 5 }
+#csec.fsm .ctrls.zt-tb .zt-draw { order: 6 }
+#csec.fsm .ctrls.zt-tb .zt-seg { padding: 2px; gap: 2px; border-radius: 9px }
+#csec.fsm .ctrls.zt-tb .ztf-trigger, #csec.fsm .ctrls.zt-tb .tfb, #csec.fsm .ctrls.zt-tb .indb,
+#csec.fsm .ctrls.zt-tb .ovrb, #csec.fsm .ctrls.zt-tb .vwap-btn { font-size: 10.5px; letter-spacing: .5px; padding: 0 7px }
+#csec.fsm .ctrls.zt-tb .indb, #csec.fsm .ctrls.zt-tb .ovrb, #csec.fsm .ctrls.zt-tb .vwap-btn { min-width: 0 }
+#csec.fsm .ctrls.zt-tb .zt-tools .ztf-sibling { width: 30px; padding: 0 }
+#csec.fsm .ctrls.zt-tb .dt-btn { width: 24px }
+#csec.fsm .ctrls.zt-tb #symSel.tfb { min-width: 92px }
 
-/* telefon: aceleasi taste, putin mai stranse, ca randurile sa incapa */
+/* telefon: taste putin mai stranse, ca tavitele sa incapa cate doua-trei pe rand */
 @media (max-width: 480px) {
-  .ctrls.zt-tb { --tb-h: 32px; --tb-h-in: 27px; gap: 6px; padding: 7px 10px 8px }
-  .ctrls.zt-tb .crow { gap: 6px }
+  .ctrls.zt-tb { gap: 6px; padding: 7px 8px 8px }
   .ctrls.zt-tb .ztf-trigger, .ctrls.zt-tb .tfb, .ctrls.zt-tb .indb, .ctrls.zt-tb .ovrb,
-  .ctrls.zt-tb .sess-btn, .ctrls.zt-tb .vwap-btn, .ctrls.zt-tb .dt-btn { font-size: 11px; letter-spacing: .7px; padding: 0 9px }
-  .ctrls.zt-tb .zt-seg > button { padding: 0 8px }
-  .ctrls.zt-tb .indb, .ctrls.zt-tb .ovrb { min-width: 38px }
-  .ctrls.zt-tb .vwap-btn { min-width: 44px }
-  .ctrls.zt-tb .crow:first-child .ztf-sibling:not(#symSel) { width: 36px }
-  .ctrls.zt-tb .dt-btn { width: var(--tb-h-in); padding: 0 }
-  .ctrls.zt-tb #symSel.tfb { min-width: 100px }
+  .ctrls.zt-tb .sess-btn, .ctrls.zt-tb .vwap-btn { font-size: 10.5px; letter-spacing: .5px; padding: 0 7px }
+  .ctrls.zt-tb .sess-btn { gap: 4px }
+  .ctrls.zt-tb .expo-toggle-btn { font-size: 10.5px; letter-spacing: .6px }
+  .ctrls.zt-tb .indb, .ctrls.zt-tb .ovrb { min-width: 0 }
+  .ctrls.zt-tb .vwap-btn { min-width: 0 }
+  .ctrls.zt-tb .ztf-trigger { min-width: 56px }
+  .ctrls.zt-tb .zt-tools .ztf-sibling { width: 32px }
+  .ctrls.zt-tb .dt-btn { width: 25px }
+  .ctrls.zt-tb #symSel.tfb { min-width: 96px; padding: 0 9px }
 }
 @media (prefers-reduced-motion: reduce) {
   .ctrls.zt-tb button { transition: none }

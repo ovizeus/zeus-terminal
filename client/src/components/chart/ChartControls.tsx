@@ -1211,96 +1211,100 @@ export function ChartControls() {
       <div className={'ctrls zt-tb' + (tbFolded ? ' zt-folded' : '')}>
         {/* Row 1: Timeframe + Settings + Symbol */}
         <div className="crow zt-r1">
-          <div className={`ztf-wrap${tfOpen ? ' open' : ''}`} id="ztfWrap" ref={tfRef}>
-            <button className="ztf-trigger" id="ztfTrigger" onClick={() => setTfOpen(!tfOpen)}>
-              <span id="ztfLabel">{chartTf}</span> <span className="ztf-arrow">&#9662;</span>
-            </button>
-            <div className="ztf-dropdown" id="ztfDropdown">
-              {TIMEFRAMES.map((tf) => (
-                <button
-                  key={tf}
-                  className={`ztf-item${chartTf === tf ? ' act' : ''}`}
-                  onClick={() => pickTf(tf)}
-                >{tf}</button>
-              ))}
-            </div>
-          </div>
-          <span style={{ width: '4px' }}></span>
-          <button className="tfb ztf-sibling" id="fsbtn" title={fsMode ? 'Exit fullscreen' : 'Fullscreen'} onClick={toggleFS}>
-            {/* [2026-11-15] Iesirea din ecran complet era un caracter (U+2291) care
-                arata ca un „C" cu o dunga dedesubt. Acum e pictograma obisnuita:
-                patru colturi stranse spre centru. Marirea ramane cum era. */}
-            {fsMode ? (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-2px' }}>
-                <path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" />
-              </svg>
-            ) : '\u26F6'}
-          </button>
-          <button className="tfb ztf-sibling zt-gear" title="Chart Settings" onClick={() => openModal('charts')}>&#9881;</button>
-          <div className={`ztf-wrap${ctOpen ? ' open' : ''}`} ref={ctRef} style={{ position: 'relative' }}>
-            <button className="tfb ztf-sibling" title="Chart Type" onClick={() => setCtOpen(o => !o)}>
-              {CANDLE_TYPES.find(c => c.id === candleType)?.icon || '▮'}
-            </button>
-            {ctOpen && (
-              <div className="ztf-dropdown" style={{ display: 'block', minWidth: 170, right: 'auto' }}>
-                {CANDLE_TYPES.map((c) => (
+          <div className="zt-seg zt-tf">
+            <div className={`ztf-wrap${tfOpen ? ' open' : ''}`} id="ztfWrap" ref={tfRef}>
+              <button className="ztf-trigger" id="ztfTrigger" onClick={() => setTfOpen(!tfOpen)}>
+                <span id="ztfLabel">{chartTf}</span> <span className="ztf-arrow">&#9662;</span>
+              </button>
+              <div className="ztf-dropdown" id="ztfDropdown">
+                {TIMEFRAMES.map((tf) => (
                   <button
-                    key={c.id}
-                    className={`ztf-item${candleType === c.id ? ' act' : ''}`}
-                    style={{ textAlign: 'left', padding: '6px 10px' }}
-                    onClick={() => pickCandleType(c.id)}
-                  >
-                    <span style={{ display: 'inline-block', width: 18, color: 'var(--gold)' }}>{c.icon}</span> {c.label}
-                  </button>
+                    key={tf}
+                    className={`ztf-item${chartTf === tf ? ' act' : ''}`}
+                    onClick={() => pickTf(tf)}
+                  >{tf}</button>
                 ))}
               </div>
-            )}
+            </div>
           </div>
-          <button className="tfb ztf-sibling" title="Add Indicator" onClick={() => setIndPanelOpen(true)}>&#9776;</button>
-          <span style={{ width: '8px' }}></span>
-          {/* [2026-06-13] Custom symbol dropdown (was a native <select> whose coin
-              list popup is unstyleable on mobile webview). Themeable amethyst list. */}
-          <div className={`ztf-wrap sym-wrap${symOpen ? ' open' : ''}`} ref={symRef} style={{ position: 'relative' }}>
-            <button id="symSel" className="tfb ztf-sibling" title="Symbol" onClick={() => setSymOpen(o => { const n = !o; if (n) setSymSearch(''); return n })} style={{ minWidth: '92px', display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-              <span>{SYMBOLS.flatMap(g => g.items).find(i => i.value === symbol)?.label || symbol}</span>
-              <span className="ztf-arrow">&#9662;</span>
+          <div className="zt-seg zt-tools">
+            <button className="tfb ztf-sibling" id="fsbtn" title={fsMode ? 'Exit fullscreen' : 'Fullscreen'} onClick={toggleFS}>
+              {/* [2026-11-15] Iesirea din ecran complet era un caracter (U+2291) care
+                  arata ca un „C" cu o dunga dedesubt. Acum e pictograma obisnuita:
+                  patru colturi stranse spre centru. Marirea ramane cum era. */}
+              {fsMode ? (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-2px' }}>
+                  <path d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6" />
+                </svg>
+              ) : '\u26F6'}
             </button>
-            {symOpen && createPortal(
-              <>
-                <div className="sym-backdrop" onClick={() => setSymOpen(false)} />
-                <div className="sym-dropdown" role="dialog" aria-label="Select symbol">
-                  <div className="sym-search">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.5" y2="16.5" /></svg>
-                    <input value={symSearch} onChange={(e) => setSymSearch(e.target.value)} placeholder="Search coin…" spellCheck={false} />
-                    {symSearch
-                      ? <span className="sym-clear" onClick={() => setSymSearch('')}>&#10005;</span>
-                      : <span className="sym-clear" onClick={() => setSymOpen(false)}>&#10005;</span>}
-                  </div>
-                  <div className="sym-list">
-                    {(() => {
-                      const q = symSearch.trim().toUpperCase()
-                      const groups = q
-                        ? SYMBOLS.map(g => ({ label: g.label, items: g.items.filter(s => s.value.includes(q) || s.label.toUpperCase().includes(q)) })).filter(g => g.items.length)
-                        : SYMBOLS
-                      if (!groups.length) return <div className="sym-empty">No coin matches “{symSearch}”</div>
-                      return groups.map((g) => (
-                        <div key={g.label}>
-                          <div className="sym-group">{g.label.replace(/─/g, '').trim()}</div>
-                          {g.items.map((s) => (
-                            <button
-                              key={s.value}
-                              className={`sym-item${symbol === s.value ? ' act' : ''}`}
-                              onClick={() => { handleSymbolChange(s.value); setSymOpen(false) }}
-                            >{s.label}</button>
-                          ))}
-                        </div>
-                      ))
-                    })()}
-                  </div>
+            <button className="tfb ztf-sibling zt-gear" title="Chart Settings" onClick={() => openModal('charts')}>&#9881;</button>
+            <div className={`ztf-wrap${ctOpen ? ' open' : ''}`} ref={ctRef} style={{ position: 'relative' }}>
+              <button className="tfb ztf-sibling" title="Chart Type" onClick={() => setCtOpen(o => !o)}>
+                {CANDLE_TYPES.find(c => c.id === candleType)?.icon || '▮'}
+              </button>
+              {ctOpen && (
+                <div className="ztf-dropdown" style={{ display: 'block', minWidth: 170, right: 'auto' }}>
+                  {CANDLE_TYPES.map((c) => (
+                    <button
+                      key={c.id}
+                      className={`ztf-item${candleType === c.id ? ' act' : ''}`}
+                      style={{ textAlign: 'left', padding: '6px 10px' }}
+                      onClick={() => pickCandleType(c.id)}
+                    >
+                      <span style={{ display: 'inline-block', width: 18, color: 'var(--gold)' }}>{c.icon}</span> {c.label}
+                    </button>
+                  ))}
                 </div>
-              </>,
-              document.body,
-            )}
+              )}
+            </div>
+            <button className="tfb ztf-sibling" title="Add Indicator" onClick={() => setIndPanelOpen(true)}>&#9776;</button>
+          </div>
+          <div className="zt-seg zt-sym">
+            {/* [2026-06-13] Custom symbol dropdown (was a native <select> whose coin
+                list popup is unstyleable on mobile webview). Themeable amethyst list. */}
+            <div className={`ztf-wrap sym-wrap${symOpen ? ' open' : ''}`} ref={symRef} style={{ position: 'relative' }}>
+              <button id="symSel" className="tfb ztf-sibling" title="Symbol" onClick={() => setSymOpen(o => { const n = !o; if (n) setSymSearch(''); return n })} style={{ minWidth: '92px', display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                <span>{SYMBOLS.flatMap(g => g.items).find(i => i.value === symbol)?.label || symbol}</span>
+                <span className="ztf-arrow">&#9662;</span>
+              </button>
+              {symOpen && createPortal(
+                <>
+                  <div className="sym-backdrop" onClick={() => setSymOpen(false)} />
+                  <div className="sym-dropdown" role="dialog" aria-label="Select symbol">
+                    <div className="sym-search">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.5" y2="16.5" /></svg>
+                      <input value={symSearch} onChange={(e) => setSymSearch(e.target.value)} placeholder="Search coin…" spellCheck={false} />
+                      {symSearch
+                        ? <span className="sym-clear" onClick={() => setSymSearch('')}>&#10005;</span>
+                        : <span className="sym-clear" onClick={() => setSymOpen(false)}>&#10005;</span>}
+                    </div>
+                    <div className="sym-list">
+                      {(() => {
+                        const q = symSearch.trim().toUpperCase()
+                        const groups = q
+                          ? SYMBOLS.map(g => ({ label: g.label, items: g.items.filter(s => s.value.includes(q) || s.label.toUpperCase().includes(q)) })).filter(g => g.items.length)
+                          : SYMBOLS
+                        if (!groups.length) return <div className="sym-empty">No coin matches “{symSearch}”</div>
+                        return groups.map((g) => (
+                          <div key={g.label}>
+                            <div className="sym-group">{g.label.replace(/─/g, '').trim()}</div>
+                            {g.items.map((s) => (
+                              <button
+                                key={s.value}
+                                className={`sym-item${symbol === s.value ? ' act' : ''}`}
+                                onClick={() => { handleSymbolChange(s.value); setSymOpen(false) }}
+                              >{s.label}</button>
+                            ))}
+                          </div>
+                        ))
+                      })()}
+                    </div>
+                  </div>
+                </>,
+                document.body,
+              )}
+            </div>
           </div>
         </div>
 
@@ -1317,7 +1321,7 @@ export function ChartControls() {
               requiring a re-toggle. The imperative classList.toggle in
               toggleSession (panels.ts) still runs, but React's next
               render reconciles and keeps both in sync via setSessions. */}
-          <div className="zt-seg">
+          <div className="zt-seg zt-xb">
             <button className={'tfb ztf-sibling expo-toggle-btn' + (betaLocked ? ' zbeta-locked' : '')} id="expoToggleBtn" title={betaLocked ? 'Exposure Dashboard — locked during beta' : 'Exposure Dashboard'} onClick={() => openModal('exposure')}>EXP{betaLocked && <BetaLockGlyph />}</button>
             {/* [2026-11-06] Build Your Own Indicator. Same classes as EXP on purpose:
                 a bespoke control here would read as bolted on, and this sits in the
