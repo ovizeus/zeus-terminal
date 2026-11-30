@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.438',
-    build: 465,
+    version: '1.7.439',
+    build: 466,
     date: '2026-11-29',
     changelog: [
+        'b466 v1.7.439 - Verificarea cheilor Binance arata soldul real si pe conturile MULTI-ASSETS (USDC fara USDT, ca in UE). Inainte scria $0, desi serverul de tranzactionare vedea banii.',
         'b465 v1.7.438 - Eticheta DEMO/LIVE din antet coborata 7px, ca umbra tastelor de deasupra sa nu mai intre in ea.',
         'b464 v1.7.437 - Doar aspect: butoanele din antet (jurnal decizii, suport, cautare, setari, iesire) devin taste 3D ca pictogramele din dock; iesirea isi pastreaza rama rosie.',
         'b463 v1.7.436 - Doar aspect: casetele DEMO MODE, GLOBAL MARKETS si MARKET NEWS devin placi 3D (margini, lumina sus, umbra jos, butoane-tasta, lumini de stare ca bile de sticla), iar pictogramele din dock taste 3D care coboara la apasare. Culorile si functiile neschimbate.',

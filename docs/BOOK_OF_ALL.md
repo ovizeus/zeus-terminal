@@ -15801,3 +15801,9 @@ Profil tipic de urmarire a trendului: castiga rar (o data din trei) dar castigur
 
 - 2026-11-30 **b464** (doar aspect): butoanele din antet `.hdr .hdr-btns .sbtn` (Decision Log, Support — il vad conturile ne-admin, cautare, setari, iesire) = taste 3D in `styles/panels3d.css`, ca dock-ul. Iesirea pastreaza rama rosie, adminul auriul. Revenire: tag `pre-b464`.
 - 2026-11-30 **b465** (aspect): `.hdr .hdr-r .hdr-price { margin-top: 7px }` — eticheta DEMO/LIVE nu mai e atinsa de umbra tastelor din antet.
+
+## 💵 2026-11-30 — b466: primul LIVE — verificarea arata $0 pe contul Multi-Assets
+
+**Raportat de operator:** a depus pe Binance (Futures), a trecut pe LIVE, dar Multiexchange → RE-VERIFY scria „Verified! Balance: $0.00". Pe Binance: Avbl 15,62 BNFCR.
+**Masurat (o citire, doar sold):** cont **multiAssetsMargin = true**, USDC 15,62 depus, USDT 0; disponibil pe cont 15,61 $. `binanceOps.getBalance` (folosit de autotrade si de kill switch) intorcea deja corect **15,61** (reparat 22 nov). Doar `_testBinanceKeys` din `routes/exchange.js` citea numai USDT.
+**Reparat:** cand USDT e gol, verificarea cere `binanceOps.getBalance` (aceeasi functie ca serverul); fail-closed la eroare; testnet neschimbat. Test: `tests/unit/b466-verify-multiassets.test.js`.

@@ -49,10 +49,25 @@ async function _testBinanceKeys(apiKey, apiSecret, mode) {
     if (!res.ok) throw new Error(data.msg || data.message || 'Unknown Binance error');
 
     const usdt = data.find(a => a.asset === 'USDT') || {};
-    return {
+    const out = {
         balance: parseFloat(usdt.balance || 0),
         availableBalance: parseFloat(usdt.availableBalance || 0),
     };
+    // [2026-11-30] b466: contul din UE al operatorului e in MULTI-ASSETS (USDC 15,61 depus, USDT lipsa).
+    // Serverul de tranzactionare il citea corect inca din 22 nov (binanceOps.getBalance), dar verificarea
+    // de aici se uita doar la USDT si scria „Verified! Balance: $0.00". Acum, cand USDT e gol, intrebam
+    // exact aceeasi functie ca serverul. Fail-closed: orice eroare lasa raspunsul de mai sus (0).
+    if (!(out.availableBalance > 0) && mode !== 'testnet') {
+        try {
+            const g = await require('../services/binanceOps').getBalance(null, { exchange: 'binance', apiKey, apiSecret, baseUrl, mode });
+            if (g && g.multiAssets) {
+                out.balance = parseFloat(g.walletBalance || 0);
+                out.availableBalance = parseFloat(g.availableBalance || 0);
+                out.multiAssets = true;
+            }
+        } catch (_) { /* fail-closed: ramane 0 */ }
+    }
+    return out;
 }
 
 // ─── Bybit Derivatives key verification ───
@@ -596,4 +611,5 @@ setInterval(() => { _runApiKeyHealthCheck().catch(() => { }); }, 60 * 60 * 1000)
 // peste o REPORNIRE, iar asta cere chemarea sondei direct, nu prin cron.
 router._runApiKeyHealthCheck = _runApiKeyHealthCheck;
 
+router._testBinanceKeys = _testBinanceKeys; // [b466] pentru test
 module.exports = router;
