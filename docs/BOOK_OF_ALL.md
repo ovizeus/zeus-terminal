@@ -15767,3 +15767,28 @@ Operatorul: sters cheile SMTP nefolosite (ramasa cea din .env, `…OsAC9L`) si e
 **Cerut de operator (cu capturi):** ultimele taste de pe randul de jos se vedeau pe jumatate (b460 glisa randul), iar randul de sus nu era in casute ca celelalte, nici pe ecran complet.
 **Facut:** randul de sus impartit in trei tavite (`zt-tf`, `zt-tools`, `zt-sym`). `.crow` devine `display: contents`, deci toate tavitele sunt piese ale aceleiasi bare care se rupe singura (`flex-wrap`), iar o tavita care nu mai incape trece INTREAGA mai jos. Ordine prin `order`: unelte, moneda, EXP/BYOI, sesiuni, desen, indicatori (pe ecran complet indicatorii inaintea desenului). Pe telefon tastele putin mai stranse, ca sa incapa cate doua-trei tavite pe rand. Fara glisare orizontala.
 **Revenire:** tag `pre-b461`.
+
+- 2026-11-30: operatorul a copiat si pe PC backupurile de pe stick (zeus-full + zeus-chei). Punctul „copie pe PC" e REZOLVAT.
+
+## 📌 DE FACUT (plan de viitor, cerut de operator 2026-11-30): „aparatul TERMINATOR" — mai intai WATCH-ONLY
+
+**Ideea lui:** un motor separat care urmeaza **doar indicatorul TERMINATOR pe 30m** si e mereu in piata:
+- TERMINATOR trece pe **SHORT** → se deschide SHORT;
+- TERMINATOR trece pe **LONG** → se inchide SHORT-ul si se deschide LONG (si invers);
+- pozitia se tine pana se schimba starea indicatorului — fara SL/TP fix, iesirea = intoarcerea semnalului.
+
+**Etapa 1 (prima, obligatorie): WATCH-ONLY / umbra** — nu trimite ordine. Inregistreaza fiecare intoarcere (ora, pret, directie), PnL-ul pe hartie cu comisioane si alunecare, durata, drawdown-ul maxim, seria de pierderi. Doar pe bara INCHISA de 30m (nu pe bara care se formeaza — altfel semnalul „se razgandeste" si rezultatele sunt false). Raport in $ dupa cateva saptamani.
+**Etapa 2 (doar daca cifrele din umbra sunt bune si decide el):** demo, apoi live cu size mic, cu kill switch propriu.
+**De verificat la proiectare:** de unde ia starea TERMINATOR pe server (acum se calculeaza in client — `engine/indicators.ts`, `_termTrend`); fara amestec cu creierul/ARES (motor separat, pozitii separate); ce simbol(uri); comportament la pornire (intra imediat in starea curenta sau asteapta prima intoarcere).
+
+## 🎯 2026-11-30 — b462: TERMINATOR WIN RATE (caseta pe chart) + primul test pe BTC 30m
+
+**Cerut de operator:** „cat ar fi castigat aparatul TERMINATOR pe 1–2 saptamani in urma" si „o casuta pe chart care sa arate win rate-ul REAL, calculat singur".
+**Facut:** `terminatorBacktest()` in `engine/indicatorCalc.ts` (test `engine/__tests__/terminatorBacktest.test.ts`): regula mereu-in-piata, doar bare INCHISE, intrare/iesire la inchiderea barei de intoarcere, prima pozitie la prima intoarcere, minus 0,14% dus-intors (comisioane+alunecare, ca serverul), procente la 1x. Caseta `#zt-term-stats` in coltul chartului, desenata din `updateTerminator`, stearsa cand TERMINATOR se opreste. Lucreaza pe barele incarcate (pe 30m ≈ 20 de zile).
+**Primul rezultat (BTCUSDT 30m, 30 nov, dupa costuri, 1x):**
+| Fereastra | Tranzactii | Win rate | Net | PF | Max DD |
+|---|---|---|---|---|---|
+| 7 zile | 4 | 25% | +0,59% | 1,22 | 2,62% |
+| 14 zile | 14 | 36% | +5,32% | 1,47 | 6,88% |
+| ~20 zile | 18 | 33% | +13,69% | 1,93 | 8,52% |
+Profil tipic de urmarire a trendului: castiga rar (o data din trei) dar castigurile medii (~+3–4,7%) sunt de 3–4 ori pierderile medii (~−1,2%). **Atentie la levier:** la 10x, drawdown-ul de 8,5% devine ~85% din marja. Fereastra e scurta (o singura perioada de piata) — nu e dovada; de urmarit in timp, pe mai multe monede.

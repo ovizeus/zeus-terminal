@@ -3109,3 +3109,76 @@ export function terminatorTintBars(
     return out
   })
 }
+
+// [2026-11-30] b462 — TERMINATOR WIN RATE. Cerut de operator: „sa scrie cat la suta e profitabil, dar
+// sa fie real". Regula testata e exact aparatul din planul lui: mereu in piata, intoarcerea semnalului
+// inchide pozitia si o deschide pe partea cealalta. Ca sa fie cinstit:
+//   - doar bare INCHISE (ultima bara, care se formeaza, nu intra — acolo semnalul se poate razgandi);
+//   - intrarea si iesirea la inchiderea barei pe care s-a intors semnalul (prima bara la care
+//     un om sau un robot ar fi stiut); prima pozitie abia la PRIMA intoarcere, nu la pornire;
+//   - din fiecare tranzactie se scade costul unui dus-intors: comisioane taker + alunecare
+//     (aceleasi ~0,14% din valoare pe care le foloseste serverul pentru PnL-ul real);
+//   - procentele sunt miscarea pretului la 1x (fara levier), adunate.
+export const TERMINATOR_ROUND_TRIP_COST_PCT = 0.14
+
+export interface TerminatorBacktest {
+  trades: number
+  wins: number
+  losses: number
+  winRate: number | null
+  netPct: number
+  avgWinPct: number | null
+  avgLossPct: number | null
+  profitFactor: number | null
+  maxDdPct: number
+  openSide: 1 | -1 | null
+  openPct: number | null
+  fromTime: number | null
+  toTime: number | null
+}
+
+export function terminatorBacktest(
+  closes: number[], times: number[], trend: (1 | -1 | null)[],
+  opts: { costPct?: number; closedBars?: number } = {},
+): TerminatorBacktest {
+  const cost = opts.costPct ?? TERMINATOR_ROUND_TRIP_COST_PCT
+  const n = Math.max(0, Math.min(closes.length, trend.length, opts.closedBars ?? closes.length - 1))
+  let side: 1 | -1 | null = null
+  let entry = 0
+  let fromTime: number | null = null
+  let prev: 1 | -1 | null = null
+  const res: number[] = []
+  for (let i = 0; i < n; i++) {
+    const t = trend[i]
+    if (t == null || !Number.isFinite(closes[i]) || closes[i] <= 0) continue
+    if (prev != null && t !== prev) {
+      if (side != null) res.push(side * (closes[i] - entry) / entry * 100 - cost)
+      else fromTime = times[i] ?? null
+      side = t
+      entry = closes[i]
+    }
+    prev = t
+  }
+  let wins = 0, losses = 0, gw = 0, gl = 0, eq = 0, peak = 0, dd = 0
+  for (const r of res) {
+    if (r > 0) { wins++; gw += r } else { losses++; gl += -r }
+    eq += r
+    peak = Math.max(peak, eq)
+    dd = Math.max(dd, peak - eq)
+  }
+  const last = n > 0 ? closes[n - 1] : NaN
+  return {
+    trades: res.length,
+    wins, losses,
+    winRate: res.length ? (wins / res.length) * 100 : null,
+    netPct: eq,
+    avgWinPct: wins ? gw / wins : null,
+    avgLossPct: losses ? -gl / losses : null,
+    profitFactor: gl > 0 ? gw / gl : (gw > 0 ? Infinity : null),
+    maxDdPct: dd,
+    openSide: side,
+    openPct: side != null && Number.isFinite(last) ? side * (last - entry) / entry * 100 : null,
+    fromTime,
+    toTime: n > 0 ? (times[n - 1] ?? null) : null,
+  }
+}

@@ -212,3 +212,31 @@
 @media (prefers-reduced-motion: reduce) {
   .ctrls.zt-tb button { transition: none }
 }
+
+/* [2026-11-30] b462 — caseta TERMINATOR WIN RATE, in coltul stang-sus al chartului */
+#zt-term-stats {
+  position: absolute; top: 8px; left: 8px; z-index: 6; pointer-events: auto; cursor: help;
+  min-width: 178px; padding: 8px 10px 7px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(20, 30, 46, .92), rgba(9, 14, 24, .92));
+  border: 1px solid #25374f; border-top-color: #34496a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 6px 18px rgba(0, 0, 0, .45);
+  font-family: var(--ff); color: #a8b9cc; font-size: 10px; line-height: 1.35;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
+#zt-term-stats .zts-h { display: flex; justify-content: space-between; gap: 10px; font-size: 8.5px; letter-spacing: 1.3px; font-weight: 700; color: #00e5ff }
+#zt-term-stats .zts-tf { color: #7f93a6; letter-spacing: .6px }
+#zt-term-stats .zts-big { display: flex; align-items: baseline; gap: 8px; margin: 3px 0 4px; font-size: 22px; font-weight: 700; color: #eef5fc; font-variant-numeric: tabular-nums }
+#zt-term-stats .zts-big small { font-size: 10px; font-weight: 500; color: #7f93a6 }
+#zt-term-stats .zts-row { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 2px 8px; font-variant-numeric: tabular-nums }
+#zt-term-stats .zts-row span { color: #6f8399 }
+#zt-term-stats .zts-row b { font-weight: 600; color: #d0dbe6; text-align: right }
+#zt-term-stats .up { color: #22e39a !important }
+#zt-term-stats .dn { color: #ff5d72 !important }
+#zt-term-stats .zts-f { margin-top: 4px; font-size: 8px; color: #56697d; letter-spacing: .3px }
+[data-theme="light"] #zt-term-stats { background: rgba(255, 255, 255, .94); border-color: #c9d4e2; color: #3b4b5f }
+[data-theme="light"] #zt-term-stats .zts-big { color: #0b1624 }
+[data-theme="light"] #zt-term-stats .zts-row b { color: #1d2b3c }
+@media (max-width: 480px) {
+  #zt-term-stats { min-width: 150px; padding: 6px 8px 5px; font-size: 9px }
+  #zt-term-stats .zts-big { font-size: 18px }
+}

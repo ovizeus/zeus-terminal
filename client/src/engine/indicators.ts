@@ -4,7 +4,7 @@
 // Signal scanner, Deep Dive narrative generator
 
 import { api } from '../services/api'
-import { terminator as _terminatorCalc, terminatorTintBars as _terminatorTint } from './indicatorCalc'
+import { terminator as _terminatorCalc, terminatorTintBars as _terminatorTint, terminatorBacktest as _terminatorBacktest } from './indicatorCalc'
 import { heikinAshiBars } from './indicatorCalc'
 import { fmtTime, fmtDate, fmtNow, toast, _calcATRSeries } from '../data/marketDataHelpers'
 import { sendAlert } from '../data/marketDataWS'
@@ -4305,7 +4305,55 @@ function _clearTerminatorSegments(): void {
   w._termSegS = []
 }
 
+// [2026-11-30] b462 — caseta „TERMINATOR WIN RATE" din coltul chartului. Se calculeaza din barele
+// INCHISE de pe chart, cu regula aparatului (mereu in piata, intoarcerea inchide si deschide) si cu
+// comisioane + alunecare scazute. Vezi terminatorBacktest in indicatorCalc.ts.
+function _fmtPct(v: number | null, sign = true): string {
+  if (v == null || !Number.isFinite(v)) return '—'
+  return (sign && v > 0 ? '+' : '') + v.toFixed(Math.abs(v) >= 10 ? 1 : 2) + '%'
+}
+function _renderTerminatorStats(kl: any[], trend: (1 | -1 | null)[]): void {
+  try {
+    const host = document.getElementById('mc')
+    if (!host) return
+    let box = document.getElementById('zt-term-stats') as HTMLDivElement | null
+    if (!box) {
+      box = document.createElement('div')
+      box.id = 'zt-term-stats'
+      box.setAttribute('role', 'status')
+      host.appendChild(box)
+    }
+    const r = _terminatorBacktest(kl.map((k: any) => k.close), kl.map((k: any) => k.time), trend)
+    const t0 = r.fromTime, t1 = r.toTime
+    const days = t0 != null && t1 != null ? Math.max(1, Math.round((t1 - t0) / 86400)) : null
+    const tf = String((w.S && w.S.chartTf) || '').toLowerCase()
+    const wr = r.winRate
+    const pf = r.profitFactor
+    const netCls = r.netPct > 0 ? 'up' : (r.netPct < 0 ? 'dn' : '')
+    const open = r.openSide == null ? '—'
+      : (r.openSide === 1 ? 'LONG ' : 'SHORT ') + _fmtPct(r.openPct)
+    const openCls = r.openSide == null ? '' : ((r.openPct || 0) >= 0 ? 'up' : 'dn')
+    box.innerHTML =
+      '<div class="zts-h"><span>TERMINATOR WIN RATE</span><span class="zts-tf">' + (tf || '') + (days ? ' · ' + days + 'd' : '') + '</span></div>'
+      + '<div class="zts-big">' + (wr == null ? '—' : wr.toFixed(0) + '%') + '<small>' + r.wins + ' / ' + r.trades + ' trades</small></div>'
+      + '<div class="zts-row"><span>Net</span><b class="' + netCls + '">' + _fmtPct(r.netPct) + '</b>'
+      + '<span>PF</span><b>' + (pf == null ? '—' : (Number.isFinite(pf) ? pf.toFixed(2) : '∞')) + '</b></div>'
+      + '<div class="zts-row"><span>Avg win</span><b class="up">' + _fmtPct(r.avgWinPct) + '</b>'
+      + '<span>Avg loss</span><b class="dn">' + _fmtPct(r.avgLossPct) + '</b></div>'
+      + '<div class="zts-row"><span>Max DD</span><b class="dn">' + (r.maxDdPct > 0 ? '−' + r.maxDdPct.toFixed(2) + '%' : '0%') + '</b>'
+      + '<span>Open</span><b class="' + openCls + '">' + open + '</b></div>'
+      + '<div class="zts-f">Closed bars · flip-to-flip · after fees · 1x</div>'
+    box.title = 'Always-in-market test of the TERMINATOR rule on the closed candles loaded on this chart: '
+      + 'a flip closes the position and opens the other side at that candle close. '
+      + 'Round-trip fees and slippage are deducted. Percentages are price moves at 1x; leverage multiplies gains AND drawdown.'
+  } catch (_) { /* never let the stats break the indicator */ }
+}
+function _removeTerminatorStats(): void {
+  try { const b = document.getElementById('zt-term-stats'); if (b && b.parentNode) b.parentNode.removeChild(b) } catch (_) { /* */ }
+}
+
 export function removeTerminatorSeries(): void {
+  _removeTerminatorStats()
   _clearTerminatorSegments()
   try { if (w._termLvlS && w.mainChart) w.mainChart.removeSeries(w._termLvlS) } catch (_) { /* */ }
   w._termLvlS = null
@@ -4377,6 +4425,7 @@ export function updateTerminator(): void {
   const mult = cfg.mult > 0 ? cfg.mult : 3
 
   const t = _terminatorCalc(highs, lows, closes, period, mult)
+  _renderTerminatorStats(kl, t.trend)
 
   const lvl: any[] = [], markers: any[] = []
   for (let i = 0; i < kl.length; i++) {

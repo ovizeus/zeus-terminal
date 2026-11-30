@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.434',
-    build: 461,
+    version: '1.7.435',
+    build: 462,
     date: '2026-11-29',
     changelog: [
+        'b462 v1.7.435 - TERMINATOR WIN RATE: caseta pe chart cand TERMINATOR e pornit. Testeaza regula mereu-in-piata (intoarcerea inchide si deschide) pe barele INCHISE de pe chart, cu comisioane si alunecare scazute: win rate, net, PF, castig/pierdere medie, drawdown maxim, pozitia deschisa.',
         'b461 v1.7.434 - Bara chartului: si randul de sus e in casute (timeframe | unelte | moneda); casutele se aseaza ca niste caramizi si trec intregi pe randul urmator, deci nicio tasta nu mai e taiata la margine. Pe ecran complet taste mai joase, fara EXP/BYOI, sesiuni si setari.',
         'b460 v1.7.433 - Stilul lumanarilor se pastreaza (pe telefon se aplica inainte sa existe chartul si se pierdea; acum fiecare reincarcare urmeaza stilul salvat). BTC/USDT la fel ca celelalte taste. Bara chartului: indicatorii si desenul pe un rand care se gliseaza, buton FOLD/TOOLS, pe ecran complet un singur rand subtire.',
         'b459 v1.7.432 - Bara de deasupra chartului redesenata: taste 3D de aceeasi marime, grupate (EXP/BYOI + sesiuni; EMA WMA ST VOLP VWAP T&S; uneltele de desen cu pictograme la fel de mari). VWAP pe randul indicatorilor. Doar aspect, functiile neschimbate.',
