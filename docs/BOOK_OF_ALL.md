@@ -15798,3 +15798,5 @@ Profil tipic de urmarire a trendului: castiga rar (o data din trei) dar castigur
 **Cerut de operator:** „cele 3 casute (demo, markets, news) si cele 30 de pictograme 3D — doar aspect".
 **Facut:** `client/src/styles/panels3d.css`, importat dupa `chartToolbar.css`. Casetele `#zeus-mode-bar`, `#zeus-markets-bar`, `#zeus-news-bar` = placi (margine 8px, colturi rotunjite, rama in culoarea modului, lumina sus, umbra jos); luminile de stare = bile de sticla; butoanele EXIT DEMO / › = taste. Pictogramele `#zeus-dock .zd-icon` = taste cu volum care coboara 3px la apasare; cea deschisa sta „intrata", cu dunga si lumina albastra. Nicio clasa, text, culoare de grup sau functie schimbata.
 **Revenire:** scoate `import './styles/panels3d.css'` din `App.tsx` + build (tag `pre-b463`).
+
+- 2026-11-30 **b464** (doar aspect): butoanele din antet `.hdr .hdr-btns .sbtn` (Decision Log, Support — il vad conturile ne-admin, cautare, setari, iesire) = taste 3D in `styles/panels3d.css`, ca dock-ul. Iesirea pastreaza rama rosie, adminul auriul. Revenire: tag `pre-b464`.

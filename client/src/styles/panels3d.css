@@ -95,3 +95,30 @@
 @media (prefers-reduced-motion: reduce) {
   #zeus-dock .zd-item .zd-icon, #zeus-mode-bar .zmb-btn, #zeus-markets-bar .zmk-btn, #zeus-news-bar .zmk-btn { transition: none }
 }
+
+/* ── b464: butoanele din antet (jurnal decizii, suport, cautare, setari, iesire) ca taste ── */
+.hdr .hdr-btns .sbtn {
+  position: relative;
+  background:
+    radial-gradient(120% 70% at 50% -12%, rgba(255, 255, 255, .11), transparent 62%),
+    linear-gradient(180deg, #1c2840 0%, #121b2d 55%, #0b1220 100%);
+  border: 1px solid #24344c;
+  border-top-color: #3a5175;
+  border-bottom-color: #060a11;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    inset 0 -2px 5px rgba(0, 0, 0, .38),
+    0 2px 0 #04070d,
+    0 5px 10px rgba(0, 0, 0, .5);
+  transition: transform .08s, box-shadow .12s, border-color .2s, color .2s;
+}
+.hdr .hdr-btns .sbtn svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .75)) drop-shadow(0 0 4px color-mix(in srgb, currentColor 28%, transparent)) }
+.hdr .hdr-btns .sbtn:hover { color: #d8e6f4; border-color: #35506f; border-top-color: #4a6690 }
+.hdr .hdr-btns .sbtn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), 0 0 0 #04070d, 0 2px 4px rgba(0, 0, 0, .4);
+}
+/* iesirea isi pastreaza rosul, adminul auriul — acum ca rama si lumina */
+.hdr .hdr-btns #logoutBtn { border-color: rgba(255, 68, 68, .40); border-top-color: rgba(255, 130, 130, .45); border-bottom-color: #060a11 }
+.hdr .hdr-btns #logoutBtn:hover { border-color: rgba(255, 90, 90, .6) }
+.hdr .hdr-btns #adminBtn { border-color: rgba(240, 192, 64, .35); border-top-color: rgba(255, 220, 130, .45); border-bottom-color: #060a11 }
