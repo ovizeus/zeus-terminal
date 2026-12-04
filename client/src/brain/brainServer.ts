@@ -14,7 +14,7 @@ import type { Frame } from './brainRecorder'
 const short = (s: string) => String(s || '').toUpperCase().replace(/USDT$/, '')
 
 // ── axele live ────────────────────────────────────────────────────
-export interface LiveAxes { t: number; rt: Num[]; bull: number; bear: number; regime: string; score: number | null }
+export interface LiveAxes { t: number; rt: Num[]; bull: number; bear: number; regime: string; score: number | null; trendBias?: string | null }
 const _live = new Map<string, LiveAxes & { at: number }>()
 const LIVE_FRESH_MS = 8000
 
@@ -126,13 +126,13 @@ export function capToRec(c: ServerCapture, uid: string): TradeRecord | null {
   }
 }
 
-function raw(rt: Num[], tf: Num[], sl: Num[], f: { c: number | null; h: number | null; f: number[]; u: number[]; b: number | null; r: number | null; rg: string | null },
+function raw(rt: Num[], tf: Num[], sl: Num[], f: { c: number | null; h: number | null; f: number[]; u: number[]; b: number | null; r: number | null; rg: string | null; tb?: string | null },
   pos: Raw['position'], main: string, sig: boolean): Raw {
   const m = modeOf(f.b, f.r, f.rg)
   return {
     rt, tf, sl, att: null, ml: null, gatesFailing: f.f || [], gatesUnknown: f.u || [],
     conf: f.c == null ? null : Math.round(f.c), thr: f.h ?? null, mode: m.mode, modeLabel: m.label,
-    signalActive: sig, dead: false, position: pos, closeMsg: '', main, sats: [], bull: f.b, bear: f.r,
+    signalActive: sig, dead: false, position: pos, closeMsg: '', main, sats: [], bull: f.b, bear: f.r, trendBias: f.tb ?? null,
   }
 }
 

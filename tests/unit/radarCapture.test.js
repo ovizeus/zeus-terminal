@@ -85,6 +85,15 @@ describe('radarCapture — starea de dinainte de intrare (regulile din aplicatie
         expect(RC.preMoodOf(rt, Array(12).fill(0.495), 40, 65, [], 3, 1)).toBe('CALM');    // 0,005
         expect(RC.preMoodOf(rt, rt, 60, 65, [2], 2, 2)).toBe('HESITANT');                  // poarta pica bate CONFUSED
     });
+    test('[b474] CONFUSED = voturile 3-2 contrazic tendinta (5 voturi: egalitate imposibila)', () => {
+        const rt = Array(12).fill(0.5);
+        expect(RC.preMoodOf(rt, rt, 40, 65, [], 3, 2, 'bearish')).toBe('CONFUSED');
+        expect(RC.preMoodOf(rt, rt, 40, 65, [], 2, 3, 'bullish')).toBe('CONFUSED');
+        expect(RC.preMoodOf(rt, rt, 40, 65, [], 3, 2, 'bullish')).toBe('CALM');
+        expect(RC.preMoodOf(rt, rt, 40, 65, [], 4, 1, 'bearish')).toBe('CALM');
+        expect(RC.preMoodOf(rt, rt, 40, 65, [], 3, 2)).toBe('CALM');
+        expect(RC.votesContradict(2, 3, 'Bullish')).toBe(true);
+    });
     test('[2026-11-21] lentilele tin cont de timpul dintre cadre: 30 s nu e o secunda', () => {
         const f = (t, v) => ({ t, rt: Array(12).fill(v) });
         const oneSec = RC.lensesOf([f(0, 0.2), f(1000, 0.8)]).sl[0];

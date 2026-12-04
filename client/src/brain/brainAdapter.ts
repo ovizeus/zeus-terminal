@@ -165,6 +165,7 @@ export function buildRawFromZeusState(nowMs: number = Date.now()): Raw {
     main: shortSym(main),
     sats: satsFrom(w.MSCAN?.data, main, satsOf(main), (f) => { const a = serverAxes(f); return a ? a.rt.map((x) => finite01(x)) : null }),
     bull: sv ? sv.bull : bull, bear: sv ? sv.bear : bear,
+    trendBias: sv ? (sv.trendBias ?? null) : null, // [b474] pentru CONFUSED
   }
 }
 

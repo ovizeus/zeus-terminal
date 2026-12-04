@@ -103,6 +103,15 @@ describe('[2026-11-21] toate starile apar, fiecare cu culoarea ei', () => {
     expect(mood({ bull: 2, bear: 2, ml: 0.9 })).toBe('CALM')
     expect(mood({ ml: 0.3 })).toBe('CONFUSED')
   })
+  it('[b474] CONFUSED = voturile 3-2 contrazic tendinta pietei (5 voturi: egalitate imposibila)', () => {
+    expect(mood({ bull: 3, bear: 2, trendBias: 'bearish' })).toBe('CONFUSED')
+    expect(mood({ bull: 2, bear: 3, trendBias: 'bullish' })).toBe('CONFUSED')
+    expect(mood({ bull: 3, bear: 2, trendBias: 'bullish' })).toBe('CALM')   // de acord cu tendinta
+    expect(mood({ bull: 3, bear: 2, trendBias: 'neutral' })).toBe('CALM')
+    expect(mood({ bull: 4, bear: 1, trendBias: 'bearish' })).toBe('CALM')   // majoritate clara, nu e confuzie
+    expect(mood({ bull: 3, bear: 2, trendBias: 'bearish', ml: 0.9 })).toBe('CALM')   // cu ML, ML-ul decide
+    expect(mood({ conf: 60, gatesFailing: [2], bull: 3, bear: 2, trendBias: 'bearish' })).toBe('HESITANT')
+  })
   it('NERVOUS la pragul calibrat pe date reale (0,013), nu la 0,18', () => {
     expect(mood({ sl: new Array(12).fill(0.48) })).toBe('NERVOUS')
     expect(mood({ sl: new Array(12).fill(0.495) })).toBe('CALM')

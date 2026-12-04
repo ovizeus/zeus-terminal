@@ -173,7 +173,7 @@ function entryFrom(frames, pos, meta) {
     const at = pre.length ? pre[pre.length - 1] : frames[0] || null;
     const lens = RC().lensesOf(pre);
     return {
-        pre: at ? RC().preMoodOf(at.rt, lens.sl, at.c, at.h, at.f, at.b, at.r) : null,
+        pre: at ? RC().preMoodOf(at.rt, lens.sl, at.c, at.h, at.f, at.b, at.r, at.tb) : null,
         v: 3, seq: pos.seq, symbol: pos.symbol, side: pos.side, env: meta.env, entryTs: Number(pos.ts),
         entryPrice: +pos.price || null, sl: +pos.sl || null, tp: +pos.tp || null, size: +pos.size || null, lev: +pos.lev || null,
         entryShape: at ? RC().entryShapeOf(at.rt) : null, rt: at ? at.rt : null,
@@ -272,7 +272,7 @@ function remood() {
         try { e = JSON.parse(r.entry); fr = r.frames ? JSON.parse(zlib.inflateSync(r.frames).toString()) : []; } catch (_) { continue; }
         const pre = fr.filter((f) => !f.p);
         const at = pre.length ? pre[pre.length - 1] : null;
-        if (at) e.pre = RC().preMoodOf(at.rt, RC().lensesOf(pre).sl, at.c, at.h, at.f, at.b, at.r);
+        if (at) e.pre = RC().preMoodOf(at.rt, RC().lensesOf(pre).sl, at.c, at.h, at.f, at.b, at.r, at.tb);
         e.moodV = 3;
         upd.run(JSON.stringify(e), r.user_id, r.seq); n++;
     }

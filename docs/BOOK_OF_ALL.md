@@ -15873,3 +15873,20 @@ Inainte de orice schimbare in `migration_flags.json`: backup + verificare `_vali
 - **Automat in plic** (`kind: account`): cont aprobat, acces complet pornit / trecut pe view-only, parola schimbata (cu legatura spre suport), 2FA pornit / oprit. Pe langa emailurile care existau.
 - **Admin → Support / Ops → „Send a message"** (`AnnounceCard`): catre toate conturile (cere confirmare) sau catre un cont dupa email; tip Notice / Product update; buton optional (jurnal, stiri, piete, setari, suport). Ruta `POST /api/inbox/broadcast` accepta acum si `email`; ramane doar admin si doar pe domeniul de admin.
 - Teste: `b471-inbox` (ruta: doar admin, email necunoscut refuzat, mesaj personal ajunge doar la cont), `announceCard` (confirmare la toti, antet CSRF, email valid).
+
+## 📋 PLAN (cerut de operator 4 dec, de facut in ordine, fara sa sarim) — inainte de pornirea LIVE
+
+0. Siguranta: backup + tag git inainte de fiecare parte, teste, Book.
+1. **Radar CONFUSED**: exista in cod (`brain/brainDerived.ts`, culoare #c08bff) dar se aprinde doar la ML < 0,45 sau voturi exact egale — probabil aproape niciodata. Masurat din istoric → regula ajustata cu test → verificat afisajul.
+2. **Audit butoane cockpit creier**: MODE (ASSIST/AUTO), PROFILE (FAST/SWING/DEF), DSL „ML FULL · auto", SOUND READY, Sound & Haptic, Focus, monedele radarului — ce comanda fiecare cu adevarat (vs ML/DSL/DSL DRIVE). Cele fara efect se scot (si se noteaza).
+3. **3D fara schimbare de culori**: View all trades (lat), REPLAY/SHARE la capturile radarului, DEMO/TESTNET/REAL de sus, monedele radarului, Sound & Haptic, Focus, MODE/PROFILE ramase, butonul DSL, SOUND READY (mic).
+4. **BYOI**: cele 3 butoane de sus (Signature/Custom/Bespoke) 3D; butonul BYOI mutat pe randul 1 al chartului: ☰ indicatori → BYOI → BTC/USDT (scos din tavita EXP); verificat pe telefon, ecran complet si FOLD.
+5. Teste complete, build, o repornire, Book + memorie.
+Apoi: pornirea LIVE pe server (A/B) si OMEGA.
+
+## 🟣 2026-12-04 — b474 (PLAN pasul 1): starea CONFUSED a radarului
+
+**Raportat de operator:** CONFUSED nu se vede niciodata in aplicatie, doar pe pagina de pornire.
+**Cauza masurata:** regula era „voturi egale (>= 2 de fiecare parte)" (ML lipseste peste tot, `ml: null`). Dar voturile radarului sunt `confBullDirs + confBearDirs` = **mereu 5** → egalitatea e imposibila. Pe 3 zile (55.167 decizii) impartirile au fost doar 1-4, 2-3, 3-2, 0-5, 4-1. In plus, cu pozitie deschisa radarul arata FOCUSED/CONFIDENT/FEARFUL, iar HESITANT bate CONFUSED.
+**Regula noua (client `brainDerived.votesContradict` + server `radarCapture.preMoodOf`, aceeasi):** CONFUSED = impartire 3-2 (cea mai stransa) SI majoritatea contrazice tendinta pietei (`trendBias`). Masurat: **6,0%** din timp (3.334 / 55.167), cam cat NERVOUS (~5%). `trendBias` adaugat in cadrele radarului de pe server (`tb`), in axele live trimise aplicatiei si in inregistrarea de la intrare. Ordinea starilor neschimbata; cu ML prezent, ML decide (ca inainte). Culoarea (#c08bff) si textul existau deja.
+**Teste:** `brainDerived.test.ts`, `radarCapture.test.js`. Backup: `/root/bak-b474/`, tag `pre-b474`.

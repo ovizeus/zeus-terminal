@@ -223,13 +223,15 @@ function _computeOne(sym, now) {
     }
     const ax = RA.computeAxes(sym, deps);
     if (!ax) return null;
-    let sc = null;
+    let sc = null, tb = null;
     try {
         const st = deps.serverState || _st();
         const snap = st.getSnapshotForSymbol(sym);
         sc = snap ? require('./serverBrain')._calcConfluence(snap, snap.indicators || {}).score : null;
+        // [b474] tendinta pietei — pentru CONFUSED (voturile 3-2 o contrazic)
+        tb = snap && snap.indicators && snap.indicators.trendBias ? String(snap.indicators.trendBias) : null;
     } catch (_) { sc = null; }
-    const fr = { t: now, rt: ax.rt, b: ax.bull, r: ax.bear, rg: ax.regime, sc };
+    const fr = { t: now, rt: ax.rt, b: ax.bull, r: ax.bear, rg: ax.regime, sc, tb };
     let ring = _ring.get(sym); if (!ring) { ring = []; _ring.set(sym, ring); }
     ring.push(fr); if (ring.length > RING_S) ring.splice(0, ring.length - RING_S);
     if (Number.isFinite(d5) && (!_deltaHist.has(sym) || now % 10_000 < TICK_MS)) {
@@ -264,7 +266,7 @@ function liveFor(symbols, now = Date.now()) {
         if (!SYM_RE.test(s)) continue;
         _demand.set(s, now);
         const f = latest(s);
-        out[s] = f && now - f.t < 10_000 ? { t: f.t, rt: f.rt, bull: f.b, bear: f.r, regime: f.rg, score: f.sc } : null;
+        out[s] = f && now - f.t < 10_000 ? { t: f.t, rt: f.rt, bull: f.b, bear: f.r, regime: f.rg, score: f.sc, trendBias: f.tb || null } : null;
     }
     return out;
 }
@@ -312,7 +314,7 @@ function gatesFrom(reasons) {
 function _userFrame(base, uid, sym, now, pos) {
     const dec = _decisionFor(uid, sym, now);
     const g = dec ? gatesFrom(dec.reasons) : { failing: [], unknown: [0, 1, 2, 3, 4, 5, 6] };
-    const f = { t: base.t, rt: base.rt, b: base.b, r: base.r, rg: base.rg, c: base.sc, h: _thrFor(uid, now).thr, f: g.failing, u: g.unknown };
+    const f = { t: base.t, rt: base.rt, b: base.b, r: base.r, rg: base.rg, tb: base.tb, c: base.sc, h: _thrFor(uid, now).thr, f: g.failing, u: g.unknown };
     if (pos) {
         const px = latest(sym) ? _priceOf(sym) : 0;
         const dir = pos.side === 'SHORT' ? -1 : 1, entry = +pos.price, lev = +pos.lev || 1;
@@ -364,13 +366,18 @@ function lensesOf(frames) {
 }
 /**
  * Starea de dinainte de intrare, cu regulile din brainDerived.Derived.build (fara pozitie):
- * HESITANT (conf ≥ prag − 8 si o poarta pica) · CONFUSED (voturi egale, ≥ 2) · NERVOUS (lentilele se contrazic > 0,013)
- * · ALERT (conf ≥ prag − 10) · altfel CALM. ML nu exista inca → CONFUSED nu apare.
+ * HESITANT (conf ≥ prag − 8 si o poarta pica) · CONFUSED (voturile se contrazic) · NERVOUS (lentilele se contrazic > 0,013)
+ * · ALERT (conf ≥ prag − 10) · altfel CALM.
+ * [b474] CONFUSED nu aparea NICIODATA: sunt mereu 5 voturi (confBullDirs + confBearDirs), deci „egale" e imposibil.
+ * Acum: egale (daca vreodata) SAU impartire 3-2 a carei majoritate contrazice tendinta pietei (trendBias).
+ * Masurat pe 55.167 de decizii (3 zile, 4 dec): 6,0% din timp — cam cat NERVOUS (p95).
  */
 // [2026-11-21] Aceleasi praguri ca brainDerived (calibrate pe 83.687 de cadre reale).
 const NERVOUS_DIV = 0.013;
 const votesTied = (b, r) => b != null && r != null && b >= 2 && b === r;
-function preMoodOf(rt, sl, conf, thr, failing, bull, bear) {
+const votesContradict = (b, r, tb) => b != null && r != null && Math.abs(b - r) === 1 && b + r >= 3
+    && ((b > r && /^bear/i.test(String(tb || ''))) || (r > b && /^bull/i.test(String(tb || ''))));
+function preMoodOf(rt, sl, conf, thr, failing, bull, bear, tb) {
     let s = 0, k = 0;
     for (let i = 0; i < (rt || []).length; i++) {
         const a = rt[i], b = sl ? sl[i] : null;
@@ -378,7 +385,7 @@ function preMoodOf(rt, sl, conf, thr, failing, bull, bear) {
     }
     const div = k ? s / k : 0;
     if (conf != null && thr != null && conf >= thr - 8 && (failing || []).length > 0) return 'HESITANT';
-    if (votesTied(bull, bear)) return 'CONFUSED';
+    if (votesTied(bull, bear) || votesContradict(bull, bear, tb)) return 'CONFUSED';
     if (div > NERVOUS_DIV) return 'NERVOUS';
     if (conf != null && thr != null && conf >= thr - 10) return 'ALERT';
     return 'CALM';
@@ -400,12 +407,12 @@ function _startCapture(pos, now) {
     const upTo = at ? ring.filter((f) => f.t <= at.t) : [];
     const lens = lensesOf(upTo);
     const entry = {
-        pre: at ? preMoodOf(at.rt, lens.sl, at.sc, thr.thr, g.failing, at.b, at.r) : null,
+        pre: at ? preMoodOf(at.rt, lens.sl, at.sc, thr.thr, g.failing, at.b, at.r, at.tb) : null,
         v: 1, seq: pos.seq, symbol: sym, side: pos.side, env: _envOf(pos), entryTs: Number(pos.ts) || now,
         entryPrice: +pos.price || null, sl: +pos.sl || null, tp: +pos.tp || null, size: +pos.size || null, lev: +pos.lev || null,
         entryShape: at ? entryShapeOf(at.rt) : null, rt: at ? at.rt : null,
         conf: at ? at.sc : null, thr: thr.thr, profile: profileOf(thr.settings, _envOf(pos)), regime: dec && dec.regime ? dec.regime : null,
-        radarRegime: at ? at.rg : null, bull: at ? at.b : null, bear: at ? at.r : null,
+        radarRegime: at ? at.rg : null, bull: at ? at.b : null, bear: at ? at.r : null, trendBias: at ? at.tb || null : null,
         gatesFailing: g.failing, gatesUnknown: g.unknown,
         radarCoins: coinsFor(uid).filter(Boolean), late, preFrames: frames.length, source: 'server', moodV: 3,
     };
@@ -561,6 +568,7 @@ function health() {
 }
 
 module.exports = {
+    votesContradict,
     start, stop, liveFor, latest, getCoins, setCoins, coinsFor, listCaptures, getFrames, health,
     // pure, pentru teste
     normalizeCoins, gatesFrom, profileOf, thinFrames, progressOf, entryShapeOf, lensesOf, preMoodOf, DEFAULT_COINS,

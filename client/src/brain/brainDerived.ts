@@ -29,6 +29,7 @@ export interface Raw {
   main: string
   sats: RawSat[]
   bull?: Num; bear?: Num      // [2026-11-21] voturile directiei (pentru CONFUSED fara ML)
+  trendBias?: string | null  // [b474] tendinta pietei; voturile 3-2 care o contrazic = CONFUSED
 }
 
 export interface StSat { s: string; full: string; v: Num[] | null; c: Rgb; sc: Num; cons: boolean; slot: number; main?: boolean }
@@ -63,6 +64,14 @@ export const hexRgb = (h: string): Rgb => { const n = parseInt(String(h).replace
 export const NERVOUS_DIV = 0.013
 export const votesTied = (bull: Num | undefined, bear: Num | undefined): boolean =>
   bull != null && bear != null && bull >= 2 && bull === bear
+/**
+ * [b474] CONFUSED nu aparea NICIODATA: sunt mereu 5 voturi, deci „egale" e imposibil. Semnalele se bat cap in cap
+ * cand impartirea e 3-2 (cea mai stransa posibila) SI majoritatea contrazice tendinta pietei (trendBias).
+ * Masurat pe 55.167 de decizii (3 zile, 4 dec): 6,0% din timp. Aceeasi regula pe server (radarCapture.preMoodOf).
+ */
+export const votesContradict = (bull: Num | undefined, bear: Num | undefined, tb: string | null | undefined): boolean =>
+  bull != null && bear != null && Math.abs(bull - bear) === 1 && bull + bear >= 3
+  && ((bull > bear && /^bear/i.test(String(tb || ''))) || (bear > bull && /^bull/i.test(String(tb || ''))))
 
 export const clamp01 = (x: Num | undefined): number => Math.max(0, Math.min(1, x == null || !Number.isFinite(x) ? 0 : x))
 export const dirOf = (m: Mode): number => (m === 'SHORT' ? -1 : m === 'RANGE' ? 0 : 1)
@@ -180,7 +189,7 @@ export class Derived {
     else if (p) mood = p.progress != null && p.progress > 0.35 ? 'CONFIDENT' : p.progress != null && p.progress < -0.5 ? 'FEARFUL' : 'FOCUSED'
     else if (raw.dead) mood = 'SLEEPING'
     else if (hes) mood = 'HESITANT'
-    else if (raw.ml != null ? raw.ml < 0.45 : votesTied(raw.bull, raw.bear)) mood = 'CONFUSED'
+    else if (raw.ml != null ? raw.ml < 0.45 : (votesTied(raw.bull, raw.bear) || votesContradict(raw.bull, raw.bear, raw.trendBias))) mood = 'CONFUSED'
     else if (div > NERVOUS_DIV) mood = 'NERVOUS'
     else if (raw.conf != null && raw.thr != null && raw.conf >= raw.thr - 10) mood = 'ALERT'
     else mood = 'CALM'
