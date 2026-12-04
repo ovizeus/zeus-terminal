@@ -1059,8 +1059,9 @@ async function preLiveChecklist(userId) {
             if (available > 0) {
                 checks.push({ name: 'BALANCE', ok: true, detail: `$${available.toFixed(2)} USDT available` });
             } else {
-                checks.push({ name: 'BALANCE', ok: false, detail: `Zero USDT balance on ${_exLabel}` });
-                allOk = false;
+                // [b481] Soldul 0 e AVERTISMENT, nu usa inchisa: cine a lasat AT pornit pe LIVE trebuie sa poata
+                // intra sa-l opreasca / sa-si vada pozitiile. Intrarile sunt aparate de _checkBalanceForEntry.
+                checks.push({ name: 'BALANCE', ok: false, warn: true, detail: `Zero USDT balance on ${_exLabel} — AutoTrade cannot open trades until the account is funded` });
             }
         } catch (err) {
             checks.push({ name: 'CONNECTIVITY', ok: false, detail: `${_exLabel} API unreachable: ` + err.message });
@@ -1083,10 +1084,11 @@ async function preLiveChecklist(userId) {
     checks.push({ name: 'KILL_SWITCH', ok: !us.killActive, detail: us.killActive ? 'Kill switch is active — reset first' : 'Kill switch OK' });
     if (us.killActive) allOk = false;
 
-    const failedChecks = checks.filter(c => !c.ok).map(c => c.name);
-    logger.info('AT_ENGINE', `Pre-live checklist uid=${userId}: ${allOk ? 'PASSED' : 'FAILED'} [${failedChecks.join(', ') || 'all ok'}]`);
+    const failedChecks = checks.filter(c => !c.ok && !c.warn).map(c => c.name);
+    const warnings = checks.filter(c => !c.ok && c.warn).map(c => c.name);
+    logger.info('AT_ENGINE', `Pre-live checklist uid=${userId}: ${allOk ? 'PASSED' : 'FAILED'} [${failedChecks.join(', ') || 'all ok'}]${warnings.length ? ' warn=[' + warnings.join(', ') + ']' : ''}`);
 
-    return { ok: allOk, checks, failedChecks };
+    return { ok: allOk, checks, failedChecks, warnings };
 }
 
 // [BUG-T7 2026-05-13] Per-user AT on/off toggle — PER-MODE split.

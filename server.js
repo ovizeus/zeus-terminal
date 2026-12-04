@@ -651,6 +651,7 @@ app.get('/api/at/balance', (_req, res) => {
 app.post('/api/at/mode', async (_req, res) => {
   if (!_req.user) return res.status(401).json({ error: 'Auth required' });
   const mode = _req.body.mode;
+  let _liveWarnings = null;
   // [BUG-SAFE-1] Server-side consent enforcement for live mode switch.
   // Client confirm dialog is advisory only; server enforces explicit
   // {confirm:true, env:'TESTNET'|'REAL'} in request body. Demo mode unchanged.
@@ -666,6 +667,7 @@ app.post('/api/at/mode', async (_req, res) => {
     // Pre-live checklist — validate before switching to live
     try {
       const checklist = await serverAT.preLiveChecklist(_req.user.id);
+      _liveWarnings = (checklist.checks || []).filter(c => c && c.warn && !c.ok).map(c => c.detail);
       if (!checklist.ok) {
         return res.json({ ok: false, error: 'Pre-live checklist failed', checks: checklist.checks, failedChecks: checklist.failedChecks });
       }
@@ -676,6 +678,8 @@ app.post('/api/at/mode', async (_req, res) => {
   const result = serverAT.setMode(_req.user.id, mode);
   if (result.ok && mode === 'live') {
     result.preLiveChecklist = 'PASSED';
+    // [b481] avertismentele (ex. sold 0) merg la client ca mesaj, fara sa blocheze intrarea
+    if (_liveWarnings && _liveWarnings.length) result.warnings = _liveWarnings;
     // [BUG-SAFE-1] Audit explicit consent + declared env for forensic trail
     try { db.auditLog(_req.user.id, 'AT_MODE_CHANGE', { newMode: 'live', consentMethod: 'EXPLICIT_CONFIRM', declaredEnv: _req.body.env, serverEnforced: true, safe1: true }, _req.ip); } catch (_) {}
   }

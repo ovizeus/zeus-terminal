@@ -201,6 +201,8 @@ function _executeGlobalModeSwitch(mode: string): void {
       if (mode === 'demo') { toast('Demo Mode Activated', 3000, _ZI.ok) }
       else { const _toastEnv = w._executionEnv; if (_toastEnv === null) toast('LIVE MODE LOCKED: ' + (w._executionBlockedReason === 'INVALID_ACTIVE_API_CONFIGURATION' ? 'Invalid active API configuration' : 'No valid API credentials configured'), 3500, _ZI.w); else if (_toastEnv === 'TESTNET') toast('Testnet Trading Mode Activated', 3000, _ZI.ok); else if (_toastEnv === 'REAL') toast('Real Trading Mode Activated', 3000, _ZI.ok); else toast('Live Trading Mode Activated', 3000, _ZI.ok) }
       _showManualPanel()
+      // [b481] sold 0 = avertisment: intri pe LIVE (poti opri AT, vezi pozitiile), dar afli ca nu se pot deschide tranzactii
+      try { if (mode === 'live' && Array.isArray(data.warnings) && data.warnings.length) setTimeout(function () { toast(String(data.warnings[0]), 7000, _ZI.w) }, 3200) } catch (_) {}
       if (typeof runDSLBrain === 'function') runDSLBrain()
       if (typeof w._atPollOnce === 'function') setTimeout(w._atPollOnce, 500)
       // [9A-4] Notify React after mode switch

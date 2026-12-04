@@ -10927,6 +10927,7 @@ const _stmts = {
     // [P7.0a] Update a (user, exchange) row regardless of is_active — re-verifying a
     // connected-but-inactive exchange must update its row (the is_active=1-only update
     // would miss it and the caller would wrongly insert a duplicate).
+    updateExchangeByIdForUser: db.prepare("UPDATE exchange_accounts SET api_key_encrypted = ?, api_secret_encrypted = ?, mode = ?, status = ?, last_verified_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND user_id = ?"),
     updateExchangeByNameAny: db.prepare("UPDATE exchange_accounts SET api_key_encrypted = ?, api_secret_encrypted = ?, mode = ?, status = ?, last_verified_at = datetime('now'), updated_at = datetime('now') WHERE user_id = ? AND exchange = ?"),
     // [P7.0b] All connected (verified) exchanges for a user — active first.
     findConnectedExchanges: db.prepare("SELECT * FROM exchange_accounts WHERE user_id = ? AND status = 'verified' ORDER BY is_active DESC, exchange"),
@@ -11318,7 +11319,8 @@ function saveExchangeAccount(userId, exchange, encKey, encSecret, mode) {
 function saveExchangeByName(userId, exchange, encKey, encSecret, mode, makeActive = true) {
     const existing = _stmts.findExchangeByNameAny.get(userId, exchange);
     if (existing) {
-        _stmts.updateExchangeByNameAny.run(encKey, encSecret, mode, 'verified', userId, exchange);
+        // [b481] DOAR randul ales: UPDATE-ul pe (user, exchange) reinvia si duplicatele vechi deconectate
+        _stmts.updateExchangeByIdForUser.run(encKey, encSecret, mode, 'verified', existing.id, userId);
         return existing.id;
     }
     const stmt = makeActive ? _stmts.insertExchange : _stmts.insertExchangeInactive;

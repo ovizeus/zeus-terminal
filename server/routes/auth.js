@@ -1422,15 +1422,14 @@ router.get('/admin/modules', (req, res) => {
     const guard = _adminGuard(req, res); if (!guard) return;
     let MF = null;
     try { MF = require('../migrationFlags'); } catch (_) {}
+    const _loc = require('../services/adminModuleLabels').moduleLocations(MF); // [b481]
     const modules = [
         // [PANEL-LABELS 2026-06-12] AT execution migrated server-side under the
         // SP2-b cutover flag SERVER_AT_FULL_OWNERSHIP (the legacy SERVER_AT flag
         // was never flipped, so the panel wrongly showed "client"). Treat full
         // server ownership as server-side.
-        { key: 'at',        name: 'AutoTrade',   location: (MF?.SERVER_AT || MF?.SERVER_AT_FULL_OWNERSHIP) ? 'server' : (MF?.CLIENT_AT ? 'client' : 'off'),
-          state: MF?.SERVER_AT || MF?.SERVER_AT_FULL_OWNERSHIP || MF?.CLIENT_AT ? 'ok' : 'off' },
-        { key: 'brain',     name: 'Brain',       location: MF?.SERVER_BRAIN ? 'server' : (MF?.CLIENT_BRAIN ? 'client' : 'off'),
-          state: MF?.SERVER_BRAIN || MF?.CLIENT_BRAIN ? 'ok' : 'off' },
+        { key: 'at',        name: 'AutoTrade',   location: _loc.at.location, state: _loc.at.state },
+        { key: 'brain',     name: 'Brain',       location: _loc.brain.location, state: _loc.brain.state },
         { key: 'marketData',name: 'Market Feed', location: MF?.SERVER_MARKET_DATA ? 'server' : 'client',
           state: 'ok' },
         { key: 'websocket', name: 'WebSocket',   location: 'server', state: 'ok' },

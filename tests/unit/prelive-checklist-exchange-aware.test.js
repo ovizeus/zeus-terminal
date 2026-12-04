@@ -94,3 +94,44 @@ describe('preLiveChecklist — exchange-aware (Bybit active)', () => {
         expect(connectivity.detail).not.toMatch(/Binance/i);
     });
 });
+
+// [b481 2026-12-04] Cerut de operator: „omu uita AT on si nu mai poate dezactiva pana nu verifica balanta".
+// Soldul 0 NU mai inchide usa spre LIVE: intrarea e doar un rutaj de ecran (oprirea AT, inchiderea
+// pozitiilor, privitul jurnalului trebuie sa mearga oricand). Banii sunt aparati la fiecare intrare
+// de _checkBalanceForEntry si de bursa insasi. Verificarea ramane ADEVARATA (ok:false) dar e avertisment.
+describe('[b481] zero balance warns, does not lock LIVE', () => {
+    let serverAT;
+    beforeEach(() => {
+        jest.resetModules();
+        jest.clearAllMocks();
+        credentialStoreMock.getExchangeCreds.mockReturnValue({
+            exchange: 'binance', apiKey: 'k', apiSecret: 's',
+            baseUrl: 'https://fapi.binance.com', mode: 'live',
+        });
+        jest.doMock(path.resolve(__dirname, '../../server/services/exchangeOps'), () => exchangeOpsMock);
+        jest.doMock(path.resolve(__dirname, '../../server/services/binanceSigner'), () => binanceSignerMock);
+        jest.doMock(path.resolve(__dirname, '../../server/services/credentialStore'), () => credentialStoreMock);
+        serverAT = require('../../server/services/serverAT');
+    });
+
+    test('zero balance → checklist ok, BALANCE reported as a warning, not a failure', async () => {
+        exchangeOpsMock.getBalance.mockResolvedValue({
+            asset: 'USDT', walletBalance: '0', availableBalance: '0',
+            totalUnrealizedPnL: '0', rawExchange: 'binance',
+        });
+        const result = await serverAT.preLiveChecklist(42);
+        const balance = result.checks.find(c => c.name === 'BALANCE');
+        expect(balance.ok).toBe(false);
+        expect(balance.warn).toBe(true);
+        expect(result.ok).toBe(true);
+        expect(result.failedChecks).not.toContain('BALANCE');
+        expect(result.warnings).toContain('BALANCE');
+    });
+
+    test('REGRESSION: an unreachable exchange still blocks LIVE', async () => {
+        exchangeOpsMock.getBalance.mockRejectedValue(new Error('socket hang up'));
+        const result = await serverAT.preLiveChecklist(42);
+        expect(result.ok).toBe(false);
+        expect(result.failedChecks).toContain('CONNECTIVITY');
+    });
+});

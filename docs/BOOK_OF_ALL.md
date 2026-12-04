@@ -15933,3 +15933,11 @@ Apoi: pornirea LIVE pe server (A/B) si OMEGA.
 ## 💬 2026-12-04 — b480: bara „Ask OMEGA..." (dupa poza operatorului)
 
 In locul casetei „OMEGA CHAT AI": `OmegaChatCard` = formular cu campul „Ask OMEGA..." si butonul rotund auriu (sageata); stil in `panels3d.css` (`.omega-ask*`: negru, rama 1,5 px aurie → cyan cu stralucire, text gri). Intrebarea → `OmegaPage` o tine in `askQ` si deschide chatul ca pagina; `TalkWithMe` primeste `initialQuestion` si o trimite o singura data prin acelasi `handleSend` (acum `handleSend(override?)`). Fara text, butonul si randul „Open chat · N messages" deschid conversatia. Teste: `omegaChatCard.test.tsx`, `omegaChatView.test.tsx` (actualizate: textul „OMEGA CHAT AI" nu mai exista, la cererea lui). Backup `/root/bak-b480/`.
+
+## 🔓 2026-12-04 — b481: drumul spre LIVE complet (Binance + Bybit)
+
+Cerut de operator: „sa mearga tot full", Binance si Bybit, porti deschise; **AT pe live il porneste EL**.
+- **Sold 0 inchidea usa spre LIVE** (`preLiveChecklist` → `/api/at/mode`): cine lasa AT pornit pe live si ramanea fara bani nu mai putea intra sa-l opreasca. Acum BALANCE e `warn:true` (adevarat, dar nu blocheaza); aplicatia arata mesajul dupa intrare. Banii sunt aparati la fiecare ordin de `_checkBalanceForEntry` si de bursa. Test: `prelive-checklist-exchange-aware.test.js`.
+- **Re-salvarea cheii reinvia randuri vechi** (`saveExchangeByName` facea UPDATE pe user+exchange): uid 1 avea un rand Binance din aprilie redevenit `verified`. Acum UPDATE doar pe `id`. Test: `b481-exchange-save-single-row.test.js`.
+- **Admin → Modules** spunea „Brain: client" desi rula pe server (portita DEMO). `services/adminModuleLabels.js`.
+- **Setul de steaguri pentru live complet** (validat pe mutex): ON `SERVER_AT`, `SERVER_BRAIN`; OFF `CLIENT_AT`, `CLIENT_BRAIN`, `SERVER_AT_DEMO`, `SERVER_BRAIN_DEMO`, `SERVER_AT_TESTNET`, `SERVER_AT_TESTNET_EXEC`; Bybit: `BYBIT_DRY_RUN_ONLY` off, `BYBIT_LIVE_ENABLED` on, `BYBIT_TESTNET_ENABLED` off. **De ce si SERVER_BRAIN:** `serverActive` (care blocheaza motorul din telefon) cere `SERVER_AT && SERVER_BRAIN`; fara el, la stingerea portitei DEMO, telefoanele DEMO si orice cont real nou ar fi pornit al doilea motor. **Bybit:** singura poarta reala e `BYBIT_DRY_RUN_ONLY` — pana acum niciun ordin Bybit (nici demo) nu pleca.
