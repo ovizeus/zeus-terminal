@@ -358,6 +358,41 @@ function getGlobalHaltState() {
     }
 }
 
+// [b488] Oprire PER CONT (decis de operator 4 dec 2026, varianta A). Drift-ul pozitiilor unui cont
+// opreste intrarile DOAR acelui cont; GLOBAL_HALT ramane pentru ce e cu adevarat global (server
+// inghetat, panica, inchidere de urgenta esuata). Inainte, o pozitie dbOnly a contului 1 a oprit
+// intrarile TUTUROR 4,5 zile (30 nov 07:31 → 4 dec 17:19).
+function _userHaltKey(uid) { return 'halt:user:' + uid; }
+function getUserHaltState(userId) {
+    try {
+        const val = db.atGetState(_userHaltKey(userId));
+        if (!val) return { active: false, ts: null, reason: null };
+        return { active: !!val.active, ts: val.ts != null ? val.ts : null, reason: val.reason || null };
+    } catch (e) {
+        return { active: true, ts: null, reason: null, error: e.message }; // citire esuata = oprit (ca la global)
+    }
+}
+function isUserHaltActive(userId) {
+    if (!userId) return false;
+    return !!getUserHaltState(userId).active;
+}
+function setUserHalt(userId, active, reason) {
+    if (!userId) throw new Error('setUserHalt requires userId');
+    const payload = { active: !!active, ts: Date.now(), reason: reason || null };
+    const prev = getUserHaltState(userId);
+    db.atSetState(_userHaltKey(userId), payload, userId);
+    if (!prev.error && prev.active === !!active) return payload; // doar tranzitia e stire
+    logger.warn('AT_ENGINE', `ACCOUNT_HALT ${active ? 'ARMED' : 'DISARMED'} uid=${userId}` + (reason ? ' — ' + reason : ''));
+    try { audit.record('ACCOUNT_HALT_TOGGLE', { userId, active: !!active, reason: reason || null }, 'SERVER_AT'); } catch (_) { /* best-effort */ }
+    try {
+        const _r = reason ? (telegram.escapeMarkdown ? telegram.escapeMarkdown(reason) : reason) : '';
+        telegram.sendToUser(userId, active
+            ? `🛑 *ENTRIES PAUSED ON YOUR ACCOUNT*${_r ? '\nReason: ' + _r : ''}\nOnly your account is affected. Exits keep working.`
+            : '✅ *ENTRIES RE-ENABLED ON YOUR ACCOUNT*');
+    } catch (_) { /* best-effort */ }
+    return payload;
+}
+
 function setGlobalHalt(active, byUserId, reason) {
     if (!byUserId) throw new Error('setGlobalHalt requires byUserId (admin)');
     const payload = {
@@ -1306,6 +1341,11 @@ function processBrainDecision(decision, stc, userId, userIntent) {
         _recordMissedTrade(userId, decision, 'GLOBAL_HALT');
         return null;
     }
+    if (isUserHaltActive(userId)) { // [b488] oprire doar pe acest cont
+        logger.warn('AT_ENGINE', `Entry blocked uid=${userId} — ACCOUNT_HALT active`);
+        _recordMissedTrade(userId, decision, 'ACCOUNT_HALT');
+        return null;
+    }
 
     const us = _uState(userId);
 
@@ -1983,8 +2023,8 @@ async function _executeLiveEntry(entry, stc) {
     // [Phase 2 S2.B] Global panic halt — re-check before touching the exchange.
     // Admin may have armed halt between processBrainDecision and the live task
     // picking up from the event loop. No exchange call must go out while halted.
-    if (isGlobalHaltActive()) {
-        logger.warn('AT_LIVE', `[${entry.seq}] Live entry ABORTED uid=${userId} — GLOBAL_HALT active`);
+    if (isGlobalHaltActive() || isUserHaltActive(userId)) { // [b488] + oprirea contului
+        logger.warn('AT_LIVE', `[${entry.seq}] Live entry ABORTED uid=${userId} — ${isGlobalHaltActive() ? 'GLOBAL_HALT' : 'ACCOUNT_HALT'} active`);
         entry.live = { status: 'GLOBAL_HALT' };
         _pushLog(userId, 'LIVE_GLOBAL_HALT', { seq: entry.seq });
         const abortIdx = _positions.indexOf(entry);
@@ -4670,6 +4710,10 @@ async function _executeLiveEntryCore(entryInput, stc, creds) {
         entry.live = { status: 'GLOBAL_HALT', slOrderId: null, tpOrderId: null };
         return entry;
     }
+    if (isUserHaltActive(entry.userId)) { // [b488]
+        entry.live = { status: 'ACCOUNT_HALT', slOrderId: null, tpOrderId: null };
+        return entry;
+    }
 
     // Lock guard pentru concurrent same-userId+symbol prevenire
     const _lockKey = entry.userId + ':' + entry.symbol;
@@ -5121,6 +5165,10 @@ function _registerManualPositionLegacy(userId, data) {
     if (mode === 'live' && isGlobalHaltActive()) {
         logger.warn('AT_ENGINE', `registerManualPosition blocked uid=${userId} sym=${data.symbol} side=${side} — GLOBAL_HALT active`);
         return { ok: false, error: 'GLOBAL_HALT active — new live exposure blocked' };
+    }
+    if (mode === 'live' && isUserHaltActive(userId)) { // [b488]
+        logger.warn('AT_ENGINE', `registerManualPosition blocked uid=${userId} sym=${data.symbol} side=${side} — ACCOUNT_HALT active`);
+        return { ok: false, error: 'Entries are paused on your account (position mismatch with the exchange) — new live exposure blocked' };
     }
     if (mode === 'live') {
         const existing = _positions.find(p => p.userId === userId && p.symbol === data.symbol && p.side === side && p.mode === 'live');
@@ -7248,6 +7296,7 @@ module.exports = {
     _placeConditionalOrder, // [Phase M] exported for exchange-routing tests
     _cancelOrderSafe, // [b483] exported for exchange-routing tests
     _latestDecisionDigest, // [b486] test
+    isUserHaltActive, getUserHaltState, setUserHalt, // [b488] oprire per cont
     toggleActive, // [F1] Per-user AT on/off
     activateKillSwitch,
     resetKill,

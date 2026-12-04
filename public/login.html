@@ -1710,7 +1710,7 @@
     </div>
 
     <div class="zh-robot" id="zh-robot" role="button" tabindex="0" aria-label="Zeus robot. Press to wave.">
-      <div class="zh-robot-svg" id="zh-robotSvg" aria-hidden="true">
+      <div class="zh-robot-svg" id="zh-robotSvg" aria-hidden="true" hidden>
         <svg viewBox="0 0 200 260">
           <defs>
             <linearGradient id="zh-g-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4870"/><stop offset=".45" stop-color="#1c2640"/><stop offset="1" stop-color="#0a0f1c"/></linearGradient>
@@ -2945,14 +2945,22 @@
   }
 
   let curEye = '#00afff';
+  // [b488] Robotul desenat (plat, vechi) era vizibil pana se descarca three.js — care pornea abia cand
+  // robotul intra pe ecran — deci la fiecare incarcare aparea „robotul vechi" cateva secunde. Acum e
+  // ascuns din HTML si apare DOAR daca 3D-ul esueaza (fara WebGL, eroare de descarcare, sau >10 s).
+  // Descarcarea porneste imediat la deschiderea paginii.
+  let flatShown = false;
+  const showFlat = () => { if (robot3d || flatShown) return; flatShown = true; document.getElementById('zh-robotSvg').hidden = false; };
+  const flatTimer = setTimeout(showFlat, 10000);
   const start3D = () => {
-    if (window.THREE) { try { robot3d = build3D() } catch (_) { robot3d = null } if (robot3d) { document.getElementById('zh-robotSvg').hidden = true; robot3d.setEye(curEye, true) } return }
-    const sc = document.createElement('script'); sc.src = '/assets/landing/three-r128.min.js'; sc.async = true; sc.onload = start3D; document.head.appendChild(sc);
+    if (window.THREE) {
+      try { robot3d = build3D() } catch (_) { robot3d = null }
+      if (robot3d) { clearTimeout(flatTimer); document.getElementById('zh-robotSvg').hidden = true; robot3d.setEye(curEye, true) } else { showFlat() }
+      return
+    }
+    const sc = document.createElement('script'); sc.src = '/assets/landing/three-r128.min.js'; sc.async = true; sc.onload = start3D; sc.onerror = showFlat; document.head.appendChild(sc);
   };
-  try {
-    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); start3D() } }, { rootMargin: '300px' });
-    io.observe(host);
-  } catch (_) { start3D() }
+  setTimeout(start3D, 0);
 
   // ── phone radar cycles through the moods; robot eyes follow ────────
   const imgs = [...document.querySelectorAll('#zh-radar img')], word = document.getElementById('zh-moodword');

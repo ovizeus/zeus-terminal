@@ -110,6 +110,10 @@ async function run() {
                 if (typeof serverAT.setGlobalHalt === 'function') {
                     serverAT.setGlobalHalt(false, uid, 'RECOVERY_BOOT_COMPLETE');
                 }
+                // [b488] si oprirea contului (drift) se ridica pentru userii curati, la fel ca cea globala
+                if (typeof serverAT.setUserHalt === 'function' && serverAT.isUserHaltActive(uid)) {
+                    serverAT.setUserHalt(uid, false, 'RECOVERY_BOOT_COMPLETE');
+                }
             } catch (_) {}
         }
     } catch (err) {

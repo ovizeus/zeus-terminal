@@ -150,9 +150,10 @@ function _fireHaltAlert(userId, payload) {
     });
     try {
         const serverAT = require('./serverAT');
-        serverAT.setGlobalHalt(true, userId, 'DRIFT_DETECTED:' + summary);
+        // [b488] doar contul cu drift, nu tot serverul (decis de operator, varianta A)
+        serverAT.setUserHalt(userId, true, 'DRIFT_DETECTED:' + summary);
     } catch (e) {
-        console.error('[DRIFT-CHECKER] setGlobalHalt failed:', e.message);
+        console.error('[DRIFT-CHECKER] setUserHalt failed:', e.message);
     }
 
     try {
@@ -162,7 +163,7 @@ function _fireHaltAlert(userId, payload) {
             + 'exchange-only: ' + payload.exchangeOnly.length + '\n'
             + 'db-only: ' + payload.dbOnly.length + '\n'
             + 'size-mismatch: ' + payload.sizeMismatch.length + '\n'
-            + '_Global halt ARMED. Manual investigation required._');
+            + '_Entries paused on this account only. Manual investigation required._');
     } catch (_) { /* best-effort */ }
 
     try {

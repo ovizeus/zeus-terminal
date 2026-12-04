@@ -26,3 +26,14 @@ test('service worker-ul ia din cache doar pachetele cu cod; restul JS/CSS ramane
     expect(re.test('https://zeus-terminal.com/app/index.html')).toBe(false);
     expect(re.test('https://zeus-terminal.com/api/assets/x-12345678.js')).toBe(false);
 });
+
+describe('[b488] landing 3D library is cacheable', () => {
+  const { cacheControlFor } = require('../../server/utils/staticCache');
+  test('versioned three.js on the landing page is cached for a year', () => {
+    expect(cacheControlFor('/opt/zeus-terminal/public/assets/landing/three-r128.min.js')).toBe('public, max-age=31536000, immutable');
+  });
+  test('other landing scripts and the page itself stay fresh', () => {
+    expect(cacheControlFor('/opt/zeus-terminal/public/assets/landing/other.js')).toMatch(/no-store/);
+    expect(cacheControlFor('/opt/zeus-terminal/public/login.html')).toMatch(/no-store/);
+  });
+});

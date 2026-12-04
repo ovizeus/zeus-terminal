@@ -338,6 +338,8 @@ async function cmdKill(bot, args) {
         try {
             const serverAT = require('./serverAT');
             serverAT.setGlobalHalt(false, userId, 'telegram_unkill');
+            // [b488] ridica si oprirea propriului cont (drift) — altfel doar o repornire o mai scotea
+            if (typeof serverAT.setUserHalt === 'function') serverAT.setUserHalt(userId, false, 'telegram_unkill');
         } catch (err) {
             console.error('[TELEGRAM] setGlobalHalt disarm failed:', err.message);
         }

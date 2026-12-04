@@ -389,6 +389,10 @@ router.post('/order/place', validateOrderBody, async (req, res) => {
     try { audit.record('ORDER_BLOCKED_GLOBAL_HALT', { userId: req.user && req.user.id, symbol: req.body.symbol, side: req.body.side }, 'MANUAL', req.ip); } catch (_) { /* best-effort */ }
     return res.status(423).json({ error: 'GLOBAL_HALT active — new live orders blocked' });
   }
+  if (req.user && _getServerAT().isUserHaltActive(req.user.id)) { // [b488]
+    logger.warn('ORDER', `Order blocked — ACCOUNT_HALT active uid=${req.user.id}`);
+    return res.status(423).json({ error: 'Entries are paused on your account (position mismatch with the exchange) — new live orders blocked' });
+  }
   // [BE-01] Compute idempotency key for cleanup on confirmed-failure paths
   const _idemKey = req.user && req.headers['x-idempotency-key'] ? `${req.user.id}:${req.headers['x-idempotency-key']}` : null;
   const { symbol, side, type, quantity, price, leverage, stopPrice, newClientOrderId, closePosition } = req.body;
@@ -1141,6 +1145,9 @@ router.post('/order/modify', validateCancelBody, async (req, res) => {
     try { audit.record('ORDER_MODIFY_BLOCKED_GLOBAL_HALT', { userId: req.user && req.user.id, symbol: req.body.symbol, orderId: req.body.orderId }, 'MANUAL', req.ip); } catch (_) { /* best-effort */ }
     return res.status(423).json({ error: 'GLOBAL_HALT active — order modify blocked' });
   }
+  if (req.user && _getServerAT().isUserHaltActive(req.user.id)) { // [b488]
+    return res.status(423).json({ error: 'Entries are paused on your account — order modify blocked' });
+  }
   const { symbol, orderId, newPrice, newQuantity } = req.body;
   const np = parseFloat(newPrice);
   if (!newPrice || isNaN(np) || np <= 0) {
@@ -1345,6 +1352,9 @@ router.post('/addon', async (req, res) => {
       logger.warn('ORDER', `Add-on blocked — GLOBAL_HALT active uid=${userId} seq=${seq}`);
       try { audit.record('ADDON_BLOCKED_GLOBAL_HALT', { userId, seq }, 'MANUAL', req.ip); } catch (_) { /* best-effort */ }
       return res.status(423).json({ error: 'GLOBAL_HALT active — add-on blocked' });
+    }
+    if (serverAT.isUserHaltActive(userId)) { // [b488]
+      return res.status(423).json({ error: 'Entries are paused on your account — add-on blocked' });
     }
     const opts = {};
     if (maxAddon && Number.isFinite(Number(maxAddon))) opts.maxAddon = Number(maxAddon);

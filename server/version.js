@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.458',
-    build: 487,
+    version: '1.7.459',
+    build: 488,
     date: '2026-11-29',
     changelog: [
+        'b488 v1.7.459 - OPRIRE PER CONT: drift-ul pozitiilor unui cont opreste intrarile doar pe acel cont, nu pe tot serverul. PAGINA DE PORNIRE: robotul 3D nu mai e precedat de cel vechi desenat; biblioteca 3D ramane in cache.',
         'b487 v1.7.458 - MODE BAR: din LIVE fara cheie (LIVE — LOCKED) butonul era CONFIGURE LIVE si refuza si trecerea pe DEMO. Acum butonul e ACTIVATE DEMO si te duce pe demo.',
         'b486 v1.7.457 - PERFORMANTA: fiecare inchidere de pozitie bloca serverul ~23 s (cautarea digestului ML sorta toate snapshoturile userului). Acum 0,02 s pe indexul existent. Era cauza incarcarii grele si a opririlor dead-man switch.',
         'b485 v1.7.456 - MULTIEXCHANGE: butoanele, campurile pentru chei si panourile din ecranele de burse sunt 3D (butoanele coboara la apasare, LIVE/TESTNET ramane apasat pe modul ales).',

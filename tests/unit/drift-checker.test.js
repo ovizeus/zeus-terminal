@@ -12,6 +12,7 @@ const path = require('path');
 const serverATMock = {
     getOpenPositions: jest.fn(() => []),
     setGlobalHalt: jest.fn(),
+    setUserHalt: jest.fn(), // [b488]
 };
 const exchangeOpsMock = { getPositions: jest.fn(() => Promise.resolve([])) };
 // [P2c.2 2026-06-08] driftChecker enumerates active users via the RAW handle
@@ -40,6 +41,7 @@ describe('driftChecker', () => {
         jest.resetModules();
         serverATMock.getOpenPositions.mockReset().mockReturnValue([]);
         serverATMock.setGlobalHalt.mockReset();
+        serverATMock.setUserHalt.mockReset();
         exchangeOpsMock.getPositions.mockReset().mockResolvedValue([]);
         _activeUsers = [];
         dbMock.prepare.mockClear();
@@ -147,7 +149,9 @@ describe('driftChecker', () => {
         await dc.checkUser(42);
         expect(serverATMock.setGlobalHalt).not.toHaveBeenCalled();
         await dc.checkUser(42);  // 2nd consecutive
-        expect(serverATMock.setGlobalHalt).toHaveBeenCalledWith(true, 42, expect.stringMatching(/DRIFT_DETECTED/));
+        // [b488] decis de operator (varianta A): drift-ul opreste DOAR contul, nu tot serverul
+        expect(serverATMock.setUserHalt).toHaveBeenCalledWith(42, true, expect.stringMatching(/DRIFT_DETECTED/));
+        expect(serverATMock.setGlobalHalt).not.toHaveBeenCalled();
         expect(telegramMock.sendToUser).toHaveBeenCalledWith(42, expect.stringMatching(/DRIFT/i));
         expect(auditLogMock).toHaveBeenCalledWith(42, 'DRIFT_DETECTED_HALT', expect.any(Object), null);
     });
@@ -186,7 +190,7 @@ describe('driftChecker', () => {
         await dc.checkUser(42);  // halt fires
         await dc.checkUser(42);  // 3rd — should not re-halt
         await dc.checkUser(42);  // 4th
-        expect(serverATMock.setGlobalHalt).toHaveBeenCalledTimes(1);
+        expect(serverATMock.setUserHalt).toHaveBeenCalledTimes(1); // [b488] oprirea contului, nu globala
     });
 
     test('checkAllUsers iterates active exchange users (exchange_accounts WHERE is_active=1)', async () => {
