@@ -46,12 +46,13 @@
 /* ordinea pe ecran: unelte sus, apoi EXP/BYOI, sesiuni, desen, apoi indicatorii */
 .ctrls.zt-tb .zt-tf { order: 1 }
 .ctrls.zt-tb .zt-tools { order: 2 }
-.ctrls.zt-tb .zt-sym { order: 3 }
-.ctrls.zt-tb .zt-xb { order: 4 }
-.ctrls.zt-tb .zt-sess { order: 5 }
-.ctrls.zt-tb .zt-draw { order: 6 }
-.ctrls.zt-tb .zt-ind { order: 7 }
-.ctrls.zt-tb #expoInlinePanel { order: 8; flex-basis: 100% }
+.ctrls.zt-tb .zt-byoi { order: 3 } /* [b476] ☰ → BYOI → moneda */
+.ctrls.zt-tb .zt-sym { order: 4 }
+.ctrls.zt-tb .zt-xb { order: 5 }
+.ctrls.zt-tb .zt-sess { order: 6 }
+.ctrls.zt-tb .zt-draw { order: 7 }
+.ctrls.zt-tb .zt-ind { order: 8 }
+.ctrls.zt-tb #expoInlinePanel { order: 9; flex-basis: 100% }
 
 /* tavita: un grup de taste inrudite */
 .ctrls.zt-tb .zt-seg {
@@ -185,8 +186,8 @@
 #csec.fsm .ctrls.zt-tb .zt-r2,
 #csec.fsm .ctrls.zt-tb .zt-gear,
 #csec.fsm .ctrls.zt-tb #expoInlinePanel { display: none !important }
-#csec.fsm .ctrls.zt-tb .zt-ind { order: 5 }
-#csec.fsm .ctrls.zt-tb .zt-draw { order: 6 }
+#csec.fsm .ctrls.zt-tb .zt-ind { order: 6 }
+#csec.fsm .ctrls.zt-tb .zt-draw { order: 7 }
 #csec.fsm .ctrls.zt-tb .zt-seg { padding: 2px; gap: 2px; border-radius: 9px }
 #csec.fsm .ctrls.zt-tb .ztf-trigger, #csec.fsm .ctrls.zt-tb .tfb, #csec.fsm .ctrls.zt-tb .indb,
 #csec.fsm .ctrls.zt-tb .ovrb, #csec.fsm .ctrls.zt-tb .vwap-btn { font-size: 10.5px; letter-spacing: .5px; padding: 0 7px }
@@ -204,10 +205,11 @@
   .ctrls.zt-tb .expo-toggle-btn { font-size: 10.5px; letter-spacing: .6px }
   .ctrls.zt-tb .indb, .ctrls.zt-tb .ovrb { min-width: 0 }
   .ctrls.zt-tb .vwap-btn { min-width: 0 }
-  .ctrls.zt-tb .ztf-trigger { min-width: 56px }
-  .ctrls.zt-tb .zt-tools .ztf-sibling { width: 32px }
+  .ctrls.zt-tb .ztf-trigger { min-width: 52px }
+  .ctrls.zt-tb .zt-tools .ztf-sibling { width: 30px } /* [b476] loc pentru BYOI pe randul de sus */
+  .ctrls.zt-tb #byoiToggleBtn { padding: 0 7px }
   .ctrls.zt-tb .dt-btn { width: 25px }
-  .ctrls.zt-tb #symSel.tfb { min-width: 96px; padding: 0 9px }
+  .ctrls.zt-tb #symSel.tfb { min-width: 88px; padding: 0 8px }
 }
 @media (prefers-reduced-motion: reduce) {
   .ctrls.zt-tb button { transition: none }

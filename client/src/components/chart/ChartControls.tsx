@@ -1260,6 +1260,10 @@ export function ChartControls() {
             </div>
             <button className="tfb ztf-sibling" title="Add Indicator" onClick={() => setIndPanelOpen(true)}>&#9776;</button>
           </div>
+          {/* [b476] BYOI la vedere, pe randul de sus: lista de indicatori (☰) → BYOI → moneda (cerut de operator). */}
+          <div className="zt-seg zt-byoi">
+            <button className={'tfb ztf-sibling' + (betaLocked ? ' zbeta-locked' : '')} id="byoiToggleBtn" title={betaLocked ? 'Build Your Own Indicator — locked during beta' : 'Build Your Own Indicator'} onClick={() => openModal('byoi')}>BYOI{betaLocked && <BetaLockGlyph />}</button>
+          </div>
           <div className="zt-seg zt-sym">
             {/* [2026-06-13] Custom symbol dropdown (was a native <select> whose coin
                 list popup is unstyleable on mobile webview). Themeable amethyst list. */}
@@ -1323,10 +1327,6 @@ export function ChartControls() {
               render reconciles and keeps both in sync via setSessions. */}
           <div className="zt-seg zt-xb">
             <button className={'tfb ztf-sibling expo-toggle-btn' + (betaLocked ? ' zbeta-locked' : '')} id="expoToggleBtn" title={betaLocked ? 'Exposure Dashboard — locked during beta' : 'Exposure Dashboard'} onClick={() => openModal('exposure')}>EXP{betaLocked && <BetaLockGlyph />}</button>
-            {/* [2026-11-06] Build Your Own Indicator. Same classes as EXP on purpose:
-                a bespoke control here would read as bolted on, and this sits in the
-                row the user already scans for chart tools. */}
-            <button className={'tfb ztf-sibling' + (betaLocked ? ' zbeta-locked' : '')} id="byoiToggleBtn" title={betaLocked ? 'Build Your Own Indicator — locked during beta' : 'Build Your Own Indicator'} onClick={() => openModal('byoi')}>BYOI{betaLocked && <BetaLockGlyph />}</button>
           </div>
           <div className="zt-seg zt-sess">
             <button className={`sess-btn asia${_sessions.asia ? ' on' : ''}`} id="sessAsia" title="Asia Session" onClick={(e) => handleSession('asia', e.currentTarget)}>ASIA</button>

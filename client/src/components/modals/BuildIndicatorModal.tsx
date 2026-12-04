@@ -356,6 +356,7 @@ export function BuildIndicatorModal({ visible, onClose }: { visible: boolean; on
             <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
               {cfg.tiers.map((t) => (
                 <button key={t.id} type="button" onClick={() => setTier(t.id)}
+                  className="zt-byoi-tier" aria-pressed={tier === t.id}
                   style={{
                     ...BTN, flex: 1, flexDirection: 'column', display: 'flex', gap: 2, padding: '9px 8px',
                     borderColor: tier === t.id ? '#00afff' : '#1e2a3a',

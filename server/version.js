@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.448',
-    build: 475,
+    version: '1.7.449',
+    build: 476,
     date: '2026-11-29',
     changelog: [
+        'b476 v1.7.449 - Doar aspect: butoanele radarului (Sound + haptics, Focus, DEMO/TESTNET/REAL, View all trades, Replay/Share, monedele), DSL, ML FULL si SOUND in 3D, cu culorile neschimbate; cele 3 niveluri BYOI in 3D; butonul BYOI mutat pe randul de sus al chartului, intre lista de indicatori si moneda.',
         'b475 v1.7.448 - Siguranta LIVE: serverul detine acum contul real (cheile salvate ca live se potrivesc cu regula care cere real), deci motorul din telefon e blocat si nu mai poate trimite ordine reale. Serverul tot nu tranzactioneaza pe bani reali cat timp SERVER_AT e oprit. MODE si PROFILE ascunse din cockpit (nu mai comandau nimic).',
         'b474 v1.7.447 - Radar: starea CONFUSED apare acum. Nu putea aparea niciodata: sunt mereu 5 voturi, deci egalitatea era imposibila. Acum = impartire 3-2 a carei majoritate contrazice tendinta pietei (6% din timp, masurat).',
         'b473 v1.7.446 - Plic complet: mesaje automate despre cont (cont aprobat, acces complet, parola schimbata, 2FA pornit/oprit) si formular in Admin → Support / Ops pentru anunturi catre toti sau catre un cont dupa email.',

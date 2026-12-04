@@ -15915,3 +15915,8 @@ Apoi: pornirea LIVE pe server (A/B) si OMEGA.
 **Prima incercare a fost refuzata de sistemul de permisiuni (cale cu bani reali); aplicata dupa acordul explicit al operatorului.**
 **MODE (ASSIST/AUTO) si PROFILE (FAST/SWING/DEF):** ascunse in cockpit (`hidden`, cu id-urile pastrate pentru codul vechi), conform auditului din pasul 2.
 **Teste:** `getfullstate-ownership.test.js` (puntea + regula). Backup `/root/bak-b475/`, tag `pre-b475`.
+
+## 🧊 2026-12-04 — b476 (PLAN pasii 3 si 4): tot in 3D + BYOI la vedere
+
+**Pasul 3 (doar forma, culorile raman):** in `styles/panels3d.css` — toate butoanele radarului (`.zb7 button`: Sound + haptics, Focus, View all trades, Replay/Share din fisa tranzactiei, fereastra „all trades"), filele DEMO/TESTNET/REAL (`.zb7-chip`, cea aleasa sta „apasata"; stratul de lumina peste culoarea pusa direct in element), pastilele monedelor radarului, butoanele DSL si eticheta „ML FULL · auto", SOUND din dreapta sus (mic). Bara cockpitului putin mai inalta. MODE/PROFILE nu mai apar (b475), deci nu au primit stil.
+**Pasul 4:** nivelurile BYOI (Signature / Custom / Bespoke) — clasa `zt-byoi-tier` + `aria-pressed`, 3D, cel ales „apasat". **Butonul BYOI** mutat din tavita EXP intr-o tavita proprie pe randul de sus: ☰ indicatori → **BYOI** → BTC/USDT (`order` in `chartToolbar.css`); pe telefon tastele de unelte 30px, moneda min 88px ca randul sa incapa (~357 din 377 px). Ramane vizibil si cu FOLD si pe ecran complet. Test: `byoiPlacement.test.ts`.
