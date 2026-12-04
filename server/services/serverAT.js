@@ -2680,6 +2680,24 @@ function _enqueueEmergencyClose(userId, pos, exitType) {
 // Inchideri cerute de utilizator (buton Close / Close all), nu de motor.
 const MANUAL_EXIT_TYPES = new Set(['MANUAL_CLIENT']);
 
+// [b486] Ultimul digest de decizie pentru (user, mediu, simbol). Interogarea veche (user_id + symbol,
+// ORDER BY created_at) nu avea index potrivit: SQLite sorta TOATE snapshoturile userului (milioane)
+// la FIECARE inchidere de pozitie → ~23 s cu bucla de evenimente blocata (aplicatia nu se incarca,
+// dead-man switch-ul arma GLOBAL_HALT). Acum mergem pe idx_mlds_user_env_ts (user_id, resolved_env, created_at).
+function _latestDecisionDigest(dbh, userId, pos) {
+    const e = pos && pos.env;
+    const envs = (e === 'DEMO' || e === 'TESTNET' || e === 'REAL') ? [e]
+        : (pos && pos.mode === 'demo') ? ['DEMO'] : ['REAL', 'TESTNET', 'DEMO'];
+    const st = dbh.prepare(_latestDecisionDigest.SQL);
+    let best = null;
+    for (const env of envs) {
+        const r = st.get(userId, env, pos.symbol);
+        if (r && r.decision_digest && (!best || r.created_at > best.created_at)) best = r;
+    }
+    return best ? best.decision_digest : null;
+}
+_latestDecisionDigest.SQL = 'SELECT decision_digest, created_at FROM ml_decision_snapshots WHERE user_id = ? AND resolved_env = ? AND symbol = ? ORDER BY created_at DESC LIMIT 1';
+
 function _closePosition(idx, pos, exitType, price, pnl) {
     // [MULTI-USER] Hard guard — no fallback to user 1
     if (!pos.userId) { logger.error('AT_ENGINE', '_closePosition without pos.userId seq=' + pos.seq + ' — aborting'); return; }
@@ -2873,12 +2891,7 @@ function _closePosition(idx, pos, exitType, price, pnl) {
             if (attrib && attrib.recordAttribution) {
                 const pnlPct = (pnl / pos.size) * 100;
                 let _attrDigest = null;
-                try {
-                    const snapRow = db.db.prepare(
-                        'SELECT decision_digest FROM ml_decision_snapshots WHERE user_id = ? AND symbol = ? ORDER BY created_at DESC LIMIT 1'
-                    ).get(userId, pos.symbol);
-                    if (snapRow && snapRow.decision_digest) _attrDigest = snapRow.decision_digest;
-                } catch (_) {}
+                try { _attrDigest = _latestDecisionDigest(db.db, userId, pos); } catch (_) {} // [b486] era ~23 s/inchidere
                 attrib.recordAttribution({
                     userId,
                     resolvedEnv: pos.env,
@@ -7234,6 +7247,7 @@ module.exports = {
     preLiveChecklist,
     _placeConditionalOrder, // [Phase M] exported for exchange-routing tests
     _cancelOrderSafe, // [b483] exported for exchange-routing tests
+    _latestDecisionDigest, // [b486] test
     toggleActive, // [F1] Per-user AT on/off
     activateKillSwitch,
     resetKill,
