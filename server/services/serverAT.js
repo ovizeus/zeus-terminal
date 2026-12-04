@@ -4266,11 +4266,23 @@ function serverFullyOwnsEntries(userId) {
             flagRealEnabled: MF._SRV_POS_REAL_ENABLED === true,
             isCutover: require('./sp2Cutover').isCutoverUser(userId),
             engineMode: us.engineMode,
-            credsMode: creds ? creds.mode : null,
+            // [b475] PUNTEA: baza de date salveaza cheile reale cu mode 'live'; regula (ownership) vorbeste
+            // 'real'. Nepotrivirea facea ca serverul sa nu detina NICIODATA intrarile pe contul real, iar
+            // motorul din telefon ramanea deblocat (30 nov: 16 ordine reale incercate, oprite doar de garda
+            // fara-SL). Aprobat explicit de operator 4 dec. Serverul tot nu tranzactioneaza REAL cat timp
+            // SERVER_AT e oprit — efectul e doar blocarea motorului din telefon.
+            credsMode: _ownershipCredsMode(creds ? creds.mode : null),
         });
     } catch (_) {
         return false; // fail-closed: uncertain → hybrid behavior (no client lockout)
     }
+}
+
+/** [b475] Vocabularul cheilor (DB: 'live' | 'testnet') → vocabularul regulii de proprietate ('real' | 'testnet'). */
+function _ownershipCredsMode(mode) {
+    if (mode === 'testnet') return 'testnet';
+    if (mode === 'live' || mode === 'real') return 'real';
+    return null;
 }
 
 /** Full state snapshot for API/WebSocket consumers (per-user) */
@@ -7186,6 +7198,7 @@ function _isSLImprovement(side, oldSL, newSL) {
 }
 
 module.exports = {
+    _ownershipCredsMode, // [b475] puntea live→real, testata
     // test-only: assert the watchdog scheduling guard rather than trusting it
     _watchdogArmedForTest: () => _watchdogTimer !== null,
     processBrainDecision,

@@ -15890,3 +15890,28 @@ Apoi: pornirea LIVE pe server (A/B) si OMEGA.
 **Cauza masurata:** regula era „voturi egale (>= 2 de fiecare parte)" (ML lipseste peste tot, `ml: null`). Dar voturile radarului sunt `confBullDirs + confBearDirs` = **mereu 5** → egalitatea e imposibila. Pe 3 zile (55.167 decizii) impartirile au fost doar 1-4, 2-3, 3-2, 0-5, 4-1. In plus, cu pozitie deschisa radarul arata FOCUSED/CONFIDENT/FEARFUL, iar HESITANT bate CONFUSED.
 **Regula noua (client `brainDerived.votesContradict` + server `radarCapture.preMoodOf`, aceeasi):** CONFUSED = impartire 3-2 (cea mai stransa) SI majoritatea contrazice tendinta pietei (`trendBias`). Masurat: **6,0%** din timp (3.334 / 55.167), cam cat NERVOUS (~5%). `trendBias` adaugat in cadrele radarului de pe server (`tb`), in axele live trimise aplicatiei si in inregistrarea de la intrare. Ordinea starilor neschimbata; cu ML prezent, ML decide (ca inainte). Culoarea (#c08bff) si textul existau deja.
 **Teste:** `brainDerived.test.ts`, `radarCapture.test.js`. Backup: `/root/bak-b474/`, tag `pre-b474`.
+
+## 🔎 2026-12-04 — PLAN pasul 2: auditul butoanelor din cockpitul creierului (fara modificari de cod)
+
+| Buton | Ce comanda de fapt | Verdict |
+|---|---|---|
+| MODE ASSIST / AUTO | `S.mode` + `assistArmed` → doar motorul din TELEFON (dsl.ts, autotrade.ts). Serverul NU il citeste (doar il salveaza in setari). | Inert pentru demo (serverul conduce). **Activ pe LIVE** prin motorul din telefon (vezi mai jos). Se scoate odata cu blocarea motorului din telefon pe live. |
+| PROFILE FAST / SWING / DEF | `S.profile` → praguri si TF ale creierului din TELEFON. Pe server doar ETICHETA in inregistrarile radarului (`radarCapture.profileOf`); pragul real = `stc.confMin` din AUTOTRADE. | La fel ca MODE. |
+| DSL (5 moduri) | `stc.dslMode` → serverul il foloseste la deschidere (`serverDSL.getPreset`). | **Functional.** Ramane. |
+| „ML FULL · auto" | Eticheta, nu buton: apare cand ML-DSL Drive conduce iesirile (`/api/dsldrive/state.fullControl`). | **Corect.** Ramane. |
+| SOUND (dreapta sus) | Porneste sunetele alertelor (`_soundBadgeClick`). | Functional. Ramane. |
+| Sound + haptics | Sunet/vibratie la schimbarile de stare ale radarului. | Functional. Ramane. |
+| Focus | Opreste particulele/efectele radarului. | Functional. Ramane. |
+| Radar coins | Satelitii radarului (salvati pe server, `brain_radar_prefs`). | Functional. Ramane. |
+| Lentile, PROTECT reset | Afisaj / resetare protectie. | Functionale. |
+
+**⛔ GASIT (critic pentru LIVE):** `ownership.computeFullOwnership` cere `credsMode === 'real'`, dar cheile reale sunt salvate cu `mode: 'live'` → serverul nu preia NICIODATA intrarile pe contul real, iar motorul din TELEFON ramane deblocat cand aplicatia e deschisa. Pe 30 nov, dupa „AT Activated (LIVE)" (03:27 UTC), audit `ORDER_BLOCKED_NO_SL_SERVER_RESOLVED` × 16 (03:31–14:48): XRP, BNB, BTC — **desi era ales doar BTC**. Toate oprite de garda „fara SL" a serverului. Nicio pozitie deschisa.
+**De facut la pornirea LIVE (vineri):** repara potrivirea `'live'`↔`'real'` (cu test) ca serverul sa detina intrarile reale si sa blocheze motorul din telefon; abia apoi MODE/PROFILE devin inerte peste tot si se pot scoate. Pana atunci: recomandat AUTOTRADE pe LIVE **oprit**.
+
+## 🔒 2026-12-04 — b475: motorul din telefon blocat pe contul real (aprobat explicit: „da repara live") + MODE/PROFILE ascunse
+
+**Reparatie (puntea, nu regula):** `serverAT.serverFullyOwnsEntries` trimitea `creds.mode` ('live' din baza de date) catre `ownership.computeFullOwnership`, care cere exact 'real' sau 'testnet' → pe contul real raspunsul era mereu false. Acum `_ownershipCredsMode`: 'live'/'real' → 'real', 'testnet' → 'testnet', altfel null. Regula pura si testele ei raman neschimbate.
+**Efect:** pentru uid=1 (cutover, live, chei reale, `_SRV_POS_REAL_ENABLED` true) serverul detine intrarile → `serverActive` blocheaza motorul din telefon, iar `/api/order/place` respinge deschiderile automate venite din telefon (inchiderile si ordinele manuale trec). **Nicio tranzactie noua:** bucla creierului inca sare contul real (`SERVER_AT` false), executia blocheaza intrarile non-demo, ARES cere `aresActive` + SERVER_AT.
+**Prima incercare a fost refuzata de sistemul de permisiuni (cale cu bani reali); aplicata dupa acordul explicit al operatorului.**
+**MODE (ASSIST/AUTO) si PROFILE (FAST/SWING/DEF):** ascunse in cockpit (`hidden`, cu id-urile pastrate pentru codul vechi), conform auditului din pasul 2.
+**Teste:** `getfullstate-ownership.test.js` (puntea + regula). Backup `/root/bak-b475/`, tag `pre-b475`.

@@ -204,3 +204,6 @@
 [data-theme="light"] #minbox .modal { background: #f6f8fb !important; border-color: #c9d4e2 !important }
 [data-theme="light"] .zt-inbox-titles h3 { color: #0b1624 }
 [data-theme="light"] .zt-inbox-bar { background: #edf1f6 }
+
+/* [b475] MODE/PROFILE ascunse (comandau doar motorul din telefon) — sigur ascunse indiferent de alte reguli */
+.znc-legacy-ctl[hidden] { display: none !important }

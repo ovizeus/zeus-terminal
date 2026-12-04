@@ -30,3 +30,21 @@ describe('SP2-b full ownership', () => {
     expect(serverFullyOwnsEntries(999999)).toBe(false);
   });
 });
+
+// ─── [b475] puntea: cheile reale sunt salvate cu mode 'live'; regula vorbeste 'real' ───
+describe('[b475] creds vocabulary bridge', () => {
+  const { _ownershipCredsMode } = require('../../server/services/serverAT');
+  const { computeFullOwnership } = require('../../server/services/ownership');
+  test("DB 'live' keys are REAL for the ownership rule; testnet stays testnet; anything else is unknown", () => {
+    expect(_ownershipCredsMode('live')).toBe('real');
+    expect(_ownershipCredsMode('real')).toBe('real');
+    expect(_ownershipCredsMode('testnet')).toBe('testnet');
+    expect(_ownershipCredsMode(null)).toBeNull();
+    expect(_ownershipCredsMode('demo')).toBeNull();
+  });
+  test('a cutover user live on REAL keys is now server-owned (phone engine locked) when REAL is enabled', () => {
+    const base = { flagFull: true, flagRealEnabled: true, isCutover: true, engineMode: 'live' };
+    expect(computeFullOwnership({ ...base, credsMode: _ownershipCredsMode('live') })).toBe(true);
+    expect(computeFullOwnership({ ...base, flagRealEnabled: false, credsMode: _ownershipCredsMode('live') })).toBe(false);
+  });
+});

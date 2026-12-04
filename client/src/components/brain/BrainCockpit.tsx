@@ -320,15 +320,20 @@ export const BrainCockpit = memo(function BrainCockpit() {
 
       {/* MODE / PROFILE BAR — static shell, legacy JS manages active states via getElementById */}
       <div className="znc-mbar">
-        <span className="znc-lbl">MODE:</span>
-        <button id="bmode-assist" className="znc-mbtn act-assist" onClick={() => (window as any).setBrainMode?.('assist')}>ASSIST</button>
-        <button id="bmode-auto" className="znc-mbtn" onClick={() => (window as any).setBrainMode?.('auto')}>AUTO</button>
-        <div className="znc-sep"></div>
-        <span className="znc-lbl">PROFILE:</span>
-        <button id="prof-fast" className="znc-pbtn act-fast" onClick={() => (window as any).setProfile?.('fast')}>FAST</button>
-        <button id="prof-swing" className="znc-pbtn" onClick={() => (window as any).setProfile?.('swing')}>SWING</button>
-        <button id="prof-defensive" className="znc-pbtn" onClick={() => (window as any).setProfile?.('defensive')}>DEF</button>
-        <div className="znc-sep"></div>
+        {/* [b475] MODE (ASSIST/AUTO) si PROFILE (FAST/SWING/DEF) comandau doar motorul din TELEFON; serverul
+            (care tranzactioneaza pe demo si detine acum si contul real) nu le citeste — pragurile reale vin
+            din AUTOTRADE. Ascunse, nu sterse: codul vechi le cauta dupa id (bmode-*, prof-*). Audit: Book, pasul 2. */}
+        <span className="znc-legacy-ctl" hidden>
+          <span className="znc-lbl">MODE:</span>
+          <button id="bmode-assist" className="znc-mbtn act-assist" onClick={() => (window as any).setBrainMode?.('assist')}>ASSIST</button>
+          <button id="bmode-auto" className="znc-mbtn" onClick={() => (window as any).setBrainMode?.('auto')}>AUTO</button>
+          <div className="znc-sep"></div>
+          <span className="znc-lbl">PROFILE:</span>
+          <button id="prof-fast" className="znc-pbtn act-fast" onClick={() => (window as any).setProfile?.('fast')}>FAST</button>
+          <button id="prof-swing" className="znc-pbtn" onClick={() => (window as any).setProfile?.('swing')}>SWING</button>
+          <button id="prof-defensive" className="znc-pbtn" onClick={() => (window as any).setProfile?.('defensive')}>DEF</button>
+          <div className="znc-sep"></div>
+        </span>
         <span className="znc-lbl">DSL:</span>
         {mlFull ? (
           <span id="dsl-mlfull" className="znc-dbtn" style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', color: '#c8acff', fontWeight: 700, fontSize: '13px', padding: '6px 20px', letterSpacing: '0.6px', cursor: 'default', borderColor: '#7c4dffaa', background: 'linear-gradient(180deg,#7c4dff2e,#7c4dff14)', borderRadius: '7px', boxShadow: '0 0 12px #7c4dff44' }} title="ML-DSL Drive owns the stop — modes are auto-controlled">
