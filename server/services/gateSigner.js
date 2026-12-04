@@ -65,8 +65,16 @@ function buildRequest(method, path, params = {}, creds = {}, options = {}) {
 }
 
 /** Trimite cererea; intoarce { status, ok, data } — data e JSON-ul Gate (sau { label, message } la eroare). */
+function _buildPublic(method, path, params, creds) {
+    if (!creds || !creds.baseUrl) throw new Error('gateSigner: creds.baseUrl required (refusing to default to production)');
+    const relPath = _fullPath(path).slice(API_PREFIX.length);
+    const query = canonicalizeQuery(params);
+    return { method: String(method).toUpperCase(), url: _stripApiPrefix(creds.baseUrl) + relPath + (query ? '?' + query : ''), headers: { Accept: 'application/json' } };
+}
+
 async function sendSignedRequest(method, path, params = {}, creds = {}, options = {}) {
-    const req = buildRequest(method, path, params, creds, options);
+    // options.public: date publice (ex. detaliile contractului) — fara chei, fara semnatura
+    const req = options.public ? _buildPublic(method, path, params, creds) : buildRequest(method, path, params, creds, options);
     try {
         const _ecb = require('./exchangeCircuitBreaker');
         if (!_ecb.canDispatch('gate')) {
