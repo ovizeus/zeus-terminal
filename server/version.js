@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.445',
-    build: 472,
+    version: '1.7.446',
+    build: 473,
     date: '2026-11-29',
     changelog: [
+        'b473 v1.7.446 - Plic complet: mesaje automate despre cont (cont aprobat, acces complet, parola schimbata, 2FA pornit/oprit) si formular in Admin → Support / Ops pentru anunturi catre toti sau catre un cont dupa email.',
         'b472 v1.7.445 - Corectie la jurnalul pe medii: tranzactia REALA din 30 nov (BTCUSDT SHORT +6,88 $) revine din TESTNET in LIVE. Plicul de mesaje cu aspect institutional (filtre, Mark all read).',
         'b471 v1.7.444 - Plic de mesaje in antet (noutati, anunturi, mesaje despre cont, raspunsuri de la suport), pe server si pe cont, cu numarul de necitite. TERMINATOR: caseta WIN RATE se porneste/opreste din setarile indicatorului.',
         'b470 v1.7.443 - Jurnal si contoare pe mediu: DEMO / LIVE (doar bani reali) / TESTNET. Cele 258 de tranzactii live vechi (testnet apr-aug) trec la TESTNET, LIVE porneste de la zero. Pagina de jurnal are fila Testnet.',

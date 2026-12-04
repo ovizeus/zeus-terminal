@@ -885,6 +885,8 @@ router.post('/admin/approve', (req, res) => {
         // [2026-11-13] „Accesul a fost aprobat" — o singura data; o a doua
         // apasare pe Approve nu mai trimite.
         if (!wasApproved) void accountEmails.sendAccountEmail('approved', normalEmail);
+        // [b473] si in plic
+        if (!wasApproved) { try { require('../services/inbox').post({ userId: user.id, kind: 'account', title: 'Your account was approved', body: 'Welcome to Zeus. Your account is active. New accounts start with view access; full access, including trading with your own exchange keys, is enabled by the team.', createdBy: caller.id }); } catch (_) { /* */ } }
         logger.info('AUTH', 'Admin approved user', { target: _mask(normalEmail) });
         res.json({ ok: true });
     } catch (err) {
@@ -909,6 +911,8 @@ router.post('/admin/access-level', (req, res) => {
         db.auditLog(caller.id, 'ADMIN_ACCESS_LEVEL', { targetId: target.id, from, to: level }, req.ip);
         // [2026-11-14] Doar la ridicare, si doar daca s-a schimbat ceva.
         if (level === 'full' && from !== 'full') void accountEmails.sendAccountEmail('access_full', target.email);
+        // [b473] si in plic
+        if (level !== from) { try { require('../services/inbox').post({ userId: target.id, kind: 'account', title: level === 'full' ? 'Full access enabled' : 'Access changed to view only', body: level === 'full' ? 'You can now use every tool, including autotrade and your own exchange keys. Real-money trading asks you to accept the risk first (Terms, section 2.5).' : 'Your account can view markets and tools; trading is turned off.', link: 'settings', createdBy: caller.id }); } catch (_) { /* */ } }
         logger.info('AUTH', 'Admin changed access level', { target: _mask(target.email), from, to: level });
         res.json({ ok: true, accessLevel: level });
     } catch (err) {
@@ -1586,6 +1590,8 @@ router.post('/change-password/confirm', async (req, res) => {
         _setAuthCookie(res, newToken, user.id);
 
         db.auditLog(user.id, 'CHANGE_PASSWORD_SUCCESS', {}, req.ip);
+        // [b473] avertizare de securitate si in plic
+        try { require('../services/inbox').post({ userId: user.id, kind: 'account', title: 'Your password was changed', body: 'If this was not you, reset your password now and contact support.', link: 'support' }); } catch (_) { /* */ }
         // [2026-11-14] Confirmare: daca altcineva a schimbat parola, omul afla.
         void accountEmails.sendAccountEmail('password_changed', decoded.email);
         logger.info('AUTH', 'Password changed', { email: _mask(decoded.email) });

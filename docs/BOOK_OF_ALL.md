@@ -15867,3 +15867,9 @@ Inainte de orice schimbare in `migration_flags.json`: backup + verificare `_vali
 **Reparat:** `tradeEnv.correctSplitFromClosed` (pur, testat) + o data la restaurare (`liveStatsSplitV2`): randurile `at_closed` live inchise dupa 30 nov 03:09 UTC clasificate LIVE trec inapoi in `liveStats` (iesiri, PnL, castiguri/pierderi; intrarile doar pentru ce a deschis Zeus, nu EXTERNAL). Audit `LIVE_STATS_SPLIT_V2`. Backup inainte: `/root/engine1.bak-pre-b472.json`.
 **De retinut:** cu `SERVER_AT = false`, pozitiile reale tot pot aparea prin preluare EXTERNAL (deschise pe Binance) si inchidere din aplicatie.
 **Plic:** fereastra MESSAGES in otel-albastru (nu galben), antet cu numar de necitite, filtre segmentate (All/Updates/Notices/Account/Support), „Mark all read", „Show more", marcate citite la inchidere.
+
+## ✉️ 2026-12-04 — b473: plicul complet (mesaje despre cont + anunturi din Admin)
+
+- **Automat in plic** (`kind: account`): cont aprobat, acces complet pornit / trecut pe view-only, parola schimbata (cu legatura spre suport), 2FA pornit / oprit. Pe langa emailurile care existau.
+- **Admin → Support / Ops → „Send a message"** (`AnnounceCard`): catre toate conturile (cere confirmare) sau catre un cont dupa email; tip Notice / Product update; buton optional (jurnal, stiri, piete, setari, suport). Ruta `POST /api/inbox/broadcast` accepta acum si `email`; ramane doar admin si doar pe domeniul de admin.
+- Teste: `b471-inbox` (ruta: doar admin, email necunoscut refuzat, mesaj personal ajunge doar la cont), `announceCard` (confirmare la toti, antet CSRF, email valid).

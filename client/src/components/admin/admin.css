@@ -509,3 +509,22 @@
   .zac-tile { padding: 11px; }
   .zac-tile-blurb { display: none; }
 }
+
+/* [b473] Admin → Support / Ops: trimite un mesaj in plicul utilizatorilor */
+.zt-announce { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; padding: 14px; border-radius: 12px;
+  background: linear-gradient(180deg, #111a2a, #0b1220); border: 1px solid #22344d; border-top-color: #31486a }
+.zt-announce-head h4 { margin: 0; font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; color: #e8f2fb }
+.zt-announce-head span { display: block; margin-top: 3px; font-size: 11px; color: #6f8399 }
+.zt-announce input, .zt-announce textarea, .zt-announce select {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid #22344d; background: #070c16; color: #d6e2ee; font: inherit; font-size: 12px }
+.zt-announce textarea { resize: vertical; min-height: 78px }
+.zt-announce-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.zt-announce-row label { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #6f8399; min-width: 44px }
+.zt-announce-row select { width: auto; flex: 1 1 140px }
+.zt-announce-send { margin-left: auto; padding: 8px 16px; border-radius: 8px; font-weight: 700; letter-spacing: .8px; cursor: pointer; color: #e8f2fb;
+  background: linear-gradient(180deg, #16415a, #0e2a3c); border: 1px solid #1f6585; box-shadow: 0 2px 0 #04070d }
+.zt-announce-send.confirm { background: linear-gradient(180deg, #5a3a12, #3a250b); border-color: #a8701f }
+.zt-announce-send:disabled { opacity: .45; cursor: default }
+.zt-announce-msg { font-size: 11.5px; padding: 6px 8px; border-radius: 6px }
+.zt-announce-msg.ok { color: #22e39a; background: rgba(34, 227, 154, .07) }
+.zt-announce-msg.err { color: #ff7484; background: rgba(255, 79, 99, .08) }

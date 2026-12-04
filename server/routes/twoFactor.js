@@ -72,6 +72,7 @@ router.post('/confirm', (req, res) => {
         return res.status(400).json({ ok: false, error: msg });
     }
     db.auditLog(u.id, 'TWO_FACTOR_ENABLED', {}, req.ip);
+    try { require('../services/inbox').post({ userId: u.id, kind: 'account', title: 'Two-factor authentication is on', body: 'Sign-ins and new exchange keys now ask for a code from your authenticator app.' }); } catch (_) { /* [b473] plic */ }
     logger.info('AUTH', `2FA enabled uid=${u.id}`);
     _mail('two_factor_enabled', u.email);
     res.json({ ok: true, recoveryCodes: r.recoveryCodes });
@@ -87,6 +88,7 @@ router.post('/disable', async (req, res) => {
     const r = twoFactor.disable(u.id, req.body && req.body.code);
     if (!r.ok) return res.status(400).json({ ok: false, error: 'Wrong code.' });
     db.auditLog(u.id, 'TWO_FACTOR_DISABLED', {}, req.ip);
+    try { require('../services/inbox').post({ userId: u.id, kind: 'account', title: 'Two-factor authentication was turned off', body: 'If this was not you, change your password and contact support.', link: 'support' }); } catch (_) { /* [b473] plic */ }
     logger.info('AUTH', `2FA disabled uid=${u.id}`);
     _mail('two_factor_disabled', u.email);
     res.json({ ok: true });

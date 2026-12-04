@@ -46,3 +46,30 @@ test('bad input is refused', () => {
 });
 
 afterAll(() => { try { db.db.prepare('DELETE FROM inbox_reads WHERE user_id IN (?, ?)').run(U1, U2); } catch (_) { /* */ } });
+
+// [b473] anunt din Admin: catre toti sau catre un cont dupa email
+describe('broadcast route', () => {
+    const router = require('../../server/routes/inbox');
+    const call = (user, body) => {
+        const layer = router.stack.find((l) => l.route && l.route.path === '/broadcast');
+        let status = 200, out = null;
+        const res = { status(c) { status = c; return this; }, json(b) { out = b; } };
+        const fns = layer.route.stack.map((s) => s.handle);
+        let i = 0; const next = () => { const f = fns[i++]; if (f) f({ user, body, ip: '127.0.0.1' }, res, next); };
+        next();
+        return { status, out };
+    };
+    test('only admins can send', () => {
+        expect(call({ id: U1, role: 'user' }, { title: 'x' }).status).toBe(403);
+    });
+    test('unknown email is refused, known email reaches only that account', () => {
+        expect(call({ id: 1, role: 'admin' }, { title: 'Hi', email: 'nobody-' + Date.now() + '@example.com' }).status).toBe(404);
+        const email = 'inbox-' + Date.now() + '@example.com';
+        db.db.prepare("INSERT INTO users (email, password_hash, role) VALUES (?, 'x', 'user')").run(email);
+        const uid = db.findUserByEmail(email).id;
+        const r = call({ id: 1, role: 'admin' }, { title: 'Personal hello', email });
+        expect(r.out && r.out.ok).toBe(true);
+        expect(inbox.list(uid).items.some((m) => m.id === r.out.id && !m.global)).toBe(true);
+        expect(inbox.list(U2).items.some((m) => m.id === r.out.id)).toBe(false);
+    });
+});

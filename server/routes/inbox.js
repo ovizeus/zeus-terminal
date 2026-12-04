@@ -33,9 +33,16 @@ router.post('/read', _requireAuth, (req, res) => {
 router.post('/broadcast', _requireAuth, _requireAdmin, (req, res) => {
     const b = req.body || {};
     const kind = b.kind === 'update' ? 'update' : 'announcement';
-    const id = inbox.post({ userId: b.userId == null || b.userId === '' ? null : b.userId, kind, title: b.title, body: b.body, link: b.link, createdBy: req.user.id });
+    // [b473] destinatar: toti (implicit), un id de cont sau o adresa de email
+    let to = b.userId == null || b.userId === '' ? null : b.userId;
+    if (b.email) {
+        const u = require('../services/database').findUserByEmail(String(b.email).toLowerCase().trim());
+        if (!u) return res.status(404).json({ ok: false, error: 'No account with that email' });
+        to = u.id;
+    }
+    const id = inbox.post({ userId: to, kind, title: b.title, body: b.body, link: b.link, createdBy: req.user.id });
     if (!id) return res.status(400).json({ ok: false, error: 'title required (max 120), body max 2000' });
-    try { require('../services/database').auditLog(req.user.id, 'INBOX_BROADCAST', { id, kind, to: b.userId || 'all' }, req.ip); } catch (_) { /* */ }
+    try { require('../services/database').auditLog(req.user.id, 'INBOX_BROADCAST', { id, kind, to: to || 'all' }, req.ip); } catch (_) { /* */ }
     res.json({ ok: true, id });
 });
 

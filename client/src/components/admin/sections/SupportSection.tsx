@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSupportStore } from '../../../stores/supportStore'
 import type { SupportMsg } from '../../../stores/supportStore'
+import { AnnounceCard } from './AnnounceCard'
 
 interface Convo { user_id: number; email: string | null; last_message: string; last_at: string; unread_count: number }
 
@@ -67,6 +68,7 @@ export function SupportSection() {
 
   return (
     <div id="adminSupport">
+      <AnnounceCard />
       <div className="as-cols">
         <div className="as-list">
           {convos.length === 0 && <div className="as-empty">No conversations yet.</div>}
