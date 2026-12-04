@@ -32,3 +32,17 @@ describe('[b483] Gate is a real exchange now', () => {
     expect(container.querySelector('[data-testid="coming-soon-card-gate"]')).toBeNull()
   })
 })
+
+describe('[b484] every exchange card has the same size', () => {
+  it('grid rows are equal and every card fills its cell', () => {
+    const { container } = render(<MultiExchangePage />)
+    const grid = container.querySelector('[data-testid="exchange-grid"]') as HTMLElement
+    expect(grid.style.gridAutoRows).toBe('1fr')
+    const cards = Array.from(grid.children) as HTMLElement[]
+    expect(cards.length).toBeGreaterThanOrEqual(8)
+    for (const c of cards) {
+      expect(c.style.height).toBe('100%')
+      expect(c.style.boxSizing).toBe('border-box')
+    }
+  })
+})

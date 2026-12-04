@@ -117,9 +117,11 @@ export function MultiExchangePage() {
         </div>
       )}
 
-      <div style={{
+      {/* [b484] toate cardurile la fel de mari: randuri egale (cel mai inalt card da masura) */}
+      <div data-testid="exchange-grid" style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+        gridAutoRows: '1fr',
         gap: '12px',
       }}>
         <ExchangeCard

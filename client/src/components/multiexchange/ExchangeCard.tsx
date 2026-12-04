@@ -63,6 +63,11 @@ export function ExchangeCard({ id, label, status, account, blockedMessage, onCli
         border: `1px solid ${borderColor}${status === 'active' ? '' : '55'}`,
         borderRadius: '12px',
         ['--zx-acc' as any]: accent,
+        height: '100%',
+        minHeight: '128px',
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
         padding: '14px',
         cursor: isClickable ? 'pointer' : 'not-allowed',
         opacity: status === 'blocked' ? 0.75 : 1,
@@ -99,12 +104,13 @@ export function ExchangeCard({ id, label, status, account, blockedMessage, onCli
         </div>
       )}
 
+      {status === 'switchable' && <div style={{ minHeight: '10px', flex: '1 0 10px' }} />}
       {status === 'switchable' && (
         <button
           data-testid={`exchange-switch-${id}`}
           onClick={(e) => { e.stopPropagation(); onSwitch?.(id) }}
           style={{
-            marginTop: '10px', width: '100%', padding: '8px',
+            marginTop: 'auto', width: '100%', padding: '8px', // [b484] jos pe card, aliniat pe toate
             background: 'transparent', border: `1px solid ${accent}`, borderRadius: '4px',
             color: accent, fontFamily: 'Orbitron, sans-serif', fontWeight: 700, fontSize: '11px',
             letterSpacing: '1px', cursor: 'pointer',

@@ -15960,3 +15960,6 @@ Cerut de operator: „adauga si gate.io … api real testnet … tot cu switch o
 - Aplicatie: cardul GATE e real (sub BYBIT, albastru #2f7bff), formularul/Switch-ul sunt generice; etichetele BINANCE/BYBIT/GATE peste tot (16 fisiere).
 - Teste: `b483-gate-signer`, `b483-gateOps` (18), `b483-gate-wiring`, `cards3d`.
 - **NETESTAT pe bursa reala:** niciun ordin Gate nu a plecat inca. Primul pas = cheia de TESTNET a operatorului, un ordin mic, SL/TP vizibile pe Gate, inchidere.
+
+## 📐 2026-12-04 — b484: cardurile de burse la aceeasi dimensiune
+Grila `exchange-grid` cu `gridAutoRows: 1fr` (cel mai inalt card da masura randului), fiecare card `height:100%` + `minHeight 128px`; butonul SWITCH lipit jos. Test: `cards3d.test.tsx`.
