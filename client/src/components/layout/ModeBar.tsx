@@ -58,7 +58,9 @@ export function ModeBar() {
   } else if (executionEnv === null) {
     barClass += ' zmb-locked'
     modeText = 'LIVE — LOCKED'
-    btnText = 'CONFIGURE LIVE'
+    // [b487] aici motorul e deja pe LIVE fara cheie valida: singura iesire utila e DEMO
+    // (inainte „CONFIGURE LIVE" refuza si trecerea pe DEMO → userul ramanea blocat).
+    btnText = 'ACTIVATE DEMO'
     btnClass += ' zmb-btn-locked'
     indClass += ' zmb-ind-locked'
     modeKey = 'locked'
@@ -99,11 +101,7 @@ export function ModeBar() {
       }
       switchGlobalMode('live')
     } else {
-      if (executionEnv === null) {
-        toast('LIVE MODE LOCKED: ' + (executionBlockedReason === 'INVALID_ACTIVE_API_CONFIGURATION' ? 'Invalid active API configuration' : 'No valid API credentials configured'), 3500, _ZI.w)
-        openModal('settings')
-        return
-      }
+      // [b487] Inapoi pe DEMO e mereu permis — nu cere chei de bursa.
       switchGlobalMode('demo')
     }
   }

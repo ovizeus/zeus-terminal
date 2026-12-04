@@ -1,7 +1,6 @@
 // Zeus Terminal — ui/modebar.ts (ported from ui/modebar.js)
 // Global Execution Mode Bar — visual control for demo/live mode
 import { getATObject } from '../services/stateAccessors'
-import { toast } from '../data/marketDataHelpers'
 import { switchGlobalMode } from '../data/marketDataTrading'
 const w = window as any; // kept for w._executionEnv, w._apiConfigured
 
@@ -60,7 +59,7 @@ export function updateModeBar(): void {
   } else if (env === null && mode === 'live') {
     bar.classList.add('zmb-locked');
     modeEl.textContent = 'LIVE \u2014 LOCKED';
-    btnEl.textContent = 'CONFIGURE LIVE';
+    btnEl.textContent = 'ACTIVATE DEMO'; // [b487] iesirea din LIVE fara cheie
     btnEl.className = 'zmb-btn zmb-btn-locked';
     if (indEl) indEl.className = 'zmb-indicator zmb-ind-locked';
   } else if (env === 'REAL') {
@@ -72,7 +71,7 @@ export function updateModeBar(): void {
   } else {
     bar.classList.add('zmb-locked');
     modeEl.textContent = 'LIVE \u2014 LOCKED';
-    btnEl.textContent = 'CONFIGURE LIVE';
+    btnEl.textContent = 'ACTIVATE DEMO'; // [b487] iesirea din LIVE fara cheie
     btnEl.className = 'zmb-btn zmb-btn-locked';
     if (indEl) indEl.className = 'zmb-indicator zmb-ind-locked';
   }
@@ -86,8 +85,10 @@ export function _modeBarSwitch(): void {
   var blockedReason = w._executionBlockedReason;
 
   // LOCKED state: non-demo with no canonical exec env — guide user to settings
+  // [b487] LIVE fara cheie: inainte refuza si DEMO (userul ramanea blocat). Inapoi pe DEMO e mereu permis.
   if (mode === 'live' && env === null) {
-    toast('LIVE MODE LOCKED: ' + (blockedReason === 'INVALID_ACTIVE_API_CONFIGURATION' ? 'Invalid active API configuration' : 'No valid API credentials configured'), 3500);
+    void blockedReason;
+    switchGlobalMode('demo');
     return;
   }
 
