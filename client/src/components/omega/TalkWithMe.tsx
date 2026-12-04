@@ -25,9 +25,12 @@ interface Props {
      * simply fills the view.
      */
     fullPage?: boolean
+    /** [b480] Intrebarea scrisa in bara Ask OMEGA de pe pagina: se trimite o singura data, la deschidere. */
+    initialQuestion?: string | null
+    onInitialSent?: () => void
 }
 
-export function TalkWithMe({ voiceOn, onUtteranceLogged, fullPage = false }: Props) {
+export function TalkWithMe({ voiceOn, onUtteranceLogged, fullPage = false, initialQuestion = null, onInitialSent }: Props) {
     // [Sub-A 2026-05-19] consume Zustand store instead of local state — enables
     // cross-component sync with Settings Clear button + persistence on refresh
     const history = useOmegaChatStore((s) => s.history)
@@ -118,8 +121,18 @@ export function TalkWithMe({ voiceOn, onUtteranceLogged, fullPage = false }: Pro
         }
     }, [isOpen])
 
-    async function handleSend() {
-        const text = input.trim()
+    // [b480] intrebarea venita din bara de pe pagina se trimite o singura data
+    const _initialSent = useRef(false)
+    useEffect(() => {
+        if (!initialQuestion || _initialSent.current) return
+        _initialSent.current = true
+        void handleSend(initialQuestion)
+        if (onInitialSent) onInitialSent()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [initialQuestion])
+
+    async function handleSend(override?: string) {
+        const text = (typeof override === 'string' ? override : input).trim()
         if (!text || sending) return
         setError(null)
         setSending(true)
@@ -261,7 +274,7 @@ export function TalkWithMe({ voiceOn, onUtteranceLogged, fullPage = false }: Pro
                 />
                 <button
                     className="omega-chat-send"
-                    onClick={handleSend}
+                    onClick={() => { void handleSend() }}
                     disabled={sending || !input.trim()}
                     aria-label="send to omega"
                 >

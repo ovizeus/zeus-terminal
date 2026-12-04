@@ -15928,3 +15928,8 @@ Apoi: pornirea LIVE pe server (A/B) si OMEGA.
 - `newsFeed.BRIEF_MS`: 30 min → **2 h** (12 rezumate/zi in loc de 48) — rezumatul de stiri consuma aceeasi limita gratuita Groq ca chatul OMEGA.
 - `llmClient._logRefusal`: refuzul furnizorului (ex. HTTP 429) lasa o linie `[OMEGA_LLM]` in jurnal, cel mult una pe minut, pe ambele cai (chat si stream). Inainte se vedea doar ca mesaj in chat.
 - Daca tot ajunge la limita: varianta Claude (Sonnet pentru chat, Haiku pentru stiri, ~5-10 $/luna) cu Groq ca rezerva — vezi memoria OMEGA.
+- 2026-12-04 **b480 NEINCEPUT (limita)**: bara „Ask OMEGA..." (poza operatorului: neagra, rama aurie→cyan, buton rotund auriu) in locul casetei OMEGA CHAT AI; intrebarea deschide chatul si se trimite. Backup in /root/bak-b480/, tag pre-b480. Apoi varianta A (decisa de operator).
+
+## 💬 2026-12-04 — b480: bara „Ask OMEGA..." (dupa poza operatorului)
+
+In locul casetei „OMEGA CHAT AI": `OmegaChatCard` = formular cu campul „Ask OMEGA..." si butonul rotund auriu (sageata); stil in `panels3d.css` (`.omega-ask*`: negru, rama 1,5 px aurie → cyan cu stralucire, text gri). Intrebarea → `OmegaPage` o tine in `askQ` si deschide chatul ca pagina; `TalkWithMe` primeste `initialQuestion` si o trimite o singura data prin acelasi `handleSend` (acum `handleSend(override?)`). Fara text, butonul si randul „Open chat · N messages" deschid conversatia. Teste: `omegaChatCard.test.tsx`, `omegaChatView.test.tsx` (actualizate: textul „OMEGA CHAT AI" nu mai exista, la cererea lui). Backup `/root/bak-b480/`.

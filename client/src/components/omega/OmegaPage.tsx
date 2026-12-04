@@ -43,6 +43,8 @@ type OmegaView = 'main' | 'doctor' | 'ring5' | 'report' | 'chat' | 'voice'
 
 export function OmegaPage() {
     const [view, setView] = useState<OmegaView>('main')
+    // [b480] intrebarea scrisa in bara Ask OMEGA — chatul o trimite cand se deschide
+    const [askQ, setAskQ] = useState<string | null>(null)
     // Only the count is read here; the chat itself owns the history.
     const chatCount = useOmegaChatStore((s) => s.history.length)
     const loadChatHistory = useOmegaChatStore((s) => s.loadHistory)
@@ -196,7 +198,7 @@ export function OmegaPage() {
                     </h1>
                 </div>
                 <div className="omega-page-dedicated-body omega-page-chat-body">
-                    <TalkWithMe voiceOn={voiceOn} onUtteranceLogged={handleUtteranceLogged} fullPage />
+                    <TalkWithMe voiceOn={voiceOn} onUtteranceLogged={handleUtteranceLogged} fullPage initialQuestion={askQ} onInitialSent={() => setAskQ(null)} />
                 </div>
             </div>
         )
@@ -348,7 +350,7 @@ export function OmegaPage() {
                     />
                 </div>
                 <div className="omega-page-entry">
-                    <OmegaChatCard count={chatCount} onOpen={() => setView('chat')} />
+                    <OmegaChatCard count={chatCount} onOpen={() => setView('chat')} onAsk={(t) => { setAskQ(t); setView('chat') }} />
                 </div>
             </div>
         </div>

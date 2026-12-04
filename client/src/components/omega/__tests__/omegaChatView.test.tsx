@@ -67,7 +67,7 @@ describe('OMEGA page — the chat is a place you go to, not a bar over the feed'
     render(<OmegaPage />)
     expect(screen.queryByTestId('talkwithme')).toBeNull()
     expect(card()).toBeTruthy()
-    expect(screen.getByText('OMEGA CHAT AI')).toBeTruthy()
+    expect(screen.getByPlaceholderText('Ask OMEGA...')).toBeTruthy() // [b480] bara in locul casetei
   })
 
   it('REGRESSION: the cards live INSIDE the page grid', () => {
@@ -109,7 +109,7 @@ describe('OMEGA page — the chat is a place you go to, not a bar over the feed'
 
   it('the card reads its count from the store, so it is right before the chat is ever opened', () => {
     render(<OmegaPage />)
-    expect(screen.getByText('2 messages — tap to open')).toBeTruthy()
+    expect(screen.getByText('Open chat · 2 messages')).toBeTruthy() // [b480] randul de sub bara Ask OMEGA
     // And the page loads the history itself — TalkWithMe used to do it on mount,
     // and it no longer mounts until the chat is opened.
     expect(loadHistory).toHaveBeenCalled()
@@ -148,5 +148,15 @@ describe('OMEGA page — the chat is a place you go to, not a bar over the feed'
     const ev = new CustomEvent('zeus:page-back', { cancelable: true })
     act(() => { window.dispatchEvent(ev) })
     expect(ev.defaultPrevented).toBe(false)
+  })
+})
+
+// [b480] intrebarea scrisa in bara Ask OMEGA deschide chatul ca pagina si se trimite o data
+describe('OMEGA page — Ask OMEGA bar', () => {
+  it('a typed question opens the chat page', () => {
+    render(<OmegaPage />)
+    fireEvent.change(screen.getByPlaceholderText('Ask OMEGA...'), { target: { value: 'what now?' } })
+    fireEvent.click(screen.getByLabelText('Send to OMEGA'))
+    expect(screen.queryByPlaceholderText('Ask OMEGA...')).toBeNull()
   })
 })

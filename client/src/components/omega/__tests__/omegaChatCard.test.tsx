@@ -7,7 +7,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { OmegaChatCard } from '../OmegaChatCard'
-import { chatCardHint, chatCardAriaLabel } from '../chatCardText'
+import { chatCardHint, chatCardAriaLabel, chatOpenLine } from '../chatCardText'
 
 describe('chatCardHint', () => {
   it('counts messages, and gets the plural right', () => {
@@ -35,29 +35,37 @@ describe('chatCardHint', () => {
   })
 })
 
-describe('<OmegaChatCard>', () => {
-  it('shows the name, the emblem and the count', () => {
-    const { container } = render(<OmegaChatCard count={50} onOpen={() => {}} />)
-    expect(screen.getByText('OMEGA CHAT AI')).toBeTruthy()
-    expect(screen.getByText('50 messages — tap to open')).toBeTruthy()
-    const emblem = container.querySelector('.omega-chat-card-emblem') as HTMLElement
-    expect(emblem).toBeTruthy()
-    // The gold alpha-omega, the same file TheOrb uses — not an invented asset.
-    expect(emblem.style.backgroundImage).toContain('omega/emblem.jpg')
+// [b480 2026-12-04] Cererea operatorului (cu poza): in locul casetei „OMEGA CHAT AI", o bara „Ask OMEGA...".
+// Intrebarea scrisa aici deschide chatul si se trimite; fara text, butonul doar deschide conversatia.
+describe('<OmegaChatCard> — Ask OMEGA bar', () => {
+  it('shows the Ask OMEGA field and the message count line', () => {
+    render(<OmegaChatCard count={50} onOpen={() => {}} />)
+    expect(screen.getByPlaceholderText('Ask OMEGA...')).toBeTruthy()
+    expect(screen.getByText(chatOpenLine(50))).toBeTruthy()
   })
 
-  it('REGRESSION: tapping it opens the chat', () => {
+  it('a typed question goes to onAsk (the page opens the chat and sends it)', () => {
+    const onAsk = vi.fn(); const onOpen = vi.fn()
+    render(<OmegaChatCard count={3} onOpen={onOpen} onAsk={onAsk} />)
+    fireEvent.change(screen.getByPlaceholderText('Ask OMEGA...'), { target: { value: '  how is BTC?  ' } })
+    fireEvent.click(screen.getByLabelText('Send to OMEGA'))
+    expect(onAsk).toHaveBeenCalledWith('how is BTC?')
+    expect(onOpen).not.toHaveBeenCalled()
+    expect((screen.getByPlaceholderText('Ask OMEGA...') as HTMLInputElement).value).toBe('')
+  })
+
+  it('REGRESSION: with nothing typed, the button and the line still open the chat', () => {
     const onOpen = vi.fn()
-    render(<OmegaChatCard count={3} onOpen={onOpen} />)
-    fireEvent.click(screen.getByRole('button'))
-    expect(onOpen).toHaveBeenCalledTimes(1)
+    render(<OmegaChatCard count={3} onOpen={onOpen} onAsk={() => {}} />)
+    fireEvent.click(screen.getByLabelText('Send to OMEGA'))
+    fireEvent.click(screen.getByText(chatOpenLine(3)))
+    expect(onOpen).toHaveBeenCalledTimes(2)
   })
 
-  it('is a real button, so keyboard and screen readers reach it', () => {
-    render(<OmegaChatCard count={0} onOpen={() => {}} />)
-    const btn = screen.getByRole('button') as HTMLButtonElement
-    expect(btn.tagName).toBe('BUTTON')
-    expect(btn.type).toBe('button') // not submit — it is not in a form, and never will be
-    expect(btn.getAttribute('aria-label')).toBe('Open OMEGA chat — tap to chat')
+  it('the open line reads well', () => {
+    expect(chatOpenLine(0)).toBe('Open chat')
+    expect(chatOpenLine(1)).toBe('Open chat · 1 message')
+    expect(chatOpenLine(50)).toBe('Open chat · 50 messages')
+    expect(chatOpenLine(null)).toBe('Open chat')
   })
 })

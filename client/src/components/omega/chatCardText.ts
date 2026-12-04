@@ -22,3 +22,10 @@ export function chatCardHint(count: unknown): string {
 export function chatCardAriaLabel(count: unknown): string {
     return `Open OMEGA chat — ${chatCardHint(count)}`
 }
+
+/** [b480] Randul de sub bara „Ask OMEGA...": deschide conversatia de pana acum. */
+export function chatOpenLine(count: unknown): string {
+    const n = typeof count === 'number' && Number.isFinite(count) ? Math.floor(count) : 0
+    if (n <= 0) return 'Open chat'
+    return n === 1 ? 'Open chat · 1 message' : `Open chat · ${n} messages`
+}

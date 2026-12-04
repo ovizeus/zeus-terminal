@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.450',
-    build: 479,
+    version: '1.7.451',
+    build: 480,
     date: '2026-11-29',
     changelog: [
+        'b480 v1.7.451 - OMEGA: bara Ask OMEGA in locul casetei OMEGA CHAT AI (neagra, rama aurie spre cyan, buton rotund auriu). Intrebarea scrisa aici deschide chatul si se trimite singura; dedesubt, Open chat cu numarul de mesaje.',
         'b479 v1.7.450 - OMEGA: rezumatul de stiri la 2 ore (nu 30 min) ca sa ramana limita gratuita Groq pentru chat; refuzurile Groq (429) apar acum in jurnal. b477-b478: BYOI in curcubeu.',
         'b476 v1.7.449 - Doar aspect: butoanele radarului (Sound + haptics, Focus, DEMO/TESTNET/REAL, View all trades, Replay/Share, monedele), DSL, ML FULL si SOUND in 3D, cu culorile neschimbate; cele 3 niveluri BYOI in 3D; butonul BYOI mutat pe randul de sus al chartului, intre lista de indicatori si moneda.',
         'b475 v1.7.448 - Siguranta LIVE: serverul detine acum contul real (cheile salvate ca live se potrivesc cu regula care cere real), deci motorul din telefon e blocat si nu mai poate trimite ordine reale. Serverul tot nu tranzactioneaza pe bani reali cat timp SERVER_AT e oprit. MODE si PROFILE ascunse din cockpit (nu mai comandau nimic).',
