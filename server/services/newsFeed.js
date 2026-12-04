@@ -24,7 +24,9 @@ const FEED_MS = 3 * 60_000;
 const CAL_MS = 30 * 60_000;            // ForexFactory cere menajament: max ~2 cereri / 5 min
 const PRICE_MS = 60_000;
 const KEEP_MS = 48 * 3600_000;
-const BRIEF_MS = 30 * 60_000;
+// [b479] 2 h, nu 30 min: rezumatul de stiri consuma aceeasi limita gratuita Groq ca OMEGA (operatorul primea
+// „rate-limited" dupa 1-2 mesaje). 12 rezumate pe zi in loc de 48.
+const BRIEF_MS = 2 * 60 * 60_000;
 const BRIEF_MAX_DAY = 60;              // Groq gratuit: 1000 cereri/zi, OMEGA are prioritate
 
 const FEEDS = [

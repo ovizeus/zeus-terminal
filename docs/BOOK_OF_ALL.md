@@ -15922,3 +15922,9 @@ Apoi: pornirea LIVE pe server (A/B) si OMEGA.
 **Pasul 4:** nivelurile BYOI (Signature / Custom / Bespoke) — clasa `zt-byoi-tier` + `aria-pressed`, 3D, cel ales „apasat". **Butonul BYOI** mutat din tavita EXP intr-o tavita proprie pe randul de sus: ☰ indicatori → **BYOI** → BTC/USDT (`order` in `chartToolbar.css`); pe telefon tastele de unelte 30px, moneda min 88px ca randul sa incapa (~357 din 377 px). Ramane vizibil si cu FOLD si pe ecran complet. Test: `byoiPlacement.test.ts`.
 - 2026-12-04 **b477** (aspect): textul butonului BYOI din galben in cyan, ca tastele de unelte de langa el (`chartToolbar.css`).
 - 2026-12-04 **b478** (aspect): textul BYOI in curcubeu care curge prin litere (`background-clip: text`, animatie 3,2 s). Pe telefon animatiile sunt oprite global (`*` !important) — repornita doar aici prin id + !important; static la „reduce motion".
+
+## 🧠 2026-12-04 — b479: OMEGA varianta rapida (gratuita)
+
+- `newsFeed.BRIEF_MS`: 30 min → **2 h** (12 rezumate/zi in loc de 48) — rezumatul de stiri consuma aceeasi limita gratuita Groq ca chatul OMEGA.
+- `llmClient._logRefusal`: refuzul furnizorului (ex. HTTP 429) lasa o linie `[OMEGA_LLM]` in jurnal, cel mult una pe minut, pe ambele cai (chat si stream). Inainte se vedea doar ca mesaj in chat.
+- Daca tot ajunge la limita: varianta Claude (Sonnet pentru chat, Haiku pentru stiri, ~5-10 $/luna) cu Groq ca rezerva — vezi memoria OMEGA.

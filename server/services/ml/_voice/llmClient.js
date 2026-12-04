@@ -34,6 +34,16 @@ function isRetryableStatus(status) {
     return RETRYABLE.has(status);
 }
 
+// [b479] Refuzurile furnizorului (429 = limita gratuita) nu se vedeau nicaieri: chatResponder le transforma direct
+// in mesaj pentru om. Acum lasa o urma in jurnal — cel mult una pe minut, ca sa nu-l umple.
+let _lastRefusalLog = 0;
+function _logRefusal(status, provider, path) {
+    const now = Date.now();
+    if (now - _lastRefusalLog < 60_000) return;
+    _lastRefusalLog = now;
+    try { require('../../logger').warn('OMEGA_LLM', `${provider} refused ${path}: HTTP ${status}${status === 429 ? ' (rate limit)' : ''}`); } catch (_) { /* */ }
+}
+
 function _sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
 function _resolveProvider() {
@@ -134,6 +144,7 @@ async function chat(params) {
                 await _sleep(RETRY_AFTER_MS);
                 return chat({ ...params, _retried: true });
             }
+            _logRefusal(res.status, provider.name, 'chat');
             return { ok: false, error: `http_${res.status}`, provider: provider.name };
         }
         const body = await res.json();
@@ -209,6 +220,7 @@ async function chatStream(params) {
 
     if (!res.ok) {
         clearTimeout(timer);
+        _logRefusal(res.status, provider.name, 'stream');
         return { ok: false, error: `http_${res.status}`, provider: provider.name };
     }
     if (!res.body || typeof res.body.getReader !== 'function') {
