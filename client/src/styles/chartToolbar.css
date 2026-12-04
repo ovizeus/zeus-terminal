@@ -144,9 +144,9 @@
 /* ── EXP / BYOI si sesiunile ──────────────── */
 .ctrls.zt-tb .expo-toggle-btn { --acc: #c07cff; color: #c9a3ff !important; background: linear-gradient(180deg, var(--tb-key-top) 0%, var(--tb-key-mid) 55%, var(--tb-key-bot) 100%) !important; border-color: var(--tb-edge) !important; letter-spacing: 1.2px; font-size: 11.5px }
 .ctrls.zt-tb .expo-toggle-btn.active { color: #e2ccff !important; border-color: #7a4fc0 !important; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45), inset 0 -2px 0 #c07cff !important }
-.ctrls.zt-tb #byoiToggleBtn { --acc: #f0c040; color: #f3d27a }
+.ctrls.zt-tb #byoiToggleBtn { --acc: #00e5ff; color: #7fdcff } /* [b477] ca tastele de unelte de langa el, nu galben (cerut de operator) */
 [data-theme="light"] .ctrls.zt-tb .expo-toggle-btn { color: #7a3fc4 !important }
-[data-theme="light"] .ctrls.zt-tb #byoiToggleBtn { color: #9a6a00 }
+[data-theme="light"] .ctrls.zt-tb #byoiToggleBtn { color: #0a6f99 }
 
 .ctrls.zt-tb .sess-btn::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); opacity: .45; flex: none; transition: opacity .15s, box-shadow .15s }
 .ctrls.zt-tb .sess-btn.on::before { opacity: 1; box-shadow: 0 0 6px var(--acc) }
