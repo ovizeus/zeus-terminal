@@ -315,3 +315,10 @@ html .zb7 .zb7-chip[aria-pressed="true"] { background-image: linear-gradient(180
   .omega-ask-input { font-size: 16px }
   .omega-ask-send { width: 42px; height: 42px }
 }
+
+/* ══ b482: cardurile de burse ca placi 3D (Multiexchange) ══ */
+.zx-card3d { transform: translateY(0); }
+.zx-card3d[aria-disabled="false"]:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.zx-card3d[aria-disabled="false"]:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 0 #070b16, 0 4px 10px rgba(0,0,0,.5) !important; }
+.zx-card3d:focus-visible { outline: 2px solid var(--zx-acc, #00d4ff); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .zx-card3d, .zx-card3d:hover, .zx-card3d:active { transform: none; } }

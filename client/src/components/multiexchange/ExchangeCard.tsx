@@ -46,7 +46,7 @@ export function ExchangeCard({ id, label, status, account, blockedMessage, onCli
   return (
     <div
       data-testid={`exchange-card-${id}`}
-      className={`multi-exchange-card multi-exchange-card-${status}`}
+      className={`multi-exchange-card multi-exchange-card-${status} zx-card3d`}
       role="button"
       tabIndex={isClickable ? 0 : -1}
       aria-disabled={!isClickable}
@@ -57,13 +57,15 @@ export function ExchangeCard({ id, label, status, account, blockedMessage, onCli
         }
       }}
       style={{
-        background: '#13192a',
-        border: `1px solid ${borderColor}${status === 'active' ? '' : '33'}`,
-        borderRadius: '6px',
+        // [b482] placa 3D: lumina de sus, umbra jos, muchie interioara
+        background: `linear-gradient(180deg, ${accent}14 0%, #17203a 22%, #10172a 70%, #0b1020 100%)`,
+        border: `1px solid ${borderColor}${status === 'active' ? '' : '55'}`,
+        borderRadius: '12px',
+        ['--zx-acc' as any]: accent,
         padding: '14px',
         cursor: isClickable ? 'pointer' : 'not-allowed',
         opacity: status === 'blocked' ? 0.75 : 1,
-        boxShadow: status === 'active' ? `0 0 20px ${accent}26` : 'none',
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,.10), inset 0 -2px 0 rgba(0,0,0,.45), 0 6px 0 #070b16, 0 10px 22px rgba(0,0,0,.55)${status === 'active' ? `, 0 0 22px ${accent}33` : ''}`,
         transition: 'transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease',
       }}
       onClick={() => { if (isClickable) onClick(id) }}

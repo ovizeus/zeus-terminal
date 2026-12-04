@@ -9,11 +9,12 @@ export function ComingSoonCard({ label, phase }: Props) {
   return (
     <div
       data-testid={`coming-soon-card-${label.toLowerCase()}`}
-      className="multi-exchange-card multi-exchange-card-coming-soon"
+      className="multi-exchange-card multi-exchange-card-coming-soon zx-card3d"
       style={{
-        background: '#13192a',
+        background: 'linear-gradient(180deg, #fbbf240d 0%, #161d33 24%, #0f1528 72%, #0a0f1e 100%)',
         border: '1px dashed #fbbf2466',
-        borderRadius: '6px',
+        borderRadius: '12px',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,.07), inset 0 -2px 0 rgba(0,0,0,.45), 0 5px 0 #070b16, 0 9px 18px rgba(0,0,0,.5)',
         padding: '14px',
         cursor: 'not-allowed',
         opacity: 0.6,

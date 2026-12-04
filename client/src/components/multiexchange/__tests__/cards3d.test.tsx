@@ -1,0 +1,26 @@
+// [b482 2026-12-04] Operatorul: „toate cardurile de la burse 3D, lasa alea coming soon si pune Gate sub Bybit".
+import { describe, it, expect } from 'vitest'
+import { render } from '@testing-library/react'
+import { MultiExchangePage } from '../MultiExchangePage'
+import { ExchangeCard } from '../ExchangeCard'
+import { ComingSoonCard } from '../ComingSoonCard'
+
+describe('[b482] exchange cards', () => {
+  it('Gate sits right after Bybit, and every coming-soon card is kept', () => {
+    const { container } = render(<MultiExchangePage />)
+    const ids = Array.from(container.querySelectorAll('[data-testid^="exchange-card-"],[data-testid^="coming-soon-card-"]'))
+      .map((e) => e.getAttribute('data-testid'))
+      .filter((t) => t && !t.endsWith('-stale'))
+    const by = ids.indexOf('exchange-card-bybit')
+    expect(by).toBeGreaterThanOrEqual(0)
+    expect(ids[by + 1]).toMatch(/gate/)
+    for (const n of ['okx', 'hyperliquid', 'bitget', 'mexc', 'htx']) expect(ids.join(' ')).toContain(n)
+  })
+
+  it('real and coming-soon cards carry the 3D plate class', () => {
+    const a = render(<ExchangeCard id="bybit" label="BYBIT" status="inactive" onClick={() => {}} />)
+    expect((a.container.firstChild as HTMLElement).className).toContain('zx-card3d')
+    const b = render(<ComingSoonCard label="OKX" />)
+    expect((b.container.firstChild as HTMLElement).className).toContain('zx-card3d')
+  })
+})
