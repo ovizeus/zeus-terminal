@@ -245,3 +245,30 @@
 
 /* [b471] bifa din setarile indicatorilor (ex. TERMINATOR: Win-rate box on chart) */
 .ind-set-check { width: 18px; height: 18px; accent-color: #00e5ff; cursor: pointer }
+
+/* [b478] BYOI: scris in curcubeu care curge prin litere, ca sa sara in ochi (cerut de operator).
+   Pe telefon app.css si main.css opresc TOATE animatiile (`*` cu !important) — id-ul + !important o pornesc
+   inapoi doar pe aceasta (o mutare de fundal, ieftina). Fara miscare la „reduce motion": ramane colorat, static. */
+@keyframes zt-rainbow { 0% { background-position: 0% 50% } 100% { background-position: 200% 50% } }
+.ctrls.zt-tb #byoiToggleBtn {
+  color: #7fdcff;
+  background-image:
+    linear-gradient(90deg, #ff5f6d, #ffc371, #f9f871, #5bff9e, #3fd9ff, #8f7bff, #ff6ad5, #ff5f6d),
+    linear-gradient(180deg, var(--tb-key-top) 0%, var(--tb-key-mid) 55%, var(--tb-key-bot) 100%);
+  background-size: 200% 100%, 100% 100%;
+  -webkit-background-clip: text, padding-box;
+  background-clip: text, padding-box;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  letter-spacing: 1.4px;
+  filter: drop-shadow(0 0 3px rgba(143, 123, 255, .35));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ctrls.zt-tb #byoiToggleBtn,
+  html body .ctrls.zt-tb #byoiToggleBtn {
+    animation-name: zt-rainbow !important;
+    animation-duration: 3.2s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
+  }
+}
