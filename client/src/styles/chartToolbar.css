@@ -240,3 +240,6 @@
   #zt-term-stats { min-width: 150px; padding: 6px 8px 5px; font-size: 9px }
   #zt-term-stats .zts-big { font-size: 18px }
 }
+
+/* [b471] bifa din setarile indicatorilor (ex. TERMINATOR: Win-rate box on chart) */
+.ind-set-check { width: 18px; height: 18px; accent-color: #00e5ff; cursor: pointer }

@@ -12,6 +12,9 @@ const logger = require('./logger');
 const MF = require('../migrationFlags');
 const credentialStore = require('./credentialStore');
 const { getExchangeCreds, getExchangeCredsFor } = credentialStore;
+// [b470] contoare pe mediu: LIVE (bani reali) separat de TESTNET
+const tradeEnv = require('./tradeEnv');
+const _splitPersistPending = new Set(); // [b470] userId-uri cu mutarea facuta, de salvat la finalul restaurarii
 const { credsForPosition } = require('./credsRouting');
 // [Multi-exchange switch P2a] Creds for an existing position's OWN exchange.
 // New orders use getExchangeCreds (active); close/SL/TP/add-on of an open position
@@ -184,6 +187,9 @@ function _defaultUserState() {
         demoBalance: DEFAULT_DEMO_BALANCE,
         demoStartBalance: DEFAULT_DEMO_BALANCE,
         liveStats: { entries: 0, exits: 0, pnl: 0, wins: 0, losses: 0, blocked: 0, errors: 0 },
+        testnetStats: { entries: 0, exits: 0, pnl: 0, wins: 0, losses: 0, blocked: 0, errors: 0 },
+        liveStatsSplitV1: true,
+        liveStatsSplitV2: true,
         liveSeq: 0,
         killActive: false,
         killPct: 5,
@@ -624,6 +630,9 @@ function _persistState(userId) {
             stats: us.stats,
             demoStats: us.demoStats,
             liveStats: us.liveStats,
+            testnetStats: us.testnetStats,
+            liveStatsSplitV1: us.liveStatsSplitV1 === true,
+            liveStatsSplitV2: us.liveStatsSplitV2 === true,
             demoBalance: us.demoBalance,
             demoStartBalance: us.demoStartBalance,
             dailyPnL: us.dailyPnL,
@@ -693,7 +702,34 @@ function _applyStateBlob(userId, saved) {
             losses: (st.losses || 0) - (ls.losses || 0),
         };
     }
-    us.liveStats = saved.liveStats || { entries: 0, exits: 0, pnl: 0, wins: 0, losses: 0, blocked: 0, errors: 0 };
+    // [b470] contoarele „live" vechi erau testnet (apr–aug): o singura data trec la TESTNET, LIVE de la zero
+    {
+        const _split = tradeEnv.splitLegacyLiveStats(saved);
+        us.liveStats = _split.liveStats;
+        us.testnetStats = _split.testnetStats;
+        us.liveStatsSplitV1 = true;
+        // [b472] o data: tranzactiile REALE inchise dupa pornirea contului real revin din TESTNET in LIVE
+        if (saved.liveStatsSplitV2 !== true) {
+            try {
+                const _cut = new Date(tradeEnv.LIVE_REAL_EPOCH_MS).toISOString().slice(0, 19).replace('T', ' ');
+                const _rows = db.db.prepare("SELECT data, closed_at FROM at_closed WHERE user_id = ? AND closed_at >= ? AND json_extract(data, '$.mode') = 'live'").all(userId, _cut)
+                    .map((r) => { let d = null; try { d = JSON.parse(r.data); } catch (_) { } return { data: d, closedAtMs: Date.parse(String(r.closed_at).replace(' ', 'T') + 'Z') }; });
+                const _c = tradeEnv.correctSplitFromClosed(us.liveStats, us.testnetStats, _rows);
+                us.liveStats = _c.liveStats; us.testnetStats = _c.testnetStats;
+                if (_c.moved.exits || _c.moved.entries) {
+                    try { logger.info('AT_DB', `[b472] uid=${userId} real trades back to LIVE: ${_c.moved.exits} exits, PnL ${_c.moved.pnl.toFixed(2)}`); } catch (_) { }
+                    try { audit.record('LIVE_STATS_SPLIT_V2', { userId, moved: _c.moved }, 'SERVER_AT'); } catch (_) { }
+                }
+                us.liveStatsSplitV2 = true;
+                _splitPersistPending.add(userId);
+            } catch (e) { try { logger.warn('AT_DB', `[b472] uid=${userId} correction skipped: ${e.message}`); } catch (_) { } }
+        } else { us.liveStatsSplitV2 = true; }
+        if (_split.migrated) {
+            try { logger.info('AT_DB', `[b470] uid=${userId} live counters split: ${us.testnetStats.entries} legacy entries -> TESTNET, LIVE reset to 0`); } catch (_) { }
+            try { audit.record('LIVE_STATS_SPLIT_V1', { userId, movedToTestnet: us.testnetStats }, 'SERVER_AT'); } catch (_) { }
+            _splitPersistPending.add(userId);
+        }
+    }
     us.demoBalance = typeof saved.demoBalance === 'number' ? saved.demoBalance : DEFAULT_DEMO_BALANCE;
     us.demoStartBalance = typeof saved.demoStartBalance === 'number' ? saved.demoStartBalance : DEFAULT_DEMO_BALANCE;
     us.dailyPnL = saved.dailyPnL || 0;
@@ -723,6 +759,7 @@ function _applyStateBlob(userId, saved) {
     us.atActiveDemo = saved.atActiveDemo !== undefined ? !!saved.atActiveDemo : us.atActive;
     us.atActiveLive = saved.atActiveLive !== undefined ? !!saved.atActiveLive : us.atActive;
     logger.info('AT_DB', `State restored uid=${userId}: mode=${us.engineMode} seq=${us.seq} balance=$${us.demoBalance.toFixed(2)} atActive=${us.atActive} atDemo=${us.atActiveDemo} atLive=${us.atActiveLive}`);
+    if (_splitPersistPending.has(userId)) { _splitPersistPending.delete(userId); _persistState(userId); } // [b470] salveaza o data, cu starea completa
 }
 
 function _restoreFromDb() {
@@ -1761,7 +1798,7 @@ function processBrainDecision(decision, stc, userId, userIntent) {
             Sentry.captureException(err, { tags: { module: 'AT', action: 'live_entry_unhandled', symbol: entry.symbol }, user: { id: String(entry.userId) } });
             entry.live = entry.live || { status: 'ERROR', error: err.message };
             _pushLog(userId, 'LIVE_ERROR', { seq: entry.seq, error: err.message });
-            _uState(entry.userId).liveStats.errors++;
+            tradeEnv.liveBucket(_uState(entry.userId), entry.env).errors++;
             // [V5.2] Cleanup zombie — no exchange exposure
             const zIdx = _positions.indexOf(entry);
             if (zIdx >= 0) {
@@ -1953,7 +1990,7 @@ async function _executeLiveEntry(entry, stc) {
             entry.closeTs = Date.now();
             if (_persistClose(entry)) { _positions.splice(abortIdx, 1); _persistState(userId); }
         }
-        us.liveStats.blocked++;
+        tradeEnv.liveBucket(us, entry.env).blocked++;
         return;
     }
 
@@ -1962,7 +1999,7 @@ async function _executeLiveEntry(entry, stc) {
         entry.live = { status: 'NO_CREDS' };
         _pushLog(userId, 'LIVE_NO_CREDS', { seq: entry.seq });
         logger.error('AT_LIVE', `No exchange credentials for user ${userId}`);
-        us.liveStats.errors++;
+        tradeEnv.liveBucket(us, entry.env).errors++;
         return;
     }
 
@@ -1976,7 +2013,7 @@ async function _executeLiveEntry(entry, stc) {
         _pushLog(userId, 'LIVE_RISK_BLOCKED', { seq: entry.seq, reason: risk.reason });
         logger.warn('AT_LIVE', `[${entry.seq}] RISK BLOCKED: ${risk.reason}`);
         telegram.alertRiskBlock(risk.reason, 'SERVER_AT', userId);
-        us.liveStats.blocked++;
+        tradeEnv.liveBucket(us, entry.env).blocked++;
         return;
     }
 
@@ -1994,7 +2031,7 @@ async function _executeLiveEntry(entry, stc) {
             _pushLog(userId, 'LIVE_MARGIN_FAIL', { seq: entry.seq, available, required: requiredMargin });
             logger.warn('AT_LIVE', `[${entry.seq}] Insufficient margin: $${available.toFixed(2)} available, $${requiredMargin} required`);
             telegram.sendToUser(userId, `⚠️ *Insufficient Margin*\n${entry.side} ${entry.symbol}\nAvailable: $${available.toFixed(2)} | Required: $${requiredMargin}\nEntry skipped to prevent margin call.`);
-            us.liveStats.blocked++;
+            tradeEnv.liveBucket(us, entry.env).blocked++;
             return;
         }
         logger.info('AT_LIVE', `[${entry.seq}] Margin check OK: $${available.toFixed(2)} available, $${requiredMargin} required`);
@@ -2005,7 +2042,7 @@ async function _executeLiveEntry(entry, stc) {
         _pushLog(userId, 'LIVE_MARGIN_CHECK_FAILED', { seq: entry.seq, error: balErr.message });
         logger.error('AT_LIVE', `[${entry.seq}] Margin pre-check failed — BLOCKING entry: ${balErr.message}`);
         telegram.sendToUser(userId, `⚠️ *Margin Check Failed — Entry Blocked*\n${entry.side} ${entry.symbol}\nCannot verify balance. Entry skipped for safety.\nError: ${balErr.message}`);
-        us.liveStats.blocked++;
+        tradeEnv.liveBucket(us, entry.env).blocked++;
         return;
     }
 
@@ -2056,7 +2093,7 @@ async function _executeLiveEntry(entry, stc) {
                 logger.error('AT_LIVE', `[${entry.seq}] Leverage/symbol-ready set failed — BLOCKING entry: ${readyErrMsg}`);
                 telegram.sendToUser(userId, `⚠️ *Leverage Set Failed — Entry Blocked*\n${entry.side} ${entry.symbol}\nIntended: ${entry.lev}x\nEntry skipped — wrong leverage = wrong risk.\nError: ${readyErrMsg}`);
             }
-            us.liveStats.blocked++;
+            tradeEnv.liveBucket(us, entry.env).blocked++;
             return;
         }
         logger.info('AT_LIVE', `[${entry.seq}] Symbol ready: CROSSED margin + ${entry.lev}x leverage verified/set${readyResult.cached ? ' (cached)' : ''}`);
@@ -2170,7 +2207,7 @@ async function _executeLiveEntry(entry, stc) {
             audit.record('SAT_ENTRY_FAILED', { userId, seq: entry.seq, symbol: entry.symbol, side: entry.side, error: errMsg }, 'SERVER_AT');
         }
         metrics.recordOrder('failed');
-        us.liveStats.errors++;
+        tradeEnv.liveBucket(us, entry.env).errors++;
         return;
     }
 
@@ -2209,7 +2246,7 @@ async function _executeLiveEntry(entry, stc) {
             audit.record('SAT_FILL_UNVERIFIED_FORCE_CLOSE_FAILED', { userId, seq: entry.seq, symbol: entry.symbol, side: entry.side, error: 'closePosition returned !ok' }, 'SERVER_AT');
             telegram.sendToUser(userId, `🚨🚨 *FILL UNVERIFIED — FORCE CLOSE FAILED*\n${entry.symbol} ${entry.side}\n*MANUAL INTERVENTION REQUIRED*`);
         }
-        us.liveStats.errors++;
+        tradeEnv.liveBucket(us, entry.env).errors++;
         return;
     }
 
@@ -2268,7 +2305,7 @@ async function _executeLiveEntry(entry, stc) {
         avgPrice, executedQty, mainOrderId, opsSeq: placeResult.seq,
     });
 
-    us.liveStats.entries++;
+    tradeEnv.liveBucket(us, entry.env).entries++;
     _persistPosition(entry); // [OPTION B: legacy at_positions write preserved — see T40-deferred-db-unification]
     _persistState(userId);
     } finally {
@@ -2395,7 +2432,7 @@ async function _handleLiveExit(pos, exitType, exitPrice, pnl) {
                             // Correct stats with delta from slippage
                             const _us = _uState(userId);
                             _us.stats.pnl = +(_us.stats.pnl + pnlDelta).toFixed(2);
-                            _us.liveStats.pnl = +(_us.liveStats.pnl + pnlDelta).toFixed(2);
+                            { const _lb = tradeEnv.liveBucket(_us, pos.env); _lb.pnl = +(_lb.pnl + pnlDelta).toFixed(2); }
                             _us.dailyPnL = +(_us.dailyPnL + pnlDelta).toFixed(2);
                             _us.dailyPnLLive = +(_us.dailyPnLLive + pnlDelta).toFixed(2);
                             _persistState(userId);
@@ -2546,10 +2583,13 @@ async function _handleLiveExit(pos, exitType, exitPrice, pnl) {
         exitType, exitPrice, pnl, holdMin,
     });
 
-    us.liveStats.exits++;
-    us.liveStats.pnl = +(us.liveStats.pnl + pnl).toFixed(2);
-    if (pnl > 0) us.liveStats.wins++;
-    else if (pnl < 0) us.liveStats.losses++;
+    {
+        const _lb = tradeEnv.liveBucket(us, pos.env); // [b470] LIVE (bani reali) sau TESTNET
+        _lb.exits++;
+        _lb.pnl = +(_lb.pnl + pnl).toFixed(2);
+        if (pnl > 0) _lb.wins++;
+        else if (pnl < 0) _lb.losses++;
+    }
 
     const emoji = pnl > 0 ? '✅' : pnl < 0 ? '❌' : '⏳';
     // [AUDIT] A14 removed — A15 in _closePosition already sends unified exit alert
@@ -4085,13 +4125,18 @@ function getStats(userId) {
 
 function getLiveStats(userId) {
     const us = _uState(userId);
-    const wr = us.liveStats.exits > 0 ? +(us.liveStats.wins / us.liveStats.exits * 100).toFixed(1) : 0;
+    // [b470] in modul live, contoarele mediului in care rulezi acum: bani reali → LIVE, testnet → TESTNET
+    let _env = null;
+    try { _env = _resolveExecutionEnv(userId).env; } catch (_) { _env = null; }
+    const ls = tradeEnv.liveBucket(us, _env);
+    const wr = ls.exits > 0 ? +(ls.wins / ls.exits * 100).toFixed(1) : 0;
     return {
         enabled: us.engineMode === 'live',
         tradingUserId: userId,
-        entries: us.liveStats.entries, exits: us.liveStats.exits,
-        pnl: us.liveStats.pnl, wins: us.liveStats.wins, losses: us.liveStats.losses,
-        winRate: wr, blocked: us.liveStats.blocked, errors: us.liveStats.errors,
+        env: _env === 'TESTNET' ? 'TESTNET' : 'LIVE',
+        entries: ls.entries, exits: ls.exits,
+        pnl: ls.pnl, wins: ls.wins, losses: ls.losses,
+        winRate: wr, blocked: ls.blocked, errors: ls.errors,
         dailyPnL: us.dailyPnLLive,
     };
 }
@@ -4387,6 +4432,7 @@ function reset(userId) {
     us.seq = db.getMaxSeq(userId); // [S2] preserve seq continuity — never reuse archived seq numbers
     us.stats = { entries: 0, exits: 0, pnl: 0, wins: 0, losses: 0 };
     us.liveStats = { entries: 0, exits: 0, pnl: 0, wins: 0, losses: 0, blocked: 0, errors: 0 };
+    us.testnetStats = { entries: 0, exits: 0, pnl: 0, wins: 0, losses: 0, blocked: 0, errors: 0 };
     us.liveSeq = us.seq; // [S2] keep liveSeq aligned
     us.dailyPnL = 0;
     us.dailyPnLDemo = 0;

@@ -101,6 +101,8 @@ router.post('/reply/:userId', _requireAuth, _requireAdmin, (req, res) => {
     try {
         const row = db.insertSupportMessage(uid, 'admin', message);
         _push(req, uid, row);
+        // [b471] si in plicul din antet, cu legatura spre suport
+        try { require('../services/inbox').post({ userId: uid, kind: 'support', title: 'Support replied to you', body: message.slice(0, 280), link: 'support', createdBy: req.user && req.user.id }); } catch (_) { /* plicul nu blocheaza raspunsul */ }
         // [2026-11-14] Raspunsul ajungea doar in aplicatie: cine n-o avea
         // deschisa nu afla ca i s-a raspuns. Cel mult un email la 10 minute
         // pe utilizator (vezi accountEmails), neasteptat.

@@ -749,7 +749,7 @@ export function openIndSettings(id: string): void {
   const labels: Record<string, string> = {
     p1: 'Period 1', p2: 'Period 2', p3: 'Period 3', p4: 'Period 4', period: 'Period', mult: 'Multiplier',
     stdDev: 'Inner Band σ', stdDev2: 'Outer Band σ', kPeriod: 'K Period', dPeriod: 'D Period', smooth: 'Smoothing',
-    fast: 'Fast', slow: 'Slow', signal: 'Signal', tenkan: 'Tenkan', kijun: 'Kijun',
+    fast: 'Fast', slow: 'Slow', signal: 'Signal', statsBox: 'Win-rate box on chart', tenkan: 'Tenkan', kijun: 'Kijun',
     senkou: 'Senkou Span B', rows: 'Rows', type: 'Type', smoothing: 'Smoothing (SMA)',
     levels: 'Levels (CSV)', step: 'Step', maxAf: 'Max Accel', er: 'Efficiency', atrP: 'ATR Length', bbMult: 'BB ×', kcMult: 'KC ×', lookback: 'Swing Lookback', setupLen: 'Setup Length', climaxMult: 'Climax ×', base: 'Base EMA', tpMult: 'Target ×ATR', slMult: 'Stop ×ATR', volMult: 'Climax Vol ×', minPct: 'Min Gap %', tolPct: 'Cluster Tol %', minHits: 'Min Touches', rocLen: 'ROC Length', rsiPeriod: 'RSI Length', thr: 'Confluence Thr', atrMult: 'Stop ×ATR', detrendLen: 'Detrend Len', minP: 'Min Cycle', maxP: 'Max Cycle', rr: 'Risk:Reward', horizon: 'Horizon (bars)', drift: 'Drift (1/0)', queryLen: 'Pattern Len', dim: 'Embed Dim', baseLen: 'Base TF Len', mult2: 'Mid ×', mult3: 'Slow ×', impulse: 'Impulse ×ATR', alpha: 'Responsiveness', window: 'Window', harmonics: 'Harmonics', smoothLen: 'Detrend Len', sims: 'Simulations', swing: 'Swing', fvgMinPct: 'FVG Min %', meanPeriod: 'Mean Period', zThr: 'Z Threshold', rsiHi: 'RSI High', rsiLo: 'RSI Low', atrLen: 'ATR Length', bandMult: 'Band ×ATR', spacing: 'Fan Spacing', powerLen: 'Power Length', strengthLen: 'Strength Length', maPeriod: 'MA Period'
   }
@@ -763,7 +763,10 @@ export function openIndSettings(id: string): void {
     html += `<div class="ind-set-row" style="color:#888;font-size:11px">No configurable parameters.</div>`
   }
   for (const [key, val] of entries) {
-    if (key === 'type') {
+    if (typeof val === 'boolean') {
+      // [b471] comutator (ex. caseta TERMINATOR WIN RATE)
+      html += `<div class="ind-set-row"><label for="indset-${id}-${key}">${labels[key] || key}</label><input type="checkbox" id="indset-${id}-${key}"${val ? ' checked' : ''} class="ind-set-check"></div>`
+    } else if (key === 'type') {
       const opts = typeOpts[id] || [String(val)]
       const sel = opts.map((o: string) => `<option value="${o}"${o === val ? ' selected' : ''}>${o}</option>`).join('')
       html += `<div class="ind-set-row"><label>${labels[key] || key}</label><select id="indset-${id}-${key}" class="ind-set-input">${sel}</select></div>`
@@ -807,7 +810,9 @@ export function applyIndSettings(id: string): void {
   for (const key of Object.keys(cfg)) {
     const inp = document.getElementById('indset-' + id + '-' + key) as HTMLInputElement | HTMLSelectElement | null
     if (!inp) continue
-    if (key === 'type') {
+    if (typeof cfg[key] === 'boolean') {
+      cfg[key] = !!(inp as HTMLInputElement).checked
+    } else if (key === 'type') {
       const val = (inp as HTMLSelectElement).value
       if (val) cfg[key] = val
     } else if (key === 'levels') {
@@ -4425,7 +4430,9 @@ export function updateTerminator(): void {
   const mult = cfg.mult > 0 ? cfg.mult : 3
 
   const t = _terminatorCalc(highs, lows, closes, period, mult)
-  _renderTerminatorStats(kl, t.trend)
+  // [b471] caseta se poate opri din setarile indicatorului (statsBox)
+  if (cfg.statsBox === false) _removeTerminatorStats()
+  else _renderTerminatorStats(kl, t.trend)
 
   const lvl: any[] = [], markers: any[] = []
   for (let i = 0; i < kl.length; i++) {

@@ -15839,3 +15839,31 @@ Profil tipic de urmarire a trendului: castiga rar (o data din trei) dar castigur
 
 **⛔ CORECTIE b469 (03:46 UTC):** activarea `SERVER_AT` a fost **ANULATA**. La repornire serverul a refuzat sa porneasca (`Migration flag mutex violation`): `SERVER_AT` nu poate fi true impreuna cu `CLIENT_AT`, `SERVER_AT_DEMO`, `SERVER_AT_TESTNET`, `SERVER_AT_TESTNET_EXEC`. Am pus imediat fisierul vechi inapoi (backup), Zeus a revenit online in ~2 min, fara pozitii live deschise. `SERVER_AT` e din nou `false`; ramane doar partea cu soldul din b469.
 **Ce ramane de decis cu operatorul:** (A) flip complet de 5 comutatoare (SERVER_AT on; CLIENT_AT, SERVER_AT_DEMO, SERVER_AT_TESTNET, SERVER_AT_TESTNET_EXEC off) sau (B) recomandat: o portita noua `SERVER_AT_REAL` (ca cea de testnet) doar pentru conturile live reale, cu teste, fara a atinge restul.
+
+## 📌 DE FACUT VINERI 5 dec 2026 (decis de operator 30 nov): pornirea tranzactionarii LIVE pe server
+
+Situatie: contul real (Binance, 15,61 $ USDC, doar BTC, size 10 / 20x, confluenta ≥ 75) e pe LIVE cu autotrade pornit, dar **serverul nu deschide nimic pe bani reali** cat timp `SERVER_AT = false` (contul e sarit tacut in bucla). Banii stau neatinsi pe Binance pana atunci.
+De ales vineri, impreuna:
+- **(A)** flip complet: `SERVER_AT` on + `CLIENT_AT`, `SERVER_AT_DEMO`, `SERVER_AT_TESTNET`, `SERVER_AT_TESTNET_EXEC` off (mutex-ul de la boot le cere pe toate).
+- **(B) recomandat**: portita noua `SERVER_AT_REAL` doar pentru conturile live reale (ca SERVER_AT_TESTNET), cu teste, fara sa atinga restul.
+Inainte de orice schimbare in `migration_flags.json`: backup + verificare `_validateMutex` pe noul set INAINTE de repornire. Tot vineri: jurnal pe 3 medii (DEMO / LIVE / TESTNET) + reset contoare LIVE, si OMEGA (varianta rapida sau Claude).
+
+## 📒 2026-12-04 — b470: jurnal si contoare pe MEDIU (DEMO / LIVE / TESTNET) — aprobat de operator 30 nov
+
+**Problema:** tot ce rula cu engineMode='live' se aduna la LIVE, inclusiv testnet-ul din apr–aug (258 tranz., −2754,97 $), afisat pe contul real ca bani reali.
+**Facut:** `server/services/tradeEnv.js` (pur, testat): `classifyTradeEnv` — demo → DEMO; `env` REAL → LIVE, TESTNET → TESTNET; randurile „live" fara env, inchise inainte de `LIVE_REAL_EPOCH_MS` (30 nov 03:09 UTC, primul cont real) → TESTNET. `serverAT`: contoare `liveStats` (doar bani reali) + `testnetStats`; fiecare intrare/iesire/eroare live merge dupa `entry.env`/`pos.env` (`liveBucket`); **mutare unica la restaurare** (`splitLegacyLiveStats`, steag `liveStatsSplitV1`): contoarele vechi → TESTNET, LIVE de la zero, salvat o data, audit `LIVE_STATS_SPLIT_V1`. `getLiveStats` arata contoarele mediului in care rulezi (real/testnet). Jurnal: `envClass` pe fiecare rand, filtru `?env=DEMO|LIVE|TESTNET`, `/api/journal/stats` cu `testnet`; pagina jurnalului are filele All/Demo/Live/**Testnet**, eticheta vine de la server.
+**Backup:** `/root/serverAT.js.bak-pre-b470`, `/root/engine1.bak-pre-b470.json` (starea uid=1 inainte), `/root/journal.js.bak-pre-b470`, `/root/journal.html.bak-pre-b470`. Nimic sters din `at_closed`.
+
+## ✉️ 2026-12-04 — b471: plicul de mesaje + caseta TERMINATOR din setari
+
+**Cerut de operator:** „plic de mesaje nu avem — o modificare, o stire etc., exact ca la aplicatiile pro"; „casuta TERMINATOR sa se activeze/dezactiveze din setarile indicatorului".
+**Plic:** migrarea `441_inbox` (`inbox_messages` cu `user_id NULL` = pentru toti; `inbox_reads` = citit pe cont) + primul mesaj global „What's new in Zeus". `server/services/inbox.js` (tipuri: update, announcement, account, support; legaturi permise doar spre ferestre interne). Rute `GET /api/inbox`, `POST /api/inbox/read`, `POST /api/inbox/broadcast` (admin, **doar pe domeniul de admin** — adaugat in `adminHostGate`). Conturile view-only pot citi plicul (`viewerGate`). Cand adminul raspunde la suport, apare si „Support replied to you" in plic. Client: pictograma plic in antet (tasta 3D, bulina de necitite, verifica la pornire, la 2 minute si la revenirea in aplicatie), fereastra MESSAGES, marcare citit la deschidere.
+**TERMINATOR:** `IND_SETTINGS.terminator.statsBox` (implicit pornit); setarile indicatorilor accepta acum si bife (adevarat/fals); oprita = caseta dispare.
+**Teste:** `b470-trade-env`, `b471-inbox`, `b471-inbox-gates` (server), `inboxStore`, `indSettingsToggle` (client).
+
+## 🔁 2026-12-04 — b472: corectie la mutarea b470 + plicul institutional
+
+**Gasit dupa repornirea b470:** contorul vechi avea 404 iesiri / −2748,09 $ (pe 30 nov: 403 / −2754,97 $). Diferenta = o tranzactie **REALA**: BTCUSDT SHORT, deschisa 30 nov 03:59 UTC, preluata de pe bursa (`live.status = EXTERNAL`), inchisa din aplicatie la 11:11 UTC cu **+6,88 $** (seq 1791754243102). Mutarea b470 o dusese la TESTNET odata cu restul.
+**Reparat:** `tradeEnv.correctSplitFromClosed` (pur, testat) + o data la restaurare (`liveStatsSplitV2`): randurile `at_closed` live inchise dupa 30 nov 03:09 UTC clasificate LIVE trec inapoi in `liveStats` (iesiri, PnL, castiguri/pierderi; intrarile doar pentru ce a deschis Zeus, nu EXTERNAL). Audit `LIVE_STATS_SPLIT_V2`. Backup inainte: `/root/engine1.bak-pre-b472.json`.
+**De retinut:** cu `SERVER_AT = false`, pozitiile reale tot pot aparea prin preluare EXTERNAL (deschise pe Binance) si inchidere din aplicatie.
+**Plic:** fereastra MESSAGES in otel-albastru (nu galben), antet cu numar de necitite, filtre segmentate (All/Updates/Notices/Account/Support), „Mark all read", „Show more", marcate citite la inchidere.

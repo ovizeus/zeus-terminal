@@ -106,6 +106,8 @@ describe('pictograma din antet', () => {
         login('user')
         const { container } = render(<Header />)
         await waitFor(() => expect(container.querySelector('#supportBtn .sbtn-badge')).toBeTruthy())
-        expect(container.querySelectorAll('.sbtn-badge').length).toBe(1)
+        // [b471] plicul de mesaje are bulina LUI; aici conteaza ca bulina suportului e o singura data
+        const badges = Array.from(container.querySelectorAll('.sbtn-badge')).filter((b) => !b.closest('#inboxBtn'))
+        expect(badges.length).toBe(1)
     })
 })

@@ -12,7 +12,7 @@
 const ADMIN_PATHS = ['/auth/admin/', '/api/admin/'];
 // [2026-11-29] b448: si casuta de suport a adminului (mesajele utilizatorilor). Atentie:
 // /api/support/thread FARA id e firul propriu al utilizatorului si ramane pe domeniul principal.
-const ADMIN_PATTERNS = [/^\/api\/support\/inbox(\/|$)/, /^\/api\/support\/thread\/[^/]+/, /^\/api\/support\/reply(\/|$)/];
+const ADMIN_PATTERNS = [/^\/api\/support\/inbox(\/|$)/, /^\/api\/support\/thread\/[^/]+/, /^\/api\/support\/reply(\/|$)/, /^\/api\/inbox\/broadcast(\/|$)/]; // [b471] anunturile doar de pe domeniul de admin
 
 function adminHostOf(env) {
     const h = String((env && env.ADMIN_HOST) || '').trim().toLowerCase();

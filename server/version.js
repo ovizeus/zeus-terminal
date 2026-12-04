@@ -3,10 +3,13 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.442',
-    build: 469,
+    version: '1.7.445',
+    build: 472,
     date: '2026-11-29',
     changelog: [
+        'b472 v1.7.445 - Corectie la jurnalul pe medii: tranzactia REALA din 30 nov (BTCUSDT SHORT +6,88 $) revine din TESTNET in LIVE. Plicul de mesaje cu aspect institutional (filtre, Mark all read).',
+        'b471 v1.7.444 - Plic de mesaje in antet (noutati, anunturi, mesaje despre cont, raspunsuri de la suport), pe server si pe cont, cu numarul de necitite. TERMINATOR: caseta WIN RATE se porneste/opreste din setarile indicatorului.',
+        'b470 v1.7.443 - Jurnal si contoare pe mediu: DEMO / LIVE (doar bani reali) / TESTNET. Cele 258 de tranzactii live vechi (testnet apr-aug) trec la TESTNET, LIVE porneste de la zero. Pagina de jurnal are fila Testnet.',
         'b469 v1.7.442 - Soldul real ramane afisat in Multiexchange dupa refresh (din citirea serverului la fiecare minut).',
         'b468 v1.7.441 - Monedele AT: doar clientul in care s-a bifat grila trimite lista. Un al doilea dispozitiv/tab deschis nu mai suprascrie alegerea cu TOATE.',
         'b467 v1.7.440 - Monedele alese pentru AUTOTRADE se pastreaza dupa refresh: grila se bifeaza dupa alegerea salvata pe server, iar o salvare facuta inainte de citire nu mai trimite TOATE peste alegere.',

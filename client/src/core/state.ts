@@ -1958,7 +1958,8 @@ export const IND_SETTINGS: any = {
   // already reading cfg.period / cfg.mult and silently falling back to 10 / 3.
   // These are the two values the renderer actually uses — a field that changed
   // nothing would be worse than none.
-  terminator: { period: 10, mult: 3 },
+  // [b471] statsBox: caseta TERMINATOR WIN RATE de pe chart (pornita/oprita din setarile indicatorului)
+  terminator: { period: 10, mult: 3, statsBox: true },
   mentor: { maPeriod: 50, fast: 12, slow: 26, sigP: 9 },
   bb: { period: 20, stdDev: 2 },
   rsi14: { period: 14 },

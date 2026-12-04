@@ -63,6 +63,7 @@ import { SupremusModal } from '../modals/SupremusModal'
 import { SRSettingsModal } from '../modals/SRSettingsModal'
 import { SettingsHubModal } from '../modals/SettingsHubModal'
 import { SupportModal } from '../modals/SupportModal'
+import { InboxModal } from '../modals/InboxModal'
 import { OVIPanel } from '../modals/OVIPanel'
 import { WelcomeModal } from '../modals/WelcomeModal'
 import { AdminModal } from '../modals/AdminModal'
@@ -465,6 +466,7 @@ export function PanelShell() {
       <SRSettingsModal visible={activeModal === 'sr'} onClose={closeModal} />
       <SettingsHubModal visible={activeModal === 'settings'} onClose={closeModal} />
       <SupportModal visible={activeModal === 'support'} onClose={closeModal} />
+      <InboxModal visible={activeModal === 'inbox'} onClose={closeModal} />
       <OVIPanel visible={activeModal === 'ovi'} onClose={closeModal} />
       <WelcomeModal visible={activeModal === 'welcome'} onClose={closeModal} />
       <AdminModal visible={activeModal === 'admin'} onClose={closeModal} />

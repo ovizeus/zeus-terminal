@@ -10807,6 +10807,39 @@ migrate('425_byoi_indicators', () => {
     db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_byoi_ind_pubname ON byoi_indicators(name) WHERE visibility = 'public'");
 });
 
+// [b471] Casuta de mesaje din antet (plicul). user_id NULL = pentru toti; „citit" e pe cont.
+migrate('441_inbox', () => {
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS inbox_messages (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id     INTEGER,
+            kind        TEXT NOT NULL,
+            title       TEXT NOT NULL,
+            body        TEXT NOT NULL DEFAULT '',
+            link        TEXT NOT NULL DEFAULT '',
+            created_at  INTEGER NOT NULL,
+            created_by  INTEGER
+        )`);
+    db.exec('CREATE INDEX IF NOT EXISTS idx_inbox_user_time ON inbox_messages(user_id, created_at)');
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS inbox_reads (
+            user_id     INTEGER NOT NULL,
+            message_id  INTEGER NOT NULL,
+            read_at     INTEGER NOT NULL,
+            PRIMARY KEY (user_id, message_id)
+        )`);
+    // Primul mesaj pentru toti: ce e nou.
+    db.prepare('INSERT INTO inbox_messages (user_id, kind, title, body, link, created_at, created_by) VALUES (NULL, ?, ?, ?, ?, ?, NULL)').run(
+        'update',
+        "What's new in Zeus",
+        'Messages now arrive here: updates, announcements, account notices and replies from support.\n\n'
+        + '• Journal split by environment: Demo, Live (real money) and Testnet each have their own history and stats.\n'
+        + '• Chart toolbar redesigned: equal-size keys grouped in trays, FOLD to shrink it, a single row in fullscreen.\n'
+        + '• TERMINATOR shows its real win rate on the chart (closed candles, after fees). Turn the box on or off in the indicator settings.\n'
+        + '• Your candle style and your autotrade coins are kept after a refresh.',
+        'journal', Date.now());
+});
+
 // [b457] Acceptarea riscului pentru chei de bursa REALE (dovada permanenta, nu in jurnalul de audit).
 migrate('440_live_risk_acceptances', () => {
     db.exec(`
@@ -12790,6 +12823,17 @@ module.exports = {
         return removed;
     },
     _bdPruneNoTradeSql: _BD_NOTRADE_SQL,
+    // [b471] casuta de mesaje
+    inboxInsert: (userId, kind, title, body, link, at, by) => Number(db.prepare('INSERT INTO inbox_messages (user_id, kind, title, body, link, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)').run(userId, kind, title, body, link, at, by).lastInsertRowid),
+    inboxList: (userId, limit) => db.prepare('SELECT m.*, r.read_at FROM inbox_messages m LEFT JOIN inbox_reads r ON r.message_id = m.id AND r.user_id = ? WHERE (m.user_id = ? OR m.user_id IS NULL) ORDER BY m.created_at DESC, m.id DESC LIMIT ?').all(userId, userId, limit),
+    inboxUnreadCount: (userId) => db.prepare('SELECT COUNT(*) AS n FROM inbox_messages m LEFT JOIN inbox_reads r ON r.message_id = m.id AND r.user_id = ? WHERE (m.user_id = ? OR m.user_id IS NULL) AND r.read_at IS NULL').get(userId, userId).n,
+    inboxMarkRead: (userId, ids, at) => {
+        const ins = db.prepare('INSERT OR IGNORE INTO inbox_reads (user_id, message_id, read_at) SELECT ?, id, ? FROM inbox_messages WHERE id = ? AND (user_id = ? OR user_id IS NULL)');
+        let n = 0;
+        db.transaction(() => { for (const id of ids) n += ins.run(userId, at, id, userId).changes; })();
+        return n;
+    },
+    inboxMarkAllRead: (userId, at) => db.prepare('INSERT OR IGNORE INTO inbox_reads (user_id, message_id, read_at) SELECT ?, m.id, ? FROM inbox_messages m WHERE (m.user_id = ? OR m.user_id IS NULL)').run(userId, at, userId).changes,
     // [b457] acceptarea riscului pentru chei reale
     liveRiskGet: (userId, version) => db.prepare('SELECT * FROM live_risk_acceptances WHERE user_id = ? AND version = ? ORDER BY id DESC LIMIT 1').get(userId, version) || null,
     liveRiskRecord: (userId, version, ip, exchange, at) => db.prepare('INSERT INTO live_risk_acceptances (user_id, version, accepted_at, ip, exchange) VALUES (?, ?, ?, ?, ?)').run(userId, version, at, ip, exchange),

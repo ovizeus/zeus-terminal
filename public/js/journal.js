@@ -25,7 +25,8 @@ function _fetchAnnotations() {
 
 function fetchJournal() {
     var params = '?limit=500';
-    if (_mode !== 'all') params += '&mode=' + _mode;
+    // [b470] filele sunt pe MEDIU: demo / live (bani reali) / testnet
+    if (_mode !== 'all') params += '&env=' + _mode.toUpperCase();
 
     fetch('/api/journal' + params, { credentials: 'include' })
         .then(function (r) {
@@ -57,6 +58,12 @@ function fetchJournal() {
             console.error('[Journal] Fetch error:', err);
             showEmpty();
         });
+}
+
+function _envOf(t) {
+    var e = String((t && t.envClass) || '').toLowerCase();
+    if (e === 'demo' || e === 'live' || e === 'testnet') return e;
+    return (t && t.mode === 'live') ? 'live' : 'demo';
 }
 
 // ── Mode Tabs ──
@@ -176,8 +183,9 @@ function renderTable(trades) {
     body.innerHTML = page.map(function (t, i) {
         var pnlCls = t.pnl > 0 ? 'win bold' : t.pnl < 0 ? 'loss bold' : 'dim';
         var sideCls = t.side === 'LONG' ? 'side-long' : 'side-short';
-        var _jEnv = (t.mode === 'live' && window._resolvedEnv === 'TESTNET') ? 'testnet' : t.mode;
-        var modeCls = _jEnv === 'testnet' ? 'mode-testnet' : (t.mode === 'live' ? 'mode-live' : 'mode-demo');
+        // [b470] eticheta vine de la server (envClass), nu din mediul de ACUM al browserului
+        var _jEnv = _envOf(t);
+        var modeCls = _jEnv === 'testnet' ? 'mode-testnet' : (_jEnv === 'live' ? 'mode-live' : 'mode-demo');
         var ann = _annotations[t.seq] || {};
         var stars = ann.rating ? '★'.repeat(ann.rating) + '☆'.repeat(5 - ann.rating) : '';
         var tags = (ann.tags || []).map(function(tg) { return '<span class="j-tag">' + tg + '</span>'; }).join('');
@@ -195,7 +203,7 @@ function renderTable(trades) {
             '<td data-label="Date">' + _fmtDate(t.openTs) + '</td>' +
             '<td class="j-c-sym" data-label="Symbol">' + (t.symbol || '').replace('USDT', '') + '</td>' +
             '<td class="' + sideCls + '" data-label="Side">' + t.side + '</td>' +
-            '<td class="' + modeCls + '" data-label="Mode">' + (_jEnv === 'testnet' ? 'TESTNET' : (t.mode || 'demo').toUpperCase()) + '</td>' +
+            '<td class="' + modeCls + '" data-label="Mode">' + _jEnv.toUpperCase() + '</td>' +
             '<td data-label="Entry">$' + _fmtPrice(t.entryPrice) + '</td>' +
             '<td data-label="Exit">' + (t.exitPrice ? '$' + _fmtPrice(t.exitPrice) : '—') + '</td>' +
             '<td data-label="Size">$' + _fmtNum(t.size) + '</td>' +
@@ -326,7 +334,7 @@ function exportCSV() {
             _fmtDateFull(t.openTs),
             (t.symbol || '').replace('USDT', ''),
             t.side,
-            (t.mode || 'demo').toUpperCase(),
+            _envOf(t).toUpperCase(),
             t.entryPrice,
             t.exitPrice || '',
             t.size,

@@ -5,6 +5,7 @@ import { useUiStore, useMarketStore, useAuthStore, useATStore, usePositionsStore
 import { BetaBadge } from '../common/BetaNotice'
 import { chg24For, startHeader24 } from '../../data/header24'
 import { useSupportStore } from '../../stores/supportStore'
+import { useInboxStore, inboxBadge } from '../../stores/inboxStore'
 import { useAdminStore } from '../../stores/adminStore'
 import { supportTarget, supportBadge, badgeText } from '../../core/supportEntry'
 
@@ -55,6 +56,16 @@ export function Header({ onLogoClick }: { onLogoClick?: () => void } = {}) {
   // [2026-11-15] Pictograma de suport din antet. La admin oglindeste casuta din
   // Admin → Support / Ops; la ceilalti deschide fereastra lor de suport.
   const supportCount = supportBadge(role, adminUnread, userUnread)
+  // [b471] plicul de mesaje: necitite de pe server; la pornire, la 2 minute si cand revii in aplicatie
+  const inboxUnread = useInboxStore((s) => s.unread)
+  useEffect(() => {
+    const pull = () => { void useInboxStore.getState().load() }
+    pull()
+    const iv = setInterval(pull, 120000)
+    const onVis = () => { if (document.visibilityState === 'visible') pull() }
+    document.addEventListener('visibilitychange', onVis)
+    return () => { clearInterval(iv); document.removeEventListener('visibilitychange', onVis) }
+  }, [])
   function openSupport() {
     const t = supportTarget(role, adminPanelHere)
     if (!t) return
@@ -224,6 +235,14 @@ export function Header({ onLogoClick }: { onLogoClick?: () => void } = {}) {
             <button className="sbtn" title="Decision Log" id="dlogBtn" onClick={() => openModal('decisionlog')}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></button>
             {/* [2026-11-15] Suport — castile, inaintea cautarii si a setarilor, aceeasi
                 marime de pictograma. Bulina rosie: mesaje necitite. */}
+            {/* [b471] Plicul: noutati, anunturi, mesaje despre cont, raspunsuri de la suport */}
+            <button className="sbtn" id="inboxBtn" onClick={() => openModal('inbox')} style={{ position: 'relative' }}
+              title={inboxUnread > 0 ? `Messages — ${inboxUnread} unread` : 'Messages'} aria-label={inboxUnread > 0 ? `Messages, ${inboxUnread} unread` : 'Messages'}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" />
+              </svg>
+              {inboxUnread > 0 && <span className="sbtn-badge">{inboxBadge(inboxUnread)}</span>}
+            </button>
             {supportTarget(role, adminPanelHere) && (
               <button className="sbtn" id="supportBtn" onClick={openSupport} style={{ position: 'relative' }}
                 title={supportCount > 0 ? (role === 'admin' ? `Support — ${supportCount} unread from users` : 'Support — you have a reply') : 'Support'}>

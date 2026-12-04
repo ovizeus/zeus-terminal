@@ -195,6 +195,7 @@ function inventory() {
         notify: '/api/notify', // [2026-11-22] notificari pe telefon
         twoFactor: '/api/2fa', // [2026-11-27] 2FA cu aplicatie de autentificare
         passkeys: '/api/passkeys', // [2026-11-28] passkey-urile contului
+        inbox: '/api/inbox', // [2026-12-04] b471 plicul de mesaje
     };
     const out = [];
     const RE = /\.(get|post|put|delete|patch)\(\s*'([^']+)'/g;
@@ -236,6 +237,8 @@ describe('⛔ inventarul rutelor — nimic nu devine vizibil viewerilor din gres
             '/api/brain/share',
             // [2026-11-21] MARKET NEWS — stiri + alegerea alertelor proprii (GET + POST /prefs permise viewerilor)
             '/api/news',
+            // [2026-12-04] b471 plicul de mesaje: GET + POST /read permise viewerilor; /broadcast doar admin
+            '/api/inbox',
             // [2026-11-22] notificari pe telefon: /register (permis viewerilor — raspunsurile suportului);
             // /pending si /revoke n-au sesiune, isi verifica singure cheia telefonului
             '/api/notify',
@@ -276,6 +279,8 @@ describe('⛔ inventarul rutelor — nimic nu devine vizibil viewerilor din gres
             // [2026-11-28] passkey-urile contului PROPRIU
             'GET /api/passkeys', 'POST /api/passkeys/register/options', 'POST /api/passkeys/register/verify', 'POST /api/passkeys/remove',
             'GET /api/support/thread', 'GET /api/support/unread',
+            // [2026-12-04] b471 plicul de mesaje (citire + marcare ca citit; anunturile NU)
+            'GET /api/inbox', 'POST /api/inbox/read',
             'GET /api/sync/state', 'GET /api/sync/user-context', 'GET /api/user/settings',
             'GET /api/version', 'GET /api/ws/health',
             'POST /api/app/version', 'POST /api/client-error', 'POST /api/indicators/active',
@@ -297,7 +302,8 @@ describe('⛔ inventarul rutelor — nimic nu devine vizibil viewerilor din gres
             'POST /api/user/settings', 'POST /api/news/prefs',   // alegerea alertelor PROPRII de stiri
             'POST /api/notify/register', 'POST /api/notify/prefs',   // [2026-11-22] cheia de notificari a telefonului PROPRIU
             'POST /api/2fa/setup', 'POST /api/2fa/confirm', 'POST /api/2fa/disable',   // [2026-11-27] 2FA pe contul PROPRIU
-            'POST /api/passkeys/register/options', 'POST /api/passkeys/register/verify', 'POST /api/passkeys/remove'].sort());   // [2026-11-28] passkey PROPRIU
+            'POST /api/passkeys/register/options', 'POST /api/passkeys/register/verify', 'POST /api/passkeys/remove',   // [2026-11-28] passkey PROPRIU
+            'POST /api/inbox/read'].sort());   // [2026-12-04] b471: doar „citit" pe mesajele PROPRII
     });
 });
 

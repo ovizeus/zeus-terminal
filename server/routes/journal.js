@@ -3,6 +3,9 @@
 'use strict';
 
 const { Router } = require('express');
+// [b470] DEMO / LIVE (bani reali) / TESTNET pe fiecare tranzactie
+const tradeEnv = require('../services/tradeEnv');
+function _closedMs(r, d) { const t = Number(d && d.closeTs); if (Number.isFinite(t) && t > 0) return t; const p = Date.parse(String(r && r.closed_at || '').replace(' ', 'T') + 'Z'); return Number.isFinite(p) ? p : 0; }
 const db = require('../services/database');
 const router = Router();
 
@@ -51,6 +54,7 @@ router.get('/', (req, res) => {
                     // Null on legacy rows (pre-Batch-G) — callers must handle.
                     exchange: d.exchange || null,
                     env: d.env || null,
+                    envClass: tradeEnv.classifyTradeEnv(d, _closedMs(r, d)),
                     // [JOURNAL SPLIT 2026-06-05] AT vs MANUAL classification —
                     // previously stored on (most) rows but NEVER returned, so the
                     // UI could not separate the journals after a refresh.
@@ -70,6 +74,9 @@ router.get('/', (req, res) => {
             trades = trades.filter(t => !String(t.exitReason || '').startsWith('ENTRY_FAILED'));
         }
         if (mode) trades = trades.filter(t => t.mode === mode);
+        // [b470] ?env=DEMO|LIVE|TESTNET — jurnalul fiecarui mediu, separat
+        const envQ = String(req.query.env || '').toUpperCase();
+        if (envQ === 'DEMO' || envQ === 'LIVE' || envQ === 'TESTNET') trades = trades.filter(t => t.envClass === envQ);
         if (side) trades = trades.filter(t => t.side === side);
         // [JOURNAL SPLIT 2026-06-05] ?source=at → only AT trades; ?source=manual
         // → only manual/unclassified (mirrors the client bucket rule
@@ -143,16 +150,19 @@ router.get('/stats', (req, res) => {
         const userId = req.user.id;
         const rows = db.journalGetClosed(userId, 500, 0);
         const trades = rows.map(r => {
-            try { return JSON.parse(r.data); } catch (_) { return null; }
+            try { const d = JSON.parse(r.data); d._envClass = tradeEnv.classifyTradeEnv(d, _closedMs(r, d)); return d; } catch (_) { return null; }
         }).filter(Boolean);
 
-        const demo = trades.filter(t => t.mode !== 'live');
-        const live = trades.filter(t => t.mode === 'live');
+        // [b470] trei medii separate; „live" = doar bani reali
+        const demo = trades.filter(t => t._envClass === 'DEMO');
+        const live = trades.filter(t => t._envClass === 'LIVE');
+        const testnet = trades.filter(t => t._envClass === 'TESTNET');
 
         res.json({
             ok: true,
             demo: _calcStats(demo),
             live: _calcStats(live),
+            testnet: _calcStats(testnet),
             all: _calcStats(trades),
         });
     } catch (err) {

@@ -113,7 +113,7 @@
 .j-table .side-short { color: var(--red); }
 .j-table .mode-live { color: var(--gold); font-weight: 700; }
 .j-table .mode-demo { color: var(--dim); }
-.j-table .mode-testnet { color: var(--gold); font-weight: 700; }
+.j-table .mode-testnet { color: #ff9a4d; font-weight: 700; } /* [b470] testnet diferit de live */
 
 /* Mode toggle tabs */
 .j-tabs { display: flex; gap: 4px; margin-bottom: 16px; }
