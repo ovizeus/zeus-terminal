@@ -5,11 +5,13 @@ import { useMultiExchangeStore } from '../../stores/multiExchangeStore'
 const LABEL_MAP: Record<string, string> = {
   binance: 'BINANCE FUTURES',
   bybit: 'BYBIT DERIVATIVES',
+  gate: 'GATE FUTURES', // [b483]
 }
 
 const ACCENT_MAP: Record<string, string> = {
   binance: '#f0c040',
   bybit: '#aa44ff',
+  gate: '#2f7bff',
 }
 
 interface Props {

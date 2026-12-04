@@ -37,7 +37,7 @@ export function AutoTradePanel() {
   const executionBlockedReason = useUiStore((s) => s.executionBlockedReason)
   // [Phase 12.A — Batch D1] Canonical exchange identity for dynamic labels.
   const activeExchange = useUiStore((s) => s.activeExchange)
-  const _exchLabel = activeExchange === 'binance' ? 'Binance' : activeExchange === 'bybit' ? 'Bybit' : 'your active exchange'
+  const _exchLabel = activeExchange === 'binance' ? 'Binance' : activeExchange === 'bybit' ? 'Bybit' : activeExchange === 'gate' ? 'Gate' : 'your active exchange'
 
   // Numeric fields are held as STRINGS so the user can fully clear the input
   // (value === "") without React forcing a leading "0" back in. We parse to

@@ -52,7 +52,7 @@ export function connectLiveAPI(): void {
     // Whitelist server truth; null when unknown, never faked. Display label
     // falls back to neutral "ACTIVE EXCHANGE" instead of inventing a brand.
     const _rawExch = data.exchange
-    const exchange: 'binance' | 'bybit' | null = (_rawExch === 'binance' || _rawExch === 'bybit') ? _rawExch : null
+    const exchange: 'binance' | 'bybit' | 'gate' | null = (_rawExch === 'binance' || _rawExch === 'bybit' || _rawExch === 'gate') ? _rawExch : null
     const mode = data.mode || 'live'
     w.TP.liveConnected = true; w.TP.liveExchange = exchange
     const _exchDisplay = exchange ? exchange.toUpperCase() : 'ACTIVE EXCHANGE'

@@ -24,7 +24,7 @@ export function StatusBar() {
   //   here we map 'LIVE' → 'REAL' for display and append '· BINANCE' / '· BYBIT'
   //   when there is a connected exchange. DEMO/LOCKED stay bare.
   const activeExchange = useUiStore((s) => s.activeExchange)
-  const _exchSuffix = activeExchange === 'binance' ? ' \u00B7 BINANCE' : activeExchange === 'bybit' ? ' \u00B7 BYBIT' : ''
+  const _exchSuffix = activeExchange === 'binance' ? ' \u00B7 BINANCE' : activeExchange === 'bybit' ? ' \u00B7 BYBIT' : activeExchange === 'gate' ? ' \u00B7 GATE' : ''
   const sbModeDisplay = sbMode === 'TESTNET' ? ('TESTNET' + _exchSuffix)
     : sbMode === 'LIVE' ? ('REAL' + _exchSuffix)
     : sbMode // DEMO or LOCKED (or any other value) pass through unchanged

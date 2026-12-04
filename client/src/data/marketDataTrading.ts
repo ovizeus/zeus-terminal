@@ -400,7 +400,7 @@ export function placeDemoOrder(): void {
       const _sl = parseFloat(el('demoSL')?.value || '') || null
       const _entryPrice = _ordType === 'MARKET' ? getPrice() : (parseFloat(el('demoEntry')?.value || '') || 0)
       const _activeExch = useUiStore.getState().activeExchange
-      const _exchLabel = _activeExch === 'binance' ? 'BINANCE' : _activeExch === 'bybit' ? 'BYBIT' : 'ACTIVE EXCHANGE'
+      const _exchLabel = _activeExch === 'binance' ? 'BINANCE' : _activeExch === 'bybit' ? 'BYBIT' : _activeExch === 'gate' ? 'GATE' : 'ACTIVE EXCHANGE'
       const _entryTxt = _entryPrice > 0 ? ('$' + _entryPrice.toFixed(2)) : '—'
       const _lines: string[] = []
       _lines.push(_side + ' ' + _sym + ' \u2014 ' + _ordType + ' @ ' + _entryTxt)

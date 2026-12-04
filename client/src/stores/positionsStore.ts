@@ -13,7 +13,7 @@ interface PositionsStore {
   /** [Phase 12.A — Batch C] null = no connected exchange (boot or post-logout).
    *  Server truth flows via useUiStore.activeExchange; this mirror is written by
    *  TP writer in engine/indicators.ts on verify-success. */
-  liveExchange: 'binance' | 'bybit' | null
+  liveExchange: 'binance' | 'bybit' | 'gate' | null
 
   manualPnl: number
   manualPnlClass: string

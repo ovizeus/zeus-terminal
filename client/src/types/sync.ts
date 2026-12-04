@@ -129,7 +129,7 @@ export interface WsAtUpdate {
 export interface WsExchangeChanged {
   type: 'exchange.changed'
   data: {
-    exchange: 'binance' | 'bybit' | null
+    exchange: 'binance' | 'bybit' | 'gate' | null
     mode: 'live' | 'testnet' | null
     apiConfigured: boolean
     executionEnv: 'DEMO' | 'TESTNET' | 'REAL' | null
@@ -216,7 +216,7 @@ export interface ServerATState {
   apiConfigured: boolean
   exchangeMode: string | null // 'testnet' | 'live' | null
   resolvedEnv: 'DEMO' | 'TESTNET' | 'REAL' | null // [Phase 3D] aligned with executionEnv (canonical truth); null when blocked
-  activeExchange?: 'binance' | 'bybit' | null
+  activeExchange?: 'binance' | 'bybit' | 'gate' | null
   // Phase 2C canonical execution env — truth from server _resolveExecutionEnv()
   executionEnv: 'DEMO' | 'TESTNET' | 'REAL' | null
   executionBlockedReason: 'NO_ACTIVE_API_CREDENTIALS' | 'INVALID_ACTIVE_API_CONFIGURATION' | null

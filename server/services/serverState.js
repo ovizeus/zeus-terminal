@@ -31,6 +31,10 @@ const _sdMap_bybit = new Map();
 function _getStateMapForExchange(exchange) {
     if (exchange === 'binance') return _sdMap_binance;
     if (exchange === 'bybit') return _sdMap_bybit;
+    // [b483] Gate n-are flux de piata propriu pe server: creierul decide pe datele Binance (perpetualele
+    // USDT de pe Gate urmaresc Binance la cativa dolari), ordinele pleaca oricum pe Gate. Fara asta,
+    // forExchange('gate') arunca in ciclul creierului si oprea deciziile pentru TOTI userii.
+    if (exchange === 'gate') return _sdMap_binance;
     throw new Error(`serverState.forExchange: unknown exchange '${exchange}'`);
 }
 

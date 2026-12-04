@@ -35,7 +35,7 @@ export function ModeBar() {
   // [2026-11-28] punctul: verde = AT are pozitii deschise, rosu = nu are (+ starea AT langa)
   const atBar = useAtBarState()
 
-  const _exchSuffix = activeExchange === 'binance' ? ' · BINANCE' : activeExchange === 'bybit' ? ' · BYBIT' : ''
+  const _exchSuffix = activeExchange === 'binance' ? ' · BINANCE' : activeExchange === 'bybit' ? ' · BYBIT' : activeExchange === 'gate' ? ' · GATE' : ''
 
   let barClass = 'zeus-mode-bar'
   let modeText = ''

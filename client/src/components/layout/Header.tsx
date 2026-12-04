@@ -41,7 +41,7 @@ export function Header({ onLogoClick }: { onLogoClick?: () => void } = {}) {
     if (executionEnv === null) {
       return { text: 'LOCKED', cls: 'zhb-locked' }
     }
-    const exch = activeExchange === 'binance' ? 'BINANCE' : activeExchange === 'bybit' ? 'BYBIT' : 'ACTIVE EXCHANGE'
+    const exch = activeExchange === 'binance' ? 'BINANCE' : activeExchange === 'bybit' ? 'BYBIT' : activeExchange === 'gate' ? 'GATE' : 'ACTIVE EXCHANGE'
     if (executionEnv === 'TESTNET') return { text: `TESTNET \u00B7 ${exch}`, cls: 'zhb-testnet' }
     return { text: `REAL \u00B7 ${exch}`, cls: 'zhb-real' }
   })()

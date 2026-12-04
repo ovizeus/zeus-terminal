@@ -48,7 +48,7 @@ function _reportTradeToServer(trade: Record<string, any>): void {
   const _exch = _u ? _u.activeExchange : null
   const _env = _u ? _u.executionEnv : null
   const _payload = Object.assign({}, trade, {
-    exchange: (trade.exchange === 'binance' || trade.exchange === 'bybit') ? trade.exchange : (_exch || null),
+    exchange: (trade.exchange === 'binance' || trade.exchange === 'bybit' || trade.exchange === 'gate') ? trade.exchange : (_exch || null),
     env: (trade.env === 'DEMO' || trade.env === 'TESTNET' || trade.env === 'REAL') ? trade.env : (_env || null),
   })
   fetch('/api/journal/report', {

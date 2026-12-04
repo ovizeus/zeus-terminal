@@ -295,7 +295,7 @@ router.post('/report', (req, res) => {
             status: 'CLOSED',
             // [Phase 12.A — Batch G] Preserve exchange + env snapshot when client
             // reports (demo/live manual). Strict whitelist — no fake defaults.
-            exchange: (t.exchange === 'binance' || t.exchange === 'bybit') ? t.exchange : null,
+            exchange: (t.exchange === 'binance' || t.exchange === 'bybit' || t.exchange === 'gate') ? t.exchange : null, // [b483] + gate
             env: (t.env === 'DEMO' || t.env === 'TESTNET' || t.env === 'REAL') ? t.env : null,
             // [JOURNAL SPLIT 2026-06-05] THE FIX — this endpoint silently DROPPED
             // the AT/manual classification: 1,982/2,600 at_closed rows (76%) had

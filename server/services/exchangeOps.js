@@ -32,6 +32,7 @@ function _opsForCreds(creds, uid, label) {
     }
     if (creds.exchange === 'binance') return { ops: require('./binanceOps'), creds };
     if (creds.exchange === 'bybit')   return { ops: require('./bybitOps'),   creds };
+    if (creds.exchange === 'gate')    return { ops: require('./gateOps'),    creds }; // [b483]
     throw new Error(`exchangeOps: unknown exchange '${creds.exchange}'`);
 }
 

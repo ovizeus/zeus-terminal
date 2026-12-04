@@ -22,6 +22,11 @@ const BASE_URLS = {
         testnet: 'https://api-demo.bybit.com',
         live:    'https://api.bybit.com',
     },
+    // [b483] Gate.io API v4 (documentatia oficiala, „Access URL"). Testnet-ul are chei SEPARATE.
+    gate: {
+        testnet: 'https://api-testnet.gateapi.io/api/v4',
+        live:    'https://api.gateio.ws/api/v4',
+    },
 };
 
 function _resolveBaseUrl(exchange, mode) {
@@ -80,4 +85,4 @@ function getExchangeCredsFor(userId, exchange) {
     return _credsFromAccount(db.getExchangeAccountByExchange(userId, exchange), userId);
 }
 
-module.exports = { getExchangeCreds, getExchangeCredsFor };
+module.exports = { getExchangeCreds, getExchangeCredsFor, _resolveBaseUrl };

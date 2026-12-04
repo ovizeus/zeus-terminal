@@ -18,6 +18,7 @@ interface Props {
 const ACCENT: Record<string, string> = {
   binance: '#f0c040',
   bybit: '#aa44ff',
+  gate: '#2f7bff', // [b483]
 }
 
 export function ExchangeCard({ id, label, status, account, blockedMessage, onClick, onSwitch }: Props) {

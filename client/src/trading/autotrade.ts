@@ -194,7 +194,7 @@ function _continueAutoTradeEnable(): void {
       // enable confirm. Exchange label derived from useUiStore.activeExchange;
       // null → neutral "your active exchange" fallback (honest, no lies).
       var _atExch = useUiStore.getState().activeExchange
-      var _atExchLabel = _atExch === 'binance' ? 'BINANCE' : _atExch === 'bybit' ? 'BYBIT' : 'your active exchange'
+      var _atExchLabel = _atExch === 'binance' ? 'BINANCE' : _atExch === 'bybit' ? 'BYBIT' : _atExch === 'gate' ? 'GATE' : 'your active exchange'
       _showConfirmDialog(
         _atTest ? 'Enable AutoTrade in TESTNET Mode?' : 'Enable AutoTrade in LIVE Mode?',
         _atTest

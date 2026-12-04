@@ -431,7 +431,7 @@ const _ROUND_TRIP_FEE_RATE = 0.0008;
 // 0.0008). Applying the Binance rate to Bybit understated fees → overstated PnL AND
 // made the kill-switch daily-loss tracker fire LATE on Bybit. Default stays Binance
 // (backward-compatible) for callers without exchange context.
-const _ROUND_TRIP_FEE_BY_EXCHANGE = { binance: 0.0008, bybit: 0.0011 };
+const _ROUND_TRIP_FEE_BY_EXCHANGE = { binance: 0.0008, bybit: 0.0011, gate: 0.001 }; // [b483] Gate taker 0,05% x2
 function _feeRateForExchange(exchange) {
     const ex = String(exchange || 'binance').toLowerCase();
     return _ROUND_TRIP_FEE_BY_EXCHANGE[ex] != null ? _ROUND_TRIP_FEE_BY_EXCHANGE[ex] : _ROUND_TRIP_FEE_RATE;
@@ -1835,8 +1835,10 @@ async function _placeConditionalOrder(params, creds) {
     // algo endpoint — route to bybitOps. params.side is the ORDER (closing) side:
     // SELL closes a LONG, BUY closes a SHORT → positionSide is its inverse. Return
     // shape preserves `.orderId` (+ `.status`) that all callers read.
-    if (creds && creds.exchange === 'bybit') {
-        const bybitOps = require('./bybitOps');
+    // [b483] Gate are tot ordine declansate separate (price_orders) — acelasi traseu, pachetul lui.
+    if (creds && (creds.exchange === 'bybit' || creds.exchange === 'gate')) {
+        const bybitOps = require(creds.exchange === 'gate' ? './gateOps' : './bybitOps');
+        const _exName = creds.exchange;
         const positionSide = params.side === 'SELL' ? 'LONG' : 'SHORT';
         const uid = params.userId || 0;
         if (params.type === 'TAKE_PROFIT_MARKET') {
@@ -1845,16 +1847,16 @@ async function _placeConditionalOrder(params, creds) {
                 triggerPrice: params.stopPrice, quantity: params.quantity,
                 clientOrderId: params.newClientOrderId,
             }, creds);
-            if (!r || !r.ok) throw new Error((r && r.error && (r.error.message || r.error)) || 'bybit TP placement failed');
-            return { orderId: r.tpOrderId, status: r.status, rawExchange: 'bybit' };
+            if (!r || !r.ok) throw new Error((r && r.error && (r.error.message || r.error)) || `${_exName} TP placement failed`);
+            return { orderId: r.tpOrderId, status: r.status, rawExchange: _exName };
         }
         const r = await bybitOps.placeStopLoss(uid, {
             symbol: params.symbol, side: positionSide,
             stopPrice: params.stopPrice,
             decisionKey: params.newClientOrderId || `cond_${params.symbol}`,
         }, creds);
-        if (!r || !r.ok) throw new Error((r && r.error && (r.error.message || r.error)) || 'bybit SL placement failed');
-        return { orderId: r.slOrderId, status: r.status, rawExchange: 'bybit' };
+        if (!r || !r.ok) throw new Error((r && r.error && (r.error.message || r.error)) || `${_exName} SL placement failed`);
+        return { orderId: r.slOrderId, status: r.status, rawExchange: _exName };
     }
 
     const mapped = {
@@ -2601,16 +2603,16 @@ async function _handleLiveExit(pos, exitType, exitPrice, pnl) {
 async function _cancelOrderSafe(symbol, orderId, creds, userId) {
     // [Phase M] Bybit has no Binance algo/order DELETE endpoints — route through
     // bybitOps.cancelOrder. Treat already-gone orders as success (idempotent cleanup).
-    if (creds && creds.exchange === 'bybit') {
+    if (creds && (creds.exchange === 'bybit' || creds.exchange === 'gate')) { // [b483] + gate
         try {
-            const bybitOps = require('./bybitOps');
+            const bybitOps = require(creds.exchange === 'gate' ? './gateOps' : './bybitOps');
             const r = await bybitOps.cancelOrder(userId || 0, { symbol, orderId }, creds);
             if (r && r.ok) return true;
             const em = (r && r.error && (r.error.message || r.error)) || '';
-            return /not found|unknown|too late|not exist|110001|order does not exist/i.test(String(em));
+            return /not found|not_found|finished|unknown|too late|not exist|110001|order does not exist/i.test(String(em));
         } catch (e) {
             const m = (e && e.message) || '';
-            if (/not found|unknown|too late|not exist|110001/i.test(m)) return true;
+            if (/not found|not_found|finished|unknown|too late|not exist|110001/i.test(m)) return true;
             logger.warn('AT_LIVE', `Bybit cancel ${orderId} failed: ${m}`);
             return false;
         }
@@ -7231,6 +7233,7 @@ module.exports = {
     isATActive,
     preLiveChecklist,
     _placeConditionalOrder, // [Phase M] exported for exchange-routing tests
+    _cancelOrderSafe, // [b483] exported for exchange-routing tests
     toggleActive, // [F1] Per-user AT on/off
     activateKillSwitch,
     resetKill,

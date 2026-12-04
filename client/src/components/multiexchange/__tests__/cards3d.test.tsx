@@ -24,3 +24,11 @@ describe('[b482] exchange cards', () => {
     expect((b.container.firstChild as HTMLElement).className).toContain('zx-card3d')
   })
 })
+
+describe('[b483] Gate is a real exchange now', () => {
+  it('Gate card is a connectable exchange card (not coming soon), right after Bybit', () => {
+    const { container } = render(<MultiExchangePage />)
+    expect(container.querySelector('[data-testid="exchange-card-gate"]')).toBeTruthy()
+    expect(container.querySelector('[data-testid="coming-soon-card-gate"]')).toBeNull()
+  })
+})

@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.453',
-    build: 482,
+    version: '1.7.454',
+    build: 483,
     date: '2026-11-29',
     changelog: [
+        'b483 v1.7.454 - GATE.IO: a treia bursa, real + testnet, cu Switch. Ordine in contracte (convertite si testate), SL/TP pe Gate, inchidere totala, cont hedge refuzat clar. Cardul GATE e real, sub BYBIT.',
         'b482 v1.7.453 - MULTIEXCHANGE: cardurile de burse sunt placi 3D (lumina sus, umbra jos, apasare); GATE pus imediat dupa BYBIT (COMING SOON pana e gata integrarea); restul COMING SOON raman.',
         'b481 v1.7.452 - LIVE: soldul 0 nu mai blocheaza intrarea pe LIVE (avertisment; poti opri AT oricand). Re-salvarea cheii nu mai reinvie randuri vechi deconectate. Admin Modules arata corect unde ruleaza Brain/AutoTrade.',
         'b480 v1.7.451 - OMEGA: bara Ask OMEGA in locul casetei OMEGA CHAT AI (neagra, rama aurie spre cyan, buton rotund auriu). Intrebarea scrisa aici deschide chatul si se trimite singura; dedesubt, Open chat cu numarul de mesaje.',

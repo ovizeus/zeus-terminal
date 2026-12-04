@@ -18,7 +18,7 @@ function _getServerBrain() {
     return require('../services/serverBrain');
 }
 
-const SUPPORTED = ['binance', 'bybit'];
+const SUPPORTED = ['binance', 'bybit', 'gate']; // [b483] + gate
 
 // ─── Binance Futures key verification ───
 async function _testBinanceKeys(apiKey, apiSecret, mode) {
@@ -130,8 +130,23 @@ async function _testBybitKeys(apiKey, apiSecret, mode) {
     };
 }
 
+// [b483] Gate: proba = soldul de futures USDT prin gateOps (aceeasi semnatura ca la ordine).
+async function _testGateKeys(apiKey, apiSecret, mode) {
+    const { _resolveBaseUrl } = require('../services/credentialStore');
+    const creds = { exchange: 'gate', apiKey, apiSecret, mode, baseUrl: _resolveBaseUrl('gate', mode) };
+    let bal;
+    try {
+        bal = await require('../services/gateOps').getBalance(0, creds);
+    } catch (e) {
+        const why = (e && (e.message || e.label)) || 'unknown error';
+        throw new Error(`Gate rejected the API key (${why}). Use ${mode === 'testnet' ? 'TESTNET keys created on the Gate testnet' : 'REAL keys'} with Futures permission enabled.`);
+    }
+    return { balance: parseFloat(bal.walletBalance || 0), availableBalance: parseFloat(bal.availableBalance || 0) };
+}
+
 async function _testKeys(exchange, apiKey, apiSecret, mode) {
     if (exchange === 'bybit') return _testBybitKeys(apiKey, apiSecret, mode);
+    if (exchange === 'gate') return _testGateKeys(apiKey, apiSecret, mode);
     return _testBinanceKeys(apiKey, apiSecret, mode);
 }
 
@@ -277,7 +292,7 @@ router.post('/save', async (req, res) => {
 
     // [Task 50] After successful save for Bybit: fire-and-forget initial recon
     // to detect any pre-existing open positions on the exchange.
-    if (exName === 'bybit') {
+    if (exName === 'bybit' || exName === 'gate') { // [b483] recon initial si pe Gate
         setImmediate(async () => {
             try {
                 const positions = await exchangeOps.getPositions(req.user.id, {});
@@ -621,4 +636,6 @@ setInterval(() => { _runApiKeyHealthCheck().catch(() => { }); }, 60 * 60 * 1000)
 router._runApiKeyHealthCheck = _runApiKeyHealthCheck;
 
 router._testBinanceKeys = _testBinanceKeys; // [b466] pentru test
+router._testKeys = _testKeys; // [b483] pentru test
+router._SUPPORTED = SUPPORTED;
 module.exports = router;

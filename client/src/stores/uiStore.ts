@@ -44,7 +44,7 @@ interface UiStore {
    *  Hydrated from at_update.data.activeExchange AND the new exchange.changed
    *  frame (typed in types/sync.ts). null = no connected exchange OR pre-login.
    *  Rendering of exchange labels in UI (Batch C+) reads strictly from this. */
-  activeExchange: 'binance' | 'bybit' | null
+  activeExchange: 'binance' | 'bybit' | 'gate' | null
 
   // [R8] StatusBar reactive fields (replaces imperative DOM writes from bootstrapError._updateStatusBar)
   /** Display mode label (e.g. DEMO, LIVE, TESTNET) — derives from AT._serverMode / AT.mode / _resolvedEnv */

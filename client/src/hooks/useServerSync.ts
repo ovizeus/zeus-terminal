@@ -120,7 +120,7 @@ function applyATUpdate(data: ServerATState) {
     resolvedEnv: (data.resolvedEnv ?? null) as 'DEMO' | 'TESTNET' | 'REAL' | null,
     executionEnv: (data.executionEnv ?? null) as 'DEMO' | 'TESTNET' | 'REAL' | null,
     executionBlockedReason: (data.executionBlockedReason ?? null) as 'NO_ACTIVE_API_CREDENTIALS' | 'INVALID_ACTIVE_API_CONFIGURATION' | null,
-    activeExchange: (data.activeExchange ?? null) as 'binance' | 'bybit' | null,
+    activeExchange: (data.activeExchange ?? null) as 'binance' | 'bybit' | 'gate' | null,
   })
 
   // [Phase 2 S6-B4] Demo-authority window mirrors — read-model only. Mirror
@@ -190,7 +190,7 @@ async function pullJournal() {
           openTs: Number(row.ts || row.openTs || 0),
           closeTs: Number(row.closeTs || 0),
           mode: String(row.mode || 'demo') as 'demo' | 'live',
-          exchange: (_rowExch === 'binance' || _rowExch === 'bybit') ? _rowExch : null,
+          exchange: (_rowExch === 'binance' || _rowExch === 'bybit' || _rowExch === 'gate') ? _rowExch : null,
           env: (_rowEnv === 'DEMO' || _rowEnv === 'TESTNET' || _rowEnv === 'REAL') ? _rowEnv : null,
         })
         }),
@@ -272,7 +272,7 @@ export function useServerSync(authenticated: boolean) {
       if (msg.type === 'exchange.changed' && msg.data) {
         const d = msg.data
         useUiStore.getState().patch({
-          activeExchange: (d.exchange ?? null) as 'binance' | 'bybit' | null,
+          activeExchange: (d.exchange ?? null) as 'binance' | 'bybit' | 'gate' | null,
           exchangeMode: d.mode || null,
           apiConfigured: !!d.apiConfigured,
           executionEnv: (d.executionEnv ?? null) as 'DEMO' | 'TESTNET' | 'REAL' | null,

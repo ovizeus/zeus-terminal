@@ -15946,3 +15946,17 @@ Cerut de operator: „sa mearga tot full", Binance si Bybit, porti deschise; **A
 
 ## 🃏 2026-12-04 — b482: cardurile de burse 3D + Gate sub Bybit
 `ExchangeCard` / `ComingSoonCard` = placi 3D (gradient, muchie interioara, umbra de 6 px, apasare la tap; clasa `zx-card3d` in `panels3d.css`, respecta reduced-motion). GATE e al treilea card, imediat dupa BYBIT, deocamdata COMING SOON — devine card real cand integrarea Gate (b483+) trece testele. Test: `multiexchange/__tests__/cards3d.test.tsx`.
+
+## 🟦 2026-12-04 — b483: GATE.IO, a treia bursa (real + testnet, cu Switch)
+
+Cerut de operator: „adauga si gate.io … api real testnet … tot cu switch o bursa activa … full functional". Construit pe bucati, fiecare salvata separat (semnare → operatii → legare).
+
+**Surse:** documentatia oficiala Gate API v4 (Authentication, futures) + SDK-ul oficial `gateio/gateapi-nodejs` (pentru `price_orders`, care lipsesc de pe pagina principala).
+
+- `server/services/gateSigner.js` — `SIGN = hex(HMAC_SHA512(secret, METHOD\n/api/v4/path\nquery\nhex(SHA512(body))\ntimestamp))`, antete KEY/SIGN/Timestamp (secunde). Cererile publice (detaliile contractului) pleaca nesemnate.
+- `server/services/gateOps.js` — aceeasi interfata ca bybitOps. **MARIMEA E IN CONTRACTE**: `contracte = floor(monede / quanto_multiplier)` (BTC_USDT 0.0001), niciodata rotunjit in sus; sub minim → refuz fara rand in DB si fara ordin. Semnul = directia (+LONG / −SHORT). Piata = `price "0"` + `tif ioc`; IOC neumplut ≠ pozitie; umplere partiala → randul tine ce s-a umplut. **SL/TP** = `price_orders` cu `order_type close-long-position|close-short-position`, `close:true`, `size 0`, `price_type 1` (mark); LONG: SL `rule 2` (<=), TP `rule 1` (>=); SHORT invers. Inchiderea = `size "0"` + `close:true` (toata pozitia). Levierul in QUERY. **Cont in modul HEDGE (dual) = refuzat** cu mesaj clar (trebuie single). Erorile de pozitii/sold ARUNCA (nu „0"/„nicio pozitie").
+- Legare: `exchangeOps` (router), `credentialStore` (live `https://api.gateio.ws/api/v4`, testnet `https://api-testnet.gateapi.io/api/v4` — chei separate), `routes/exchange.js` (`SUPPORTED` + verificarea cheii prin sold; **inainte, „gate" s-ar fi salvat TACUT ca binance**), `serverAT` (SL/TP conditionale + anulare prin gateOps; taxa dus-intors 0,1%), `journal` (eticheta).
+- **Gasit pe drum:** `serverState.forExchange('gate')` ARUNCA in ciclul creierului → un singur user Gate oprea deciziile pentru TOTI. Acum userii Gate decid pe datele Binance (Gate n-are flux propriu pe server; perpetualele urmaresc Binance la cativa dolari). Fluxul userData e doar Binance si sare corect peste Gate.
+- Aplicatie: cardul GATE e real (sub BYBIT, albastru #2f7bff), formularul/Switch-ul sunt generice; etichetele BINANCE/BYBIT/GATE peste tot (16 fisiere).
+- Teste: `b483-gate-signer`, `b483-gateOps` (18), `b483-gate-wiring`, `cards3d`.
+- **NETESTAT pe bursa reala:** niciun ordin Gate nu a plecat inca. Primul pas = cheia de TESTNET a operatorului, un ordin mic, SL/TP vizibile pe Gate, inchidere.

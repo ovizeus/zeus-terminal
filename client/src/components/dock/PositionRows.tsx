@@ -23,11 +23,12 @@ import { ZiRow, POSITION_COLUMNS_WITH_ACTION, JOURNAL_COLUMNS, type ZiTone } fro
 //   Prefer the position's own exchange field (if server ever attaches one),
 //   fallback to useUiStore.activeExchange. Returns null when neither is
 //   known — caller omits the chip rather than invent 'Binance'.
-function _resolveExchangeLabel(pos: { exchange?: unknown }, fallback: 'binance' | 'bybit' | null): string | null {
+function _resolveExchangeLabel(pos: { exchange?: unknown }, fallback: 'binance' | 'bybit' | 'gate' | null): string | null {
   const own = typeof pos?.exchange === 'string' ? pos.exchange.toLowerCase() : null
   const pick = own || fallback
   if (pick === 'binance') return 'BINANCE'
   if (pick === 'bybit') return 'BYBIT'
+  if (pick === 'gate') return 'GATE' // [b483]
   return null
 }
 

@@ -7,8 +7,6 @@ import { ExchangeDetail } from './ExchangeDetail'
 import { toast } from '../../data/marketDataHelpers'
 
 // [2026-06-06] Operator: no launch dates on the cards — plain COMING SOON only.
-// [b482] Gate sta imediat sub Bybit (cerut de operator); COMING SOON pana e gata integrarea.
-const GATE_SOON = { id: 'gate', label: 'GATE' }
 const COMING_SOON = [
   { id: 'okx', label: 'OKX' },
   { id: 'hyperliquid', label: 'HYPERLIQUID' },
@@ -50,7 +48,7 @@ export function MultiExchangePage() {
 
   // [P7a.2] active → the live exchange; switchable → connected but inactive (offer
   // Switch); inactive → not connected. The old 'blocked' mutual-exclusion is gone.
-  function getStatus(id: 'binance' | 'bybit'): 'active' | 'inactive' | 'switchable' {
+  function getStatus(id: 'binance' | 'bybit' | 'gate'): 'active' | 'inactive' | 'switchable' {
     if (!accounts[id]) return 'inactive'
     return accounts[id].active ? 'active' : 'switchable'
   }
@@ -140,7 +138,15 @@ export function MultiExchangePage() {
           onClick={(id) => setView(id)}
           onSwitch={requestSwitch}
         />
-        <ComingSoonCard key={GATE_SOON.id} label={GATE_SOON.label} />
+        {/* [b483] Gate = a treia bursa reala, imediat sub Bybit (cerut de operator) */}
+        <ExchangeCard
+          id="gate"
+          label="GATE"
+          status={getStatus('gate')}
+          account={accounts.gate}
+          onClick={(id) => setView(id)}
+          onSwitch={requestSwitch}
+        />
         {COMING_SOON.map((cs) => (
           <ComingSoonCard key={cs.id} label={cs.label} />
         ))}
