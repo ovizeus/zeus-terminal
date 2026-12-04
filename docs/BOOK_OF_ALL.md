@@ -15963,3 +15963,7 @@ Cerut de operator: „adauga si gate.io … api real testnet … tot cu switch o
 
 ## 📐 2026-12-04 — b484: cardurile de burse la aceeasi dimensiune
 Grila `exchange-grid` cu `gridAutoRows: 1fr` (cel mai inalt card da masura randului), fiecare card `height:100%` + `minHeight 128px`; butonul SWITCH lipit jos. Test: `cards3d.test.tsx`.
+
+## 🔘 2026-12-04 — b485: butoane, campuri si panouri 3D in ecranele de burse
+Clase in `panels3d.css`: `.zx-btn3d` (volum, coboara la `:active`, `[data-active=true]` ramane apasat), `.zx-input3d` (adancit), `.zx-panel3d` (ridicat). Se adauga doar lumina/umbra (`background-image`), culorile de stare (LIVE rosu, DISCONNECT) raman ale componentei. Test: `cards3d.test.tsx`.
+**Lectie (23:05–23:14):** doua reload-uri la rand + suita vitest pe acelasi VPS = serverul n-a raspuns ~6 min (cereri >15 s). Nu rula teste grele imediat dupa reload; un reload pe rand.

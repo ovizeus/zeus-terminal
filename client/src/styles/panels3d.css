@@ -322,3 +322,41 @@ html .zb7 .zb7-chip[aria-pressed="true"] { background-image: linear-gradient(180
 .zx-card3d[aria-disabled="false"]:active { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 0 #070b16, 0 4px 10px rgba(0,0,0,.5) !important; }
 .zx-card3d:focus-visible { outline: 2px solid var(--zx-acc, #00d4ff); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .zx-card3d, .zx-card3d:hover, .zx-card3d:active { transform: none; } }
+
+/* ══ b485: interiorul ecranelor de burse in 3D — butoane cu volum, campuri adancite, panouri ridicate.
+   Culorile care arata STAREA (LIVE rosu, TESTNET, DISCONNECT) raman cele din componenta: aici se adauga
+   doar lumina si umbra (background-IMAGE peste culoarea existenta), nu se schimba culoarea. ══ */
+.zx-panel3d {
+  border-radius: 12px !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.045) 0%, rgba(255,255,255,0) 28%, rgba(0,0,0,.18) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -2px 0 rgba(0,0,0,.45), 0 5px 0 #060a14, 0 9px 20px rgba(0,0,0,.5) !important;
+}
+.zx-btn3d {
+  position: relative;
+  border-radius: 9px !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.02) 46%, rgba(0,0,0,.22) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 0 rgba(0,0,0,.4), 0 3px 0 #050810, 0 5px 10px rgba(0,0,0,.45) !important;
+  transform: translateY(0);
+  transition: transform .08s ease, box-shadow .08s ease, filter .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.zx-btn3d:hover:not(:disabled) { filter: brightness(1.12); }
+.zx-btn3d:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 2px 6px rgba(0,0,0,.45), 0 0 0 #050810 !important;
+}
+.zx-btn3d[data-active="true"] {
+  /* selectorul de mod apasat: ramane jos, ca un comutator */
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.08), 0 1px 0 #050810 !important;
+}
+.zx-btn3d:disabled { opacity: .55; cursor: not-allowed; }
+.zx-btn3d:focus-visible { outline: 2px solid #00d4ff; outline-offset: 2px; }
+.zx-input3d {
+  border-radius: 8px !important;
+  padding-top: 8px !important; padding-bottom: 8px !important;
+  background-image: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 40%) !important;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.65), inset 0 -1px 0 rgba(255,255,255,.05), 0 1px 0 rgba(255,255,255,.06) !important;
+}
+.zx-input3d:focus { outline: none; border-color: #00d4ff88 !important; box-shadow: inset 0 2px 5px rgba(0,0,0,.65), 0 0 0 2px #00d4ff33 !important; }
+@media (prefers-reduced-motion: reduce) { .zx-btn3d, .zx-btn3d:active, .zx-btn3d[data-active="true"] { transform: none; transition: none; } }

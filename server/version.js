@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.455',
-    build: 484,
+    version: '1.7.456',
+    build: 485,
     date: '2026-11-29',
     changelog: [
+        'b485 v1.7.456 - MULTIEXCHANGE: butoanele, campurile pentru chei si panourile din ecranele de burse sunt 3D (butoanele coboara la apasare, LIVE/TESTNET ramane apasat pe modul ales).',
         'b484 v1.7.455 - MULTIEXCHANGE: toate cardurile de burse au aceeasi dimensiune (randuri egale), butonul SWITCH aliniat jos.',
         'b483 v1.7.454 - GATE.IO: a treia bursa, real + testnet, cu Switch. Ordine in contracte (convertite si testate), SL/TP pe Gate, inchidere totala, cont hedge refuzat clar. Cardul GATE e real, sub BYBIT.',
         'b482 v1.7.453 - MULTIEXCHANGE: cardurile de burse sunt placi 3D (lumina sus, umbra jos, apasare); GATE pus imediat dupa BYBIT (COMING SOON pana e gata integrarea); restul COMING SOON raman.',

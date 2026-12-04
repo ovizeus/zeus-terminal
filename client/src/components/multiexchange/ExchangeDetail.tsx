@@ -89,7 +89,7 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
   }
 
   return (
-    <div className="multi-exchange-detail" style={{ padding: '12px 16px' }}>
+    <div className="multi-exchange-detail zx-detail3d" style={{ padding: '12px 16px' }}>
       <button
         data-testid="exchange-detail-back"
         onClick={onBack}
@@ -121,7 +121,7 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
       </div>
 
       {account && !replacing ? (
-        <div style={{ background: '#0a1018', border: `1px solid ${accent}33`, borderRadius: '6px', padding: '14px', marginBottom: '12px' }}>
+        <div className="zx-panel3d" style={{ background: '#0a1018', border: `1px solid ${accent}33`, borderRadius: '6px', padding: '14px', marginBottom: '12px' }}>
           <div style={{ fontSize: '11px', color: '#94a3b8', fontFamily: 'JetBrains Mono, monospace', lineHeight: '1.8' }}>
             <div>Balance &nbsp;<span style={{ color: '#00d97a' }}>${(account.balance || 0).toFixed(2)}</span></div>
             {account.lastVerified && (() => {
@@ -152,6 +152,7 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
               }}>
                 ⚠ {notice}.
                 <button
+                  className="zx-btn3d"
                   onClick={() => setReplacing(true)}
                   style={{
                     display: 'block', marginTop: '8px', padding: '6px 12px',
@@ -164,16 +165,17 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
             )
           })()}
           <div style={{ display: 'flex', gap: '6px', marginTop: '12px' }}>
-            <button className="hub-sbtn" style={{ flex: 1 }} onClick={handleVerify}>RE-VERIFY</button>
-            <button className="hub-sbtn" style={{ flex: 1, borderColor: '#ff335533', color: '#ff6655' }} onClick={handleDisconnect}>DISCONNECT</button>
+            <button className="hub-sbtn zx-btn3d" style={{ flex: 1 }} onClick={handleVerify}>RE-VERIFY</button>
+            <button className="hub-sbtn zx-btn3d" style={{ flex: 1, borderColor: '#ff335533', color: '#ff6655' }} onClick={handleDisconnect}>DISCONNECT</button>
           </div>
         </div>
       ) : (
-        <div style={{ background: '#0a1018', border: `1px solid ${accent}33`, borderRadius: '6px', padding: '14px', marginBottom: '12px' }}>
+        <div className="zx-panel3d" style={{ background: '#0a1018', border: `1px solid ${accent}33`, borderRadius: '6px', padding: '14px', marginBottom: '12px' }}>
           <div style={{ marginBottom: '8px' }}>
             <div style={{ fontSize: '10px', color: '#6a9080', marginBottom: '4px' }}>API KEY</div>
             <input
               type="password"
+              className="zx-input3d"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="Paste API Key"
@@ -184,6 +186,7 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
             <div style={{ fontSize: '10px', color: '#6a9080', marginBottom: '4px' }}>SECRET KEY</div>
             <input
               type="password"
+              className="zx-input3d"
               value={apiSecret}
               onChange={(e) => setApiSecret(e.target.value)}
               placeholder="Paste Secret Key"
@@ -194,7 +197,7 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
             <button
               data-testid="mode-live"
               data-active={mode === 'live'}
-              className="hub-sbtn"
+              className="hub-sbtn zx-btn3d"
               style={{ flex: 1, fontWeight: 700, color: '#ff6655', background: mode === 'live' ? '#ff444433' : 'transparent', border: `1px solid ${mode === 'live' ? '#ff4444' : '#ff444433'}` }}
               onClick={() => setMode('live')}
             >
@@ -203,7 +206,7 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
             <button
               data-testid="mode-testnet"
               data-active={mode === 'testnet'}
-              className="hub-sbtn"
+              className="hub-sbtn zx-btn3d"
               style={{ flex: 1, fontWeight: 700, background: mode === 'testnet' ? `${accent}22` : 'transparent', border: `1px solid ${mode === 'testnet' ? accent : `${accent}33`}` }}
               onClick={() => setMode('testnet')}
             >
@@ -211,7 +214,7 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
             </button>
           </div>
           <button
-            className="hub-sbtn pri"
+            className="hub-sbtn pri zx-btn3d"
             style={{ width: '100%', fontWeight: 700 }}
             onClick={handleSave}
             disabled={loading || !apiKey || !apiSecret}

@@ -108,6 +108,7 @@ export function ExchangeCard({ id, label, status, account, blockedMessage, onCli
       {status === 'switchable' && (
         <button
           data-testid={`exchange-switch-${id}`}
+          className="zx-btn3d"
           onClick={(e) => { e.stopPropagation(); onSwitch?.(id) }}
           style={{
             marginTop: 'auto', width: '100%', padding: '8px', // [b484] jos pe card, aliniat pe toate

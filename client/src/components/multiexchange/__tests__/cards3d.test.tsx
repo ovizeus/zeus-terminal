@@ -46,3 +46,18 @@ describe('[b484] every exchange card has the same size', () => {
     }
   })
 })
+
+import { ExchangeDetail } from '../ExchangeDetail'
+describe('[b485] 3D buttons and boxes inside the exchange screens', () => {
+  it('detail view: panel, inputs and buttons carry the 3D classes', () => {
+    const { container } = render(<ExchangeDetail exchangeId="gate" onBack={() => {}} />)
+    expect(container.querySelector('.zx-detail3d')).toBeTruthy()
+    expect(container.querySelector('.zx-panel3d')).toBeTruthy()
+    expect(container.querySelectorAll('input.zx-input3d').length).toBe(2)
+    expect(container.querySelectorAll('button.zx-btn3d').length).toBeGreaterThanOrEqual(3)
+  })
+  it('the card SWITCH button is 3D', () => {
+    const { container } = render(<ExchangeCard id="gate" label="GATE" status="switchable" account={{ mode: 'live', maskedKey: 'ab***', balance: 1 } as any} onClick={() => {}} onSwitch={() => {}} />)
+    expect(container.querySelector('[data-testid="exchange-switch-gate"]')!.className).toContain('zx-btn3d')
+  })
+})
