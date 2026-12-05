@@ -1165,6 +1165,13 @@ function toggleActive(userId, active, mode) {
     }
     const us = _uState(userId);
     const targetMode = (mode === 'live' || mode === 'demo') ? mode : (us.engineMode || 'demo');
+    // [b511] LACAT Zeus Grid: cu un grid pornit pe acest mediu, AT nu se poate ARMA aici (dezarmarea
+    // ramane mereu permisa). Clientul arata `detail` (de ce + ce faci).
+    if (active === true) {
+        let gridReason = null;
+        try { gridReason = require('./grid/gridBot').atBlockReason(userId, targetMode); } catch (_) { gridReason = null; }
+        if (gridReason) return { ok: false, error: 'GRID_RUNNING', detail: gridReason };
+    }
     const fieldName = targetMode === 'live' ? 'atActiveLive' : 'atActiveDemo';
     const was = !!us[fieldName];
     us[fieldName] = active;
@@ -3493,6 +3500,8 @@ function _checkKillSwitch(userId) {
         us.killBalRef = +balRef.toFixed(2);
         us.killModeAtTrigger = us.engineMode;
         audit.record('KILL_SWITCH_TRIGGERED', { userId, loss: lossSinceReset, limit: lossLimit, pct, balRef, mode: us.engineMode }, 'SERVER_AT');
+        // [b511] si kill switch-ul automat (pierderea zilnica) opreste Zeus Grid
+        try { require('./grid/gridBot').haltAll(userId, 'kill_switch'); } catch (_) {}
         logger.warn('AT_ENGINE', `KILL SWITCH uid=${userId} — loss $${lossSinceReset.toFixed(2)} <= -$${lossLimit.toFixed(2)} (${pct}% of $${balRef.toFixed(0)})`);
         telegram.sendToUser(userId,
             '🛑 *KILL SWITCH ACTIVATED*\n' +
@@ -3513,6 +3522,8 @@ function activateKillSwitch(userId) {
     // [2G] Cancel pending entries on kill switch
     try { require('./serverPendingEntry').cancelAllForUser(userId); } catch (_) {}
     audit.record('KILL_SWITCH_MANUAL', { userId, action: 'activate' }, 'user');
+    // [b511] kill switch-ul opreste si Zeus Grid (cerut de operator)
+    try { require('./grid/gridBot').haltAll(userId, 'kill_switch'); } catch (_) {}
     logger.warn('AT_ENGINE', `Kill switch manually activated uid=${userId}`);
     // [Day 20] Doctor P0 alert pe kill switch activation (operator panic = critical event).
     _emitDoctor({
@@ -4412,6 +4423,8 @@ function getFullState(userId) {
         atActive: _isATActiveForMode(us, us.engineMode), // [F1] LEGACY — computed dynamic
         atActiveDemo: us.atActiveDemo, // [BUG-T7 2026-05-13] per-mode flag pentru frontend
         atActiveLive: us.atActiveLive, // [BUG-T7 2026-05-13] per-mode flag pentru frontend
+        // [b511] botii Zeus Grid pornit pe cont [{id, env, symbol}] — clientul pune lacatele pe AT/ARES
+        gridRunning: (() => { try { return require('./grid/gridBot').runningFor(userId); } catch (_) { return []; } })(),
         serverActive: serverDrivesAT, // [LOCKOUT-FIX] True only when server runs brain+AT
         // [SP2-9] Ownership state for client "SERVER/YOU DRIVING / SAFETY NET ON" indicator (data-only).
         ownership: _computeUserOwnership({
@@ -7317,6 +7330,8 @@ module.exports = {
     _computeUserOwnership, // [SP2-9] pure ownership resolver for sync payload
     serverFullyOwnsEntries, // [SP2-b] full-ownership glue — used by trading.js order/place reject
     resolveExecutionEnv: _resolveExecutionEnv, // [2026-06-23] read-only env resolver — ARES real-money caps consult this single source of truth
+    // [b511] e AT armat pe acest mod? ('demo'|'live') — lacatele Zeus Grid
+    isATArmedFor: (userId, mode) => { try { const us = _uState(userId); return (mode === 'live' ? us.atActiveLive : us.atActiveDemo) === true; } catch (_) { return false; } },
     isKillActive: (userId) => { try { return _uState(userId).killActive === true; } catch (_) { return false; } }, // [SERVER-ARES] light kill probe for ares rules
     // Mode control
     setMode,

@@ -6,6 +6,8 @@ import {
   type GridForm, type SimResult, type Direction, type Spacing, type BotSummary, type BotFill,
 } from '../../grid/gridSim'
 import '../../styles/gridBot.css'
+import { useGridLock, gridStartLock, patchGridLock, LockGlyph } from '../../grid/gridLock'
+import { appConfirm } from '../common/confirmDialog'
 
 // ════════════════════════════════════════════════════════════════════════════
 // [b508] ZEUS GRID — panoul (pas 1: SIMULATORUL). Cerut de operator 2026-12-05:
@@ -202,7 +204,11 @@ function BotSection({ form, formOk }: { form: () => GridForm | null; formOk: boo
 
   const load = useCallback(async () => {
     const r = await fetchBots()
-    if (r) { setBots(r.bots); setFills(r.fills) }
+    if (r) {
+      setBots(r.bots); setFills(r.fills)
+      // [b511] lacatele AT/ARES se actualizeaza imediat, nu la urmatoarea sincronizare AT
+      patchGridLock({ running: r.bots.filter((b) => b.status === 'running').map((b) => ({ id: b.id, env: b.env, symbol: b.symbol })) })
+    }
   }, [])
 
   useEffect(() => {
@@ -217,6 +223,8 @@ function BotSection({ form, formOk }: { form: () => GridForm | null; formOk: boo
   }, [load])
 
   const running = bots?.find((b) => b.status === 'running' && b.env === 'demo') || null
+  const lockState = useGridLock()
+  const startLock = gridStartLock('demo', lockState)
   const last = running || bots?.[0] || null
   const f = form()
 
@@ -247,7 +255,12 @@ function BotSection({ form, formOk }: { form: () => GridForm | null; formOk: boo
       </div>
       {last && <BotCard b={last} fills={last === running || last === bots?.[0] ? fills : []} onStop={doStop} busy={busy} />}
       {!running && bots !== null && !asking && (
-        <button type="button" className="zg-btn zg-btn-go zg-start" onClick={() => { setErr(''); if (!formOk) { setErr('Set the price range first, or tap Suggest range'); return } setAsking(true) }} disabled={busy}>Start on DEMO</button>
+        <button type="button" className={'zg-btn zg-btn-go zg-start' + (startLock ? ' zg-locked' : '')} onClick={() => {
+          setErr('')
+          if (startLock) { void appConfirm({ title: startLock.title, body: startLock.body, tone: 'info', confirmLabel: 'OK', cancelLabel: 'Close' }); return }
+          if (!formOk) { setErr('Set the price range first, or tap Suggest range'); return }
+          setAsking(true)
+        }} disabled={busy}>{startLock && <LockGlyph testId="grid-start-lock" />}Start on DEMO</button>
       )}
       {!running && asking && f && (
         <div className="zg-confirm" role="dialog" aria-label="Start the bot">
@@ -380,7 +393,7 @@ export function GridBotPanel() {
       <BotSection form={formOf} formOk={d.lower.trim() !== '' && d.upper.trim() !== ''} />
 
       <footer className="zg-next">
-        <b>Coming next:</b> while a grid runs on an account, AutoTrade and ARES get locked there (and the other way round), so two engines never trade the same money. Then TESTNET, then LIVE.
+        <b>One engine at a time:</b> while a grid runs, AutoTrade (on that mode) and ARES are locked, and the grid is locked while AutoTrade or ARES runs. The kill switch stops the grid too. TESTNET and LIVE come next.
       </footer>
     </div>
   )

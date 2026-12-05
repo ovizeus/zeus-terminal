@@ -130,3 +130,5 @@
 #zeus-grid .zg-confirm ul { margin: 0; padding-left: 16px; color: #a9c7e4; line-height: 1.5; font-size: 11px; }
 #zeus-grid .zg-confirm small { color: var(--zg-mut); font-size: 10px; margin-top: -3px; }
 #zeus-grid .zg-link { background: none; border: 0; color: var(--zg-mut); text-decoration: underline; cursor: pointer; padding: 4px; font: inherit; }
+/* [b511] Start cu lacat: inca apasabil (explica de ce), dar stins */
+#zeus-grid .zg-btn.zg-locked { filter: grayscale(.85) brightness(.75); }

@@ -552,6 +552,14 @@ function getKillSwitch(userId) {
 // on the same symbol). Server-authoritative; stripped from client sync.
 function setAresActive(userId, value, now) {
     const on = value === true;
+    // [b511] LACAT Zeus Grid: cu un grid pornit pe cont, ARES nu porneste (oprirea e mereu permisa).
+    if (on) {
+        const gridReason = gridBlockReason(userId);
+        if (gridReason) {
+            try { logger.info('ARES', `[active] uid=${userId} refused — Zeus Grid running`); } catch (_) { }
+            return getAresActive(userId);
+        }
+    }
     if (on) {
         // Stop AT first (defense-in-depth: AT entries are also blocked in processBrainDecision
         // while aresActive, but we flip the visible toggle off too). Best-effort; never throws.
@@ -570,13 +578,17 @@ function setAresActive(userId, value, now) {
     try { logger.info('ARES', `[active] uid=${userId} aresActive → ${on}${on ? ' (AT forced off)' : ''}`); } catch (_) { }
     return on;
 }
+/** [b511] De ce nu se poate porni ARES acum (un grid ruleaza pe cont), sau null. */
+function gridBlockReason(userId) {
+    try { return require('./grid/gridBot').aresBlockReason(userId); } catch (_) { return null; }
+}
 function getAresActive(userId) {
     try { return _loadState(userId).aresActive === true; } catch (_) { return false; }
 }
 
 module.exports = {
     tick, onPositionClosed, _resetMarketViewForTest, fund, withdraw, getPublicState, _recordEntryContext,
-    setRealOptIn, getRealOptIn, setKillSwitch, getKillSwitch, setAresActive, getAresActive,
+    setRealOptIn, getRealOptIn, setKillSwitch, getKillSwitch, setAresActive, getAresActive, gridBlockReason,
     _loadStateForTest: _loadState, _saveStateForTest: _saveState, _trajectoryForTest: _trajectory,
     _setRealBalanceForTest, _resetRealBalanceForTest, _realAvailableForTest: _realAvailable,
     _realBalanceMetaForTest: _realBalanceMeta, _setEntryInFlightForTest,

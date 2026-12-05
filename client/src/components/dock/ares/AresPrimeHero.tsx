@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react'
 import { useAresStore } from '../../../stores/aresStore'
 import { useAresSafetyActions, useAresWalletActions } from './useAresActions'
+import { LockGlyph } from '../../../grid/gridLock'
 import './aresPrime.css'
 import { aresStages } from './aresStages'
 
@@ -34,7 +35,7 @@ export const AresPrimeHero = memo(function AresPrimeHero() {
   const journal = useAresStore((s) => s.journal)
   const srv = useAresStore((s) => s.srv)
   const openCount = useAresStore((s) => (s.ui.positions || []).length)
-  const { realOptIn, killSwitch, aresActive, toggleActive, toggleOptIn, toggleKill } = useAresSafetyActions()
+  const { realOptIn, killSwitch, aresActive, toggleActive, toggleOptIn, toggleKill, gridLocked } = useAresSafetyActions()
   const { wallet, realBalance, onReal, addFunds, withdrawFunds, wdDisabled } = useAresWalletActions()
 
   const pnl = useMemo(() => pnl24h(journal as any[]), [journal])
@@ -60,7 +61,7 @@ export const AresPrimeHero = memo(function AresPrimeHero() {
       <div className="ap-switches" role="group" aria-label="ARES controls">
         <button id="ares-active-btn" className={'ap-sw' + (aresActive ? ' on' : '')} onClick={toggleActive}
           title={aresActive ? 'ARES is ACTIVE — only ARES trades this account (AutoTrade is paused). Tap to turn OFF.' : 'Activate ARES — stops AutoTrade/Brain/ML on this account so only ARES trades.'}>
-          <i /><span>ARES</span><b data-testid="ap-st-ares">{aresActive ? 'ON' : 'OFF'}</b>
+          <i /><span>{gridLocked && <LockGlyph testId="ares-grid-lock" />}ARES</span><b data-testid="ap-st-ares">{aresActive ? 'ON' : gridLocked ? 'LOCKED' : 'OFF'}</b>
         </button>
         <button id="ares-real-optin-btn" className={'ap-sw' + (realOptIn ? ' on' : '')} onClick={toggleOptIn}
           title={realOptIn ? 'ARES is authorized to trade your REAL money. Tap to revoke.' : 'Authorize ARES to trade your REAL money (capped 2% / 5x).'}>

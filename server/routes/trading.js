@@ -1053,6 +1053,11 @@ router.post('/ares/kill', express.json(), (req, res) => {
 router.post('/ares/active', express.json(), (req, res) => {
   try {
     const serverAres = require('../services/serverAres');
+    // [b511] LACAT Zeus Grid — mesajul clar (de ce + ce faci) in loc de un „nu" mut
+    if (req.body.enabled === true) {
+      const gridReason = serverAres.gridBlockReason(req.user.id);
+      if (gridReason) return res.status(409).json({ ok: false, error: 'GRID_RUNNING', detail: gridReason, aresActive: serverAres.getAresActive(req.user.id) });
+    }
     const value = serverAres.setAresActive(req.user.id, req.body.enabled === true);
     try { require('../services/database').auditLog(req.user.id, 'ARES_ACTIVE_TOGGLE', JSON.stringify({ enabled: value }), req.ip); } catch (_) {}
     res.json({ ok: true, aresActive: value });

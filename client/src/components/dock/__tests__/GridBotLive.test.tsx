@@ -62,3 +62,19 @@ describe('botul pe DEMO', () => {
     expect(JSON.parse(String(stop[1]!.body)).mode).toBe('close')
   })
 })
+
+describe('[b511] Start cu lacat', () => {
+  it('AT armat pe DEMO: Start are lacat; apasat explica, fara confirmare de pornire', async () => {
+    const { useGridLock } = await import('../../../grid/gridLock')
+    useGridLock.setState({ running: [], atDemo: true, atLive: false, aresActive: false, killActive: false })
+    mockServer({ bots: [] })
+    const { findByText, container } = render(<GridBotPanel />)
+    const btn = await findByText('Start on DEMO')
+    expect(container.querySelector('[data-testid="grid-start-lock"]')).toBeTruthy()
+    fireEvent.click(btn)
+    expect(container.textContent).not.toMatch(/Virtual money/)
+    const { useConfirmDialog } = await import('../../common/confirmDialog')
+    expect(useConfirmDialog.getState().req!.title).toBe('Zeus Grid is locked')
+    useGridLock.setState({ atDemo: false })
+  })
+})

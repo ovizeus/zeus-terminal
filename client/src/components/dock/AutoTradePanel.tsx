@@ -16,6 +16,7 @@ import { AtWhyBlockedPill } from './AtWhyBlockedPill'
 import { ZiPanel, ZiSection, ZiMetric } from '../zi'
 import type { ZiTone } from '../zi'
 import { AutoTradeConfigDrawer } from './AutoTradeConfigDrawer'
+import { useGridLock, atLockFor, LockGlyph } from '../../grid/gridLock'
 
 /** Parse a string input to number for save; empty/invalid → fallback. */
 function toNum(s: string, fallback: number): number {
@@ -265,7 +266,12 @@ export function AutoTradePanel() {
   }
 
   const [toggling, setToggling] = useState(false)
+  // [b511] LACAT Zeus Grid: cu un grid pornit pe mediul curent, Arm arata lacat si explica (serverul refuza oricum)
+  const atMode = useATStore((s) => s.mode) || 'demo'
+  const gridState = useGridLock()
+  const gridLock = !armed ? atLockFor(atMode, gridState) : null
   function handleToggle() {
+    if (gridLock) { void appConfirm({ title: gridLock.title, body: gridLock.body, tone: 'info', confirmLabel: 'OK', cancelLabel: 'Close' }); return }
     if (toggling) return // guard against rapid double-click
     setToggling(true)
     const w = window as any
@@ -389,7 +395,7 @@ export function AutoTradePanel() {
       </div>
       <div style={{ padding: '10px 16px 18px', display: 'flex', gap: 8 }}>
         <button type="button" onClick={handleToggle} disabled={toggling} style={ACTION_BTN}>
-          {armed ? 'Disarm' : 'Arm'}
+          {gridLock && <LockGlyph testId="at-arm-lock" />}{armed ? 'Disarm' : 'Arm'}
         </button>
         {/* EMERGENCY STOP — always in the panel, never behind the drawer */}
         <button

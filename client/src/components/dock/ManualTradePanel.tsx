@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useUiStore, usePositionsStore, useMarketStore, useATStore } from '../../stores'
+import { GridManualWarning } from '../../grid/gridLock'
 import { exportJournalCSV } from '../../services/storage'
 import { closeAllDemoPos } from '../../trading/autotrade'
 import { onDemoLevChange, placeDemoOrder, onDemoOrdTypeChange, promptResetDemo, promptAddFunds, _countOppositeModeOpenPositions } from '../../data/marketDataTrading'
@@ -41,6 +42,7 @@ export function ManualTradePanel() {
   // configured while engine was in demo mode (gMode would be 'testnet' and
   // match neither demo nor live positions).
   const engineMode = useATStore((s) => s.mode) || 'demo'
+  const _gridSym = useMarketStore((s: any) => s.symbol) || ''
   const [side, setSideLocal] = useState<'LONG' | 'SHORT'>(() => w.TP?.demoSide || 'LONG')
   const [ordType, setOrdType] = useState('market')
   const [marginMode, setMarginMode] = useState('cross')
@@ -259,6 +261,8 @@ export function ManualTradePanel() {
         .zi gate lives on the ZiPanel INSIDE it, so it travels with the node. */}
     <div className="trade-panel" id="panelDemo" style={{ border: 'none', background: 'transparent' }}>
     <ZiPanel title={_panelTitle} rail={_locked ? 'neg' : isLiveMode ? 'pos' : 'neutral'}>
+      {/* [b511] Zeus Grid ruleaza pe aceasta moneda si acest mediu → avertisment (nu blocaj) */}
+      <GridManualWarning symbol={_gridSym} mode={engineMode} />
       {/* BALANCE STRIP */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, padding: '10px 16px' }}>
         <span id="demoBalance" className="zi-num" style={{ fontSize: 12, color: 'var(--zi-val)' }}>{(() => {

@@ -16152,3 +16152,17 @@ Operatorul: „da incepe fa backup inainte". Backup: `/root/bak-b488/pre-b510/` 
 - Panoul: DEMO / TESTNET·soon / LIVE·soon; **Start on DEMO** → confirmare cu rezumatul (moneda, interval, trepte, suma × levier, SL/TP, „Virtual money — no orders reach Binance"); cardul botului: RUNNING + de cand, rezultat, profit din grid, comisioane, P&L deschis, pozitie, ordinele care asteapta (urmatoarea cumparare/vanzare), ultimele umpleri; **Stop bot** → „Cancel orders only" / „Cancel orders & close position" / „Keep it running". Reimprospatare la 10 s doar cand panoul se vede.
 - Teste: server `b510-grid-bot` (10), client `GridBotLive` (3); toata suita client 2568, server (rute/migrari/b508/b510) 2892 — verzi.
 - **Urmeaza:** livrarea 2 = LACATELE (AT/ARES ⇄ grid, pe mediu, si pe server) + kill switch opreste grid-ul + avertisment in Manual; livrarea 3 = treptele pe chart + notificari pe telefon.
+
+## 🔒 2026-12-05 — b511: ZEUS GRID livrarea 2 — LACATELE (AT / ARES ⇄ grid) + kill switch
+
+Operatorul: „ok fa livrarea 2 cu lacatele". Backup `/root/bak-b488/pre-b511/` (serverAT.js, serverAres.js, trading.js, gridBot.js, state.ts, AutoTradePanel, useAresActions, AresPrimeHero, SafetyCol, ManualTradePanel, aresStore, autotrade.ts, GridBotPanel) + tag `pre-b511`.
+**Regula:** un singur motor pe bani. Lacatul se aplica **pe SERVER** (un alt telefon/tab nu-l ocoleste) si se arata pe ecran cu lacat pe buton + mesaj la apasare (DE CE + CE faci). Oprirea/dezarmarea e MEREU permisa.
+- Grid pornit pe un mediu → **AT nu se poate ARMA pe acel mediu**: `serverAT.toggleActive` → `{error:'GRID_RUNNING', detail}` (DEMO ↔ mod 'demo'; TESTNET/LIVE ↔ mod 'live'). AT pe celalalt mediu ramane liber.
+- Grid pornit pe cont → **ARES nu porneste** (ARES e pe tot contul, n-are mediu): `serverAres.setAresActive(true)` refuza; `/api/ares/active` → 409 `GRID_RUNNING` + `detail`.
+- AT armat pe mediu / ARES pornit / kill switch activ → **grid-ul nu porneste**: `gridBot.start` → 423 cu `code` `AT_ACTIVE` | `ARES_ACTIVE` | `KILL_ACTIVE` si mesaj.
+- **Kill switch** (manual `activateKillSwitch` SI automat la pierderea zilnica) → `gridBot.haltAll(uid,'kill_switch')`: ordinele se anuleaza, pozitia virtuala ramane aratata.
+- `serverAT.getFullState` trimite `gridRunning: [{id, env, symbol}]`; `serverAT.isATArmedFor(uid, mode)` nou.
+- Client: `grid/gridLock.tsx` (store hranit din sincronizarea AT in `core/state.ts` + din panoul Zeus Grid dupa Start/Stop; `atLockFor`, `aresLock`, `gridStartLock`, `LockGlyph`, `GridManualWarning`). AT: lacat pe **Arm** → dialog „AutoTrade is locked". ARES: lacat pe ON (antet ARES PRIME: „LOCKED"; coloana veche: „🔒 ARES: LOCKED (Zeus Grid)") → dialog „ARES is locked". Zeus Grid: lacat pe **Start on DEMO** → dialog „Zeus Grid is locked". Manual Trade: **avertisment** (nu blocaj) pe moneda + mediul grid-ului (One-way = o pozitie pe moneda). Daca un client vechi trece totusi de ecran, mesajul serverului apare (toast la AT, dialog la ARES).
+- Teste: server `b511-grid-locks` (10, cu motoarele REALE pe conturi fantoma); client `grid/__tests__/gridLock` (5), `AutoTradeGridLock` (2), `GridBotLive` (+1).
+- **Urmeaza livrarea 3:** treptele botului pe chart + notificari pe telefon.
+- Suita completa server inainte de publicare: 11.485 trecute, 0 picate (4 bucati); client 2576.

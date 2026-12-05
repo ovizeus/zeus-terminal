@@ -44,6 +44,8 @@ function _s() {
         mine: db.prepare("SELECT * FROM grid_bots WHERE user_id = ? ORDER BY (status = 'running') DESC, id DESC LIMIT 10"),
         fill: db.prepare('INSERT INTO grid_fills (bot_id, user_id, ts, kind, grid, action, price, qty, pnl, fee) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'),
         fills: db.prepare('SELECT ts, kind, grid, action, price, qty, pnl, fee FROM grid_fills WHERE bot_id = ? ORDER BY id DESC LIMIT 40'),
+        runningOf: db.prepare("SELECT id, env, symbol FROM grid_bots WHERE user_id = ? AND status = 'running' ORDER BY id"),
+        runningRowsOf: db.prepare("SELECT * FROM grid_bots WHERE user_id = ? AND status = 'running'"),
     };
     return _st;
 }
@@ -75,6 +77,68 @@ async function _latest(symbol) {
     return { price: +last[4], formingOpen: +last[0] };
 }
 
+// ── [b511] LACATELE ────────────────────────────────────────────────────────────
+// Cerute de operator: grid pornit pe un mediu → AT (pe acel mediu) si ARES (pe tot contul — ARES nu are
+// mediu propriu) au lacat; si invers. Aplicate pe SERVER (serverAT.toggleActive, serverAres.setAresActive,
+// start de mai jos), ca un al doilea telefon/tab sa nu le poata ocoli. Mesajele spun DE CE si CE faci.
+const _ENVS_OF_AT_MODE = { demo: ['demo'], live: ['testnet', 'live'] };
+
+/** Botii pornit ai contului: [{id, env, symbol}] (folosit si in starea AT trimisa clientului). */
+function runningFor(uid) {
+    try { return _s().runningOf.all(uid); } catch (_) { return []; }
+}
+
+/** De ce nu se poate arma AT pe `mode` ('demo'|'live'), sau null. */
+function atBlockReason(uid, mode) {
+    const envs = _ENVS_OF_AT_MODE[mode === 'live' ? 'live' : 'demo'];
+    const b = runningFor(uid).find((r) => envs.includes(r.env));
+    if (!b) return null;
+    const E = _envName(b.env);
+    return `Zeus Grid is running on ${b.symbol} (${E}). AutoTrade is locked on ${E} while the grid runs, so two engines never trade the same money. To use AutoTrade here, stop the grid in Zeus Grid.`;
+}
+
+/** De ce nu se poate porni ARES, sau null. */
+function aresBlockReason(uid) {
+    const b = runningFor(uid)[0];
+    if (!b) return null;
+    return `Zeus Grid is running on ${b.symbol} (${_envName(b.env)}). ARES is locked while a grid runs on this account, so two engines never trade the same money. Stop the grid in Zeus Grid, then turn ARES on.`;
+}
+
+/** Kill switch: opreste pe loc toti botii contului (ordinele se anuleaza; pozitia virtuala ramane). */
+function haltAll(uid, reason = 'kill_switch', now = Date.now()) {
+    const S = _s();
+    let n = 0;
+    for (const row of S.runningRowsOf.all(uid)) {
+        try {
+            const state = JSON.parse(row.state_json);
+            state.stopped = reason;
+            S.stop.run(reason, JSON.stringify(state), row.last_price, now, now, row.id);
+            n++;
+        } catch (err) { _log('error', `halt bot ${row.id}: ${err && err.message}`); }
+    }
+    if (n) _log('warn', `halted ${n} bot(s) uid=${uid}: ${reason}`);
+    return n;
+}
+
+/** Ce il opreste pe utilizator sa porneasca un grid pe `env`, sau null. */
+function _startBlock(uid, env) {
+    let at = null, ares = null;
+    try { at = require('../serverAT'); } catch (_) { at = null; }
+    try { ares = require('../serverAres'); } catch (_) { ares = null; }
+    const E = _envName(env);
+    if (at && typeof at.isKillActive === 'function' && at.isKillActive(uid)) {
+        return { code: 'KILL_ACTIVE', error: 'The kill switch is active on this account. Reset it in AutoTrade before starting a grid.' };
+    }
+    if (ares && typeof ares.getAresActive === 'function' && ares.getAresActive(uid) === true) {
+        return { code: 'ARES_ACTIVE', error: 'ARES is ON for this account, so Zeus Grid is locked — two engines would trade the same money. Turn ARES OFF first (ARES panel), then start the grid.' };
+    }
+    const mode = env === 'demo' ? 'demo' : 'live';
+    if (at && typeof at.isATArmedFor === 'function' && at.isATArmedFor(uid, mode)) {
+        return { code: 'AT_ACTIVE', error: `AutoTrade is armed on ${E}, so Zeus Grid is locked there — two engines would trade the same money. Disarm AutoTrade first (AutoTrade → Disarm), then start the grid.` };
+    }
+    return null;
+}
+
 async function start(uid, body, now = Date.now()) {
     const b = body || {};
     const env = String(b.env || '').toLowerCase();
@@ -87,6 +151,8 @@ async function start(uid, body, now = Date.now()) {
     if (!v.ok) return { ok: false, status: 400, error: v.error };
     const S = _s();
     if (S.runningFor.get(uid, env)) return { ok: false, status: 409, error: 'A Zeus Grid bot is already running on ' + _envName(env) + ' — stop it first' };
+    const block = _startBlock(uid, env);
+    if (block) return { ok: false, status: 423, code: block.code, error: block.error };
     if (S.countRunning.get().n >= MAX_RUNNING) return { ok: false, status: 503, error: 'Zeus Grid is at capacity right now — try again later' };
     if (now - (_lastStart.get(uid) || 0) < START_THROTTLE_MS) return { ok: false, status: 429, error: 'Please wait a moment' };
     _lastStart.set(uid, now);
@@ -238,5 +304,6 @@ function stopLoop() { if (_timer) clearInterval(_timer); _timer = null; }
 
 module.exports = {
     start, stop, tick, list, summarize, parseParams, startLoop, stopLoop,
+    runningFor, atBlockReason, aresBlockReason, haltAll,
     TICK_MS, _resetForTest: () => { _lastStart.clear(); _ticking = false; _st = null; },
 };

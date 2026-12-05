@@ -1474,6 +1474,16 @@ export const ZState = (() => {
         _uiState.patch({ oppositeModeAtEnabled: _oppBool })
       }
     } catch (_) {}
+    // [b511] lacatele Zeus Grid: ce grid ruleaza + AT pe mod + ARES + kill (vezi grid/gridLock)
+    try {
+      require('../grid/gridLock').patchGridLock({
+        running: Array.isArray(state.gridRunning) ? state.gridRunning : [],
+        atDemo: state.atActiveDemo === true,
+        atLive: state.atActiveLive === true,
+        aresActive: !!(state.ares && state.ares.aresActive === true),
+        killActive: state.killActive === true,
+      })
+    } catch (_) {}
     w._apiConfigured = !!state.apiConfigured
     w._exchangeMode = state.exchangeMode || null
     // [Phase 3D] resolvedEnv mirror uses server canonical truth directly — no false derivation.

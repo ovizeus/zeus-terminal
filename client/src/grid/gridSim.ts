@@ -144,7 +144,7 @@ export async function fetchSuggestion(symbol: string, days: number): Promise<Sug
 // ── [b510] botul pe DEMO (pe server) ─────────────────────────────────────────
 export interface BotSummary {
   id: number; env: 'demo' | 'testnet' | 'live'; symbol: string; status: 'running' | 'stopped'
-  stopReason: null | 'stop_loss' | 'take_profit' | 'liquidated' | 'manual_close' | 'manual_cancel'
+  stopReason: null | 'stop_loss' | 'take_profit' | 'liquidated' | 'manual_close' | 'manual_cancel' | 'kill_switch'
   params: { lower: number; upper: number; grids: number; spacing: Spacing; direction: Direction; investment: number; leverage: number; stopLoss: number | null; takeProfit: number | null }
   startPrice: number; markPrice: number; levels: number[]; qtyPerGrid: number
   gridProfit: number; closePnl: number; fees: number; unrealized: number; netPnl: number; netPct: number
@@ -193,6 +193,7 @@ export function stopReasonLabel(r: BotSummary['stopReason']): string {
     case 'liquidated': return 'Liquidated — margin lost'
     case 'manual_close': return 'Stopped by you — position closed'
     case 'manual_cancel': return 'Stopped by you — orders cancelled, position left open'
+    case 'kill_switch': return 'Stopped by the kill switch — orders cancelled'
     default: return 'Stopped'
   }
 }

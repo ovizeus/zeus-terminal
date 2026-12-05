@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useAresStore } from '../../../stores/aresStore'
 import { appConfirm } from '../../common/confirmDialog'
+import { useGridLock, aresLock } from '../../../grid/gridLock'
 
 // [b489] Logica butoanelor ARES, MUTATA neschimbata din SafetyCol.tsx si WalletCol.tsx, ca antetul
 // ARES PRIME (imaginea operatorului) si coloanele vechi sa foloseasca EXACT aceleasi confirmari si
@@ -14,7 +15,16 @@ export function useAresSafetyActions() {
   const setKillSwitch = useAresStore((s) => s.setKillSwitch)
   const setAresActive = useAresStore((s) => s.setAresActive)
 
+  // [b511] LACAT Zeus Grid: cu un grid pornit pe cont, ARES ON arata lacat si explica (serverul refuza oricum)
+  const gridState = useGridLock()
+  const lock = !aresActive ? aresLock(gridState) : null
+  const gridLocked = !!lock
+
   const toggleActive = useCallback(async () => {
+    if (!aresActive && lock) {
+      await appConfirm({ title: lock.title, body: lock.body, tone: 'info', confirmLabel: 'OK', cancelLabel: 'Close' })
+      return
+    }
     if (aresActive) {
       const { confirmed } = await appConfirm({
         title: 'Turn ARES OFF?', tone: 'info', confirmLabel: 'TURN OFF',
@@ -28,7 +38,7 @@ export function useAresSafetyActions() {
       body: 'While ARES is ON, only ARES trades this account.\n\nAutoTrade / Brain / ML are STOPPED and will NOT open positions — so the two engines never open conflicting positions on the same symbol.\n\nAutoTrade is turned OFF now and cannot be re-enabled until you turn ARES OFF.',
     })
     if (confirmed) setAresActive(true)
-  }, [aresActive, setAresActive])
+  }, [aresActive, setAresActive, lock])
 
   const toggleOptIn = useCallback(async () => {
     if (realOptIn) {
@@ -55,7 +65,7 @@ export function useAresSafetyActions() {
     if (confirmed) setKillSwitch(true)
   }, [killSwitch, setKillSwitch])
 
-  return { realOptIn, killSwitch, aresActive, toggleActive, toggleOptIn, toggleKill }
+  return { realOptIn, killSwitch, aresActive, toggleActive, toggleOptIn, toggleKill, gridLocked }
 }
 
 export function useAresWalletActions() {

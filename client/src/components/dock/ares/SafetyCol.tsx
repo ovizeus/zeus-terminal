@@ -11,7 +11,7 @@ import { useAresSafetyActions } from './useAresActions'
  */
 export const SafetyCol = memo(function SafetyCol() {
   // [b489] logica e in useAresActions (comuna cu antetul ARES PRIME)
-  const { realOptIn, killSwitch, aresActive, toggleActive, toggleOptIn, toggleKill } = useAresSafetyActions()
+  const { realOptIn, killSwitch, aresActive, toggleActive, toggleOptIn, toggleKill, gridLocked } = useAresSafetyActions()
 
   return (
     <div id="ares-safety-col" style={{
@@ -35,7 +35,7 @@ export const SafetyCol = memo(function SafetyCol() {
           fontFamily: 'monospace', fontSize: '11px', fontWeight: aresActive ? 700 : 400,
           padding: '3px 6px', cursor: 'pointer', borderRadius: '2px', letterSpacing: '1px',
         }}
-      >{aresActive ? '⚡ ARES: ACTIVE' : '○ ARES: OFF'}</button>
+      >{aresActive ? '⚡ ARES: ACTIVE' : gridLocked ? '🔒 ARES: LOCKED (Zeus Grid)' : '○ ARES: OFF'}</button>
       <div style={{ fontFamily: 'monospace', fontSize: '9px', color: aresActive ? '#00d9ff99' : 'rgba(255,255,255,0.3)', marginTop: '2px', marginBottom: '4px', lineHeight: 1.3 }}>
         {aresActive ? 'AutoTrade paused — ARES only' : 'AutoTrade runs normally'}
       </div>

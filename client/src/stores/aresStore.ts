@@ -275,7 +275,19 @@ export const useAresStore = create<AresStoreState>()((set, getState) => {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ enabled: !!enabled }),
-    }).then(() => getState().loadFromServer()).catch(() => {})
+    }).then(async (r) => {
+      // [b511] lacatul Zeus Grid, aplicat de server: aratam de ce
+      if (r && r.status === 409) {
+        try {
+          const j = await r.json()
+          if (j && j.error === 'GRID_RUNNING') {
+            const { appConfirm } = await import('../components/common/confirmDialog')
+            void appConfirm({ title: 'ARES is locked', body: j.detail || 'Zeus Grid is running on this account.', tone: 'info', confirmLabel: 'OK', cancelLabel: 'Close' })
+          }
+        } catch (_) { /* */ }
+      }
+      return getState().loadFromServer()
+    }).catch(() => {})
   },
 
   closeArePosition: (posId, live, entry) => {

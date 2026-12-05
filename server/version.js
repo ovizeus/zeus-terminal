@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.480',
-    build: 509,
+    version: '1.7.481',
+    build: 510,
     date: '2026-12-05',
     changelog: [
+        'b511 v1.7.481 - ZEUS GRID lacatele: cu un grid pornit, AutoTrade (pe acelasi mod) si ARES au lacat — apasat, lacatul spune de ce si ce ai de facut; cu AT armat sau ARES pornit, grid-ul are lacat. Aplicat si pe server. Kill switch-ul opreste si grid-ul. In Manual Trade, avertisment pe moneda grid-ului.',
         'b510 v1.7.480 - ZEUS GRID pas 2: botul pe DEMO, pe SERVER — Start on DEMO (cu confirmare) din setarile simulatorului; merge cu aplicatia inchisa; umple ordinele virtuale din lumanarile inchise de 1 minut; card cu profit, cicluri, pozitie, ordinele care asteapta si ultimele umpleri; Stop: doar ordinele sau ordinele + pozitia. Nimic nu ajunge la Binance.',
         'b509 v1.7.479 - LIQ MAP PREDICT: pe BTC calculul cadea la fiecare 2 minute (prea multe lichidari citite dintr-odata depaseau stiva); acum le parcurge pe rand.',
         'b508 v1.7.478 - ZEUS GRID pas 1: pictograma noua langa AutoTrade (grila cu pretul care sare intre niveluri) si SIMULATORUL — testezi un grid pe preturile reale din ultimele 1/7/30/90 zile (neutral/long/short, trepte egale in $ sau in %, levier, SL/TP), vezi profitul din grid, comisioanele, ciclurile, drawdown-ul si pretul de lichidare estimat. Nu pune niciun ordin.',
