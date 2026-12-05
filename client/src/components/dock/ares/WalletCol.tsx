@@ -1,34 +1,10 @@
-import { memo, useCallback } from 'react'
-import { useAresStore } from '../../../stores/aresStore'
-import { appConfirm } from '../../common/confirmDialog'
+import { memo } from 'react'
+import { useAresWalletActions } from './useAresActions'
 
 /** Wallet column: balance, avail/locked, add/withdraw buttons. */
 export const WalletCol = memo(function WalletCol() {
-  const wallet = useAresStore((s) => s.ui.wallet)
-  const fundWallet = useAresStore((s) => s.fundWallet)
-  const withdrawWallet = useAresStore((s) => s.withdrawWallet)
-  const realBalance = useAresStore((s) => s.realBalance)
-  const onReal = realBalance > 0 // live exchange balance known → ARES trades real money
-
-  const addFunds = useCallback(async () => {
-    const { confirmed, amount } = await appConfirm({
-      title: 'Add funds to ARES', tone: 'info', confirmLabel: 'ADD FUNDS',
-      body: onReal
-        ? 'On a REAL account ARES trades your live exchange balance directly — this virtual amount is for testnet/demo tracking.'
-        : 'Add virtual funds to the ARES wallet (testnet / demo).',
-      amount: { label: 'Amount ($)', placeholder: 'e.g. 50' },
-    })
-    if (confirmed && amount && amount > 0) fundWallet(amount)
-  }, [fundWallet, onReal])
-
-  const withdrawFunds = useCallback(async () => {
-    const { confirmed, amount } = await appConfirm({
-      title: 'Withdraw from ARES', tone: 'normal', confirmLabel: 'WITHDRAW',
-      body: 'Withdraw funds from the ARES wallet. Blocked while a position is open or an entry is in progress.',
-      amount: { label: 'Amount ($)', placeholder: 'e.g. 50' },
-    })
-    if (confirmed && amount && amount > 0) withdrawWallet(amount)
-  }, [withdrawWallet])
+  // [b489] logica e in useAresActions (comuna cu antetul ARES PRIME)
+  const { wallet, realBalance, onReal, addFunds, withdrawFunds } = useAresWalletActions()
 
   const fmt = (v: number) =>
     '$' + (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

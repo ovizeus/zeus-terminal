@@ -10,8 +10,7 @@ import { EmotionSpan } from './ares/EmotionSpan'
 import { CognitiveBar } from './ares/CognitiveBar'
 import { StatsRow } from './ares/StatsRow'
 import { StageCol } from './ares/StageCol'
-import { WalletCol } from './ares/WalletCol'
-import { SafetyCol } from './ares/SafetyCol'
+import { AresPrimeHero } from './ares/AresPrimeHero'
 import { ObjectivesCol } from './ares/ObjectivesCol'
 import { PositionsList } from './ares/PositionsList'
 import { BrainDots } from './ares/BrainDots'
@@ -272,13 +271,14 @@ export function ARESPanel() {
       <DecisionLine />
 
       <div id="ares-strip-panel">
-        <div id="ares-panel">
+        <div id="ares-panel" className="ap-skin">
+      {/* [b489] ARES PRIME: imaginea operatorului cu butoanele si valorile noastre (portofel, ARES/REAL/KILL) */}
+      <AresPrimeHero />
 
       {/* ── META ROW: Stage + Wallet + Objectives (R28.2-D store-driven) ── */}
       <div id="ares-meta-row">
         <StageCol />
-        <WalletCol />
-        <SafetyCol />
+        {/* [b489] WalletCol + SafetyCol s-au mutat in AresPrimeHero (aceleasi butoane, aceeasi logica) */}
         <ObjectivesCol />
       </div>
 

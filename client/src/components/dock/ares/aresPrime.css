@@ -1,0 +1,110 @@
+/* [b489] ARES PRIME — pagina ARES pe imaginea operatorului (1024×1536, 2:3).
+   Toate pozitiile sunt PROCENTE din imagine, masurate pe original (ex. caseta WALLET: x 185/1024).
+   Fonturile cresc cu latimea (cqw) dar au un minim, ca butoanele sa ramana usor de apasat pe telefon. */
+
+.ap-hero {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto 10px;
+  aspect-ratio: 1024 / 1536;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-color: #03060d;
+  border-radius: 14px;
+  overflow: hidden;
+  container-type: inline-size;
+  box-shadow: 0 0 0 1px rgba(80, 160, 255, .18), 0 18px 40px rgba(0, 0, 0, .6);
+  font-family: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+  color: #dbe9ff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── colt dreapta sus: comutatoare ── */
+.ap-switches {
+  position: absolute; right: 1.8%; top: 1.3%; width: 27%;
+  display: flex; flex-direction: column; gap: max(2px, .45cqw);
+}
+.ap-sw {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: max(5px, .9cqw);
+  min-height: max(26px, 2.6cqw);
+  padding: 0 max(6px, .9cqw);
+  background: rgba(2, 6, 14, .55);
+  border: 1px solid rgba(120, 180, 255, .16);
+  border-radius: 6px;
+  color: #b9c8de; cursor: pointer; text-align: left;
+  font: 500 max(9.5px, 1.25cqw)/1 'Rajdhani', 'Segoe UI', sans-serif;
+  letter-spacing: .14em; white-space: nowrap;
+  backdrop-filter: blur(2px);
+  transition: border-color .15s ease, background .15s ease, transform .08s ease;
+}
+.ap-sw i { width: max(6px, .7cqw); height: max(6px, .7cqw); border-radius: 50%; background: #4b5563; }
+.ap-sw b { font-weight: 600; color: #8796ab; letter-spacing: .08em; }
+.ap-sw span { overflow: hidden; text-overflow: ellipsis; }
+.ap-sw.on i { background: #2bff8a; box-shadow: 0 0 8px #2bff8a; }
+.ap-sw.on b { color: #e9f6ff; }
+.ap-sw.on { border-color: rgba(43, 255, 138, .35); }
+.ap-kill.on { border-color: rgba(255, 70, 70, .6); background: rgba(60, 0, 6, .55); }
+.ap-kill.on i { background: #ff4545; box-shadow: 0 0 8px #ff4545; }
+.ap-kill.on b { color: #ff7a7a; }
+.ap-sw:hover { border-color: rgba(120, 190, 255, .45); }
+.ap-sw:active { transform: translateY(1px); }
+
+/* ── pastila de stare (x 292–734, y 1134–1173) ── */
+.ap-pill {
+  position: absolute; left: 28.5%; width: 43%; top: 73.85%; height: 2.55%;
+  display: flex; align-items: center; justify-content: center;
+  font: 500 max(11px, 2.35cqw)/1 'Rajdhani', 'Segoe UI', sans-serif;
+  letter-spacing: .5em; padding-left: .5em;
+  color: #e7f1ff; text-transform: uppercase; white-space: nowrap;
+  text-shadow: 0 0 10px var(--ap-core), 0 0 2px rgba(255, 255, 255, .6);
+}
+
+/* ── valorile din casete ── */
+.ap-val {
+  position: absolute; white-space: nowrap; font-weight: 400; color: #dce9ff;
+  font-variant-numeric: tabular-nums; text-shadow: 0 0 8px rgba(120, 180, 255, .35);
+}
+.ap-wallet { left: 18.1%; top: 87.05%; height: 3.4%; display: flex; align-items: center; font-size: max(13px, 3.05cqw); }
+.ap-pnl { left: 75.6%; top: 87.05%; height: 3.4%; display: flex; align-items: center; font-size: max(13px, 3.05cqw); color: #43ff9a; text-shadow: 0 0 10px rgba(67, 255, 154, .35); }
+.ap-pnl.neg { color: #ff6b7a; text-shadow: 0 0 10px rgba(255, 90, 110, .35); }
+.ap-conf {
+  left: 50%; transform: translateX(-50%); top: 86.7%; height: 4.2%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: max(20px, 5.4cqw); font-weight: 300; letter-spacing: .02em;
+}
+.ap-sub { position: absolute; font: 500 max(8.5px, 1.05cqw)/1 'Rajdhani', sans-serif; letter-spacing: .28em; color: #7f93ad; }
+.ap-sub-pnl { left: 64%; width: 33%; top: 92.1%; text-align: center; white-space: nowrap; letter-spacing: .18em; }
+
+/* ── butoanele de sub caseta WALLET ── */
+.ap-wallet-btns { position: absolute; left: 6.4%; width: 33%; top: 91.6%; display: flex; gap: 3%; }
+.ap-chip {
+  flex: 1; min-height: max(24px, 2.4cqw);
+  background: rgba(2, 10, 20, .7); color: #7dffc0;
+  border: 1px solid rgba(60, 255, 160, .35); border-radius: 6px;
+  font: 600 max(9px, 1.2cqw)/1 'Rajdhani', sans-serif; letter-spacing: .06em; cursor: pointer; white-space: nowrap; padding: 0 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 2px 0 #01040a;
+  transition: transform .08s ease, border-color .15s ease;
+}
+.ap-chip-red { flex: 1.6; color: #ff8c8c; border-color: rgba(255, 90, 90, .35); }
+.ap-chip:disabled { opacity: .4; cursor: not-allowed; }
+.ap-chip:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.ap-sw:focus-visible, .ap-chip:focus-visible { outline: 2px solid #4fb6ff; outline-offset: 2px; }
+
+/* ── restul paginii ARES, sub imagine: acelasi univers (bleumarin, sticla, linii albastre) ── */
+#ares-panel.ap-skin { background: radial-gradient(120% 60% at 50% 0%, #0a1630 0%, #03060d 60%) !important; padding: 8px 8px 14px !important; }
+#ares-panel.ap-skin #ares-meta-row,
+#ares-panel.ap-skin #ares-arc-wrap,
+#ares-panel.ap-skin #ares-core-wrap,
+#ares-panel.ap-skin #ares-thought-wrap,
+#ares-panel.ap-skin #ares-lesson-wrap {
+  background: linear-gradient(180deg, rgba(14, 26, 52, .72), rgba(4, 8, 18, .82)) !important;
+  border: 1px solid rgba(110, 170, 255, .2) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 8px 22px rgba(0, 0, 0, .45) !important;
+  margin: 0 auto 10px !important;
+  max-width: 620px;
+}
+#ares-panel.ap-skin #ares-meta-row { padding: 10px !important; gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) { .ap-sw, .ap-chip { transition: none; } }
