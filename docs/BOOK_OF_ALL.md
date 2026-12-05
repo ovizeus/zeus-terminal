@@ -16047,3 +16047,12 @@ Cerut de operator („butoane 3d in at manual liq map tot ce se poate... si buto
 - lumina sus / umbra jos, tasta coboara 2 px la apasare; cel ales (`aria-pressed`, `.act`, `aria-selected`) sta „apasat" cu aura din culoarea lui; dezactivat = fara volum; campurile de numere si listele din Manual/setari AT sunt „adancite";
 - `!important` doar pe stratul de lumina si pe umbre (multe butoane isi pun `background` direct in element).
 Test: `styles/__tests__/buttons3d.test.ts` (cablare + interdictia de a schimba culori). Verificat pe captura; operatorul: „bravo arata bine". Revenire: tag `pre-b498`.
+
+## 🏛️ 2026-12-05 — b499: CONFIDENCE ARES dupa piata + toate butoanele 3D
+
+**Cerut:** „la ares casuta confidence si alea din dreapta sus sa fie real dupa piata" + „toate butoanele 3d... una toate sa arate bine".
+
+**Cauza CONFIDENCE:** `serverAres.tick` iesea INAINTE de calcul cand ARES e OFF / KILL / serverul nu detine intrarile contului → panoul arata ultima decizie salvata: **70%, stare FOCUSED, din 24 iunie 2026** (uid 1, verificat in `ares_state`).
+**Reparat:** confidence (`computeAresConfidence`: regim + scor confluenta + traiectorie + win rate) si starea (`computeAresEngineState`) se calculeaza la fiecare ciclu BTC, inainte de porti, intr-o harta in memorie `_marketView` (doar afisare, `watchOnly: true`, motivul: „ARES is OFF — watching only" / „stopped (KILL)" / „Server does not run entries"). `getPublicState.lastDecision` = cea mai noua dintre decizia reala si vederea de piata. **Nu se scrie in `st.lastDecision`** (de acolo se elibereaza stake-ul la inchidere) si nu se tranzactioneaza nimic. Comutatoarele din dreapta sus (ARES / REAL / KILL) erau deja starea reala din server (citita la 8 s). Test: `tests/unit/b499-ares-live-confidence.test.js` (5); testele ARES vechi trec (83 in total).
+
+**Butoane:** `styles/buttons3d.css` sectiunea b499 — toate butoanele din panouri (`.zr-panel` fara chart), pagini (`.zpv-content`) si ferestre (`.mover .modal`): volum DOAR din umbre (fundalul nu se atinge → culori si gradienti proprii raman), specificitate mica (un buton cu umbra lui o pastreaza), ales/fila activa = apasat, dezactivat = plat. Exclus: chartul si ARES (au 3D-ul lor). Revenire: tag `pre-b499`.

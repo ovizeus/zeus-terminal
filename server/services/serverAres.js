@@ -194,41 +194,63 @@ function _setRealBalanceForTest(userId, avail, ageMs) { _realBal.set(userId, { a
 function _resetRealBalanceForTest() { _realBal.clear(); }
 function _setEntryInFlightForTest(userId, on) { if (on) _entryInFlight.add(userId); else _entryInFlight.delete(userId); }
 
-// ── Tick — called from serverBrain's per-user BTCUSDT cycle ────────────────
-// mctx: { price, regime: {regime, confidence, trendBias}, confluenceScore,
-//         atrPct, killActive }
-function tick(userId, mctx) {
-    if (MF.SERVER_ARES !== true) return null;
-    let ownsEntries = false;
-    try { ownsEntries = _serverAT().serverFullyOwnsEntries(userId) === true; } catch (_) { }
-    if (!ownsEntries) return null; // testnet cutover only — fail-closed
-    if (!mctx || !Number.isFinite(+mctx.price) || +mctx.price <= 0) return null;
-
-    const now = Date.now();
-    const st = _loadState(userId);
-    // [2026-06-23] Persistent kill-switch — if the user (or operator) hard-stopped ARES, do
-    // nothing until it is explicitly re-enabled. Survives restart (unlike per-cycle killActive).
-    if (st.killSwitch === true) { return null; }
-    // [2026-06-24] ARES only trades when the user has explicitly ACTIVATED it for this account.
-    // While off, AT/Brain runs normally; while on, AT/Brain is blocked (mutual exclusion in
-    // serverAT). Default off → fail-closed (ARES never trades unless deliberately turned on).
-    if (st.aresActive !== true) { return null; }
-    const traj = _trajectory(st, now);
+// [b499] Vederea de piata pentru afisare (confidence + stare), per user, doar in memorie.
+const _marketView = new Map();
+function _resetMarketViewForTest() { _marketView.clear(); }
+function _computeEngineState(st, traj, now, mctx) {
     const eng = st.engine;
-
-    const engState = computeAresEngineState({
+    return computeAresEngineState({
         consecutiveLoss: eng.consecutiveLoss, consecutiveWin: eng.consecutiveWin,
         winRate10: eng.winRate10, trajectoryDelta: traj.delta,
         lastLossTs: eng.lastLossTs, now, killActive: mctx.killActive === true,
     });
-    const confidence = computeAresConfidence({
+}
+function _computeConfidence(st, traj, mctx) {
+    const eng = st.engine;
+    return computeAresConfidence({
         regime: mctx.regime ? mctx.regime.regime : 'UNKNOWN',
         regimeConf: mctx.regime ? mctx.regime.confidence : 0,
         entryScore: +mctx.confluenceScore || 0,
         trajectoryDelta: traj.delta,
         // No history yet → null (neutral 50 inside) — see aresRules deadlock note.
-        winRate10: eng.tradeHistory.length > 0 ? eng.winRate10 : null,
+        winRate10: (eng.tradeHistory || []).length > 0 ? eng.winRate10 : null,
     });
+}
+
+// ── Tick — called from serverBrain's per-user BTCUSDT cycle ────────────────
+// mctx: { price, regime: {regime, confidence, trendBias}, confluenceScore,
+//         atrPct, killActive }
+function tick(userId, mctx) {
+    if (MF.SERVER_ARES !== true) return null;
+    if (!mctx || !Number.isFinite(+mctx.price) || +mctx.price <= 0) return null;
+    let ownsEntries = false;
+    try { ownsEntries = _serverAT().serverFullyOwnsEntries(userId) === true; } catch (_) { }
+
+    const now = Date.now();
+    const st = _loadState(userId);
+    const traj = _trajectory(st, now);
+    // [b499] Confidence + starea se calculeaza din piata la FIECARE ciclu, inainte de portile de mai
+    // jos, si se tin doar in memorie pentru afisare (_marketView). Inainte, cu ARES OFF/KILL, tick
+    // iesea inainte de calcul si panoul arata ultima valoare salvata (70% din 24 iunie).
+    // NU se scrie in st.lastDecision: de acolo se elibereaza stake-ul la inchiderea pozitiei.
+    const _engView = _computeEngineState(st, traj, now, mctx);
+    const _confView = _computeConfidence(st, traj, mctx);
+    const _watch = (reason) => {
+        _marketView.set(userId, { ts: now, shouldTrade: false, side: null, confidence: _confView, stateId: _engView.id, reasons: reason ? [reason] : [], watchOnly: true });
+    };
+    if (!ownsEntries) { _watch('Server does not run entries on this account — watching only'); return null; } // testnet cutover only — fail-closed
+    // [2026-06-23] Persistent kill-switch — if the user (or operator) hard-stopped ARES, do
+    // nothing until it is explicitly re-enabled. Survives restart (unlike per-cycle killActive).
+    if (st.killSwitch === true) { _watch('ARES is stopped (KILL) — watching only'); return null; }
+    // [2026-06-24] ARES only trades when the user has explicitly ACTIVATED it for this account.
+    // While off, AT/Brain runs normally; while on, AT/Brain is blocked (mutual exclusion in
+    // serverAT). Default off → fail-closed (ARES never trades unless deliberately turned on).
+    if (st.aresActive !== true) { _watch('ARES is OFF — watching only'); return null; }
+    _watch('Checking entry conditions');
+    const eng = st.engine;
+
+    const engState = _engView;
+    const confidence = _confView;
 
     // [2026-06-23] Resolve execution env + the correct sizing BALANCE *before* the gate matrix, so
     // evaluateAres' funds gate (and sizing) see the REAL exchange balance on a real account — NOT
@@ -483,7 +505,8 @@ function getPublicState(userId) {
         },
         trajectory: { delta: traj.delta, daysPassed: traj.daysPassed },
         openPositions: _openAresPositions(userId).length,
-        lastDecision: st.lastDecision,
+        // [b499] cea mai noua dintre decizia reala si vederea de piata (afisare)
+        lastDecision: (() => { const v = _marketView.get(userId); const d = st.lastDecision; return (v && (!d || !(+d.ts >= v.ts))) ? v : d; })(),
         serverSide: true,
         // [2026-06-23] Safety controls (read) for the opt-in/kill UI.
         realOptIn: st.realOptIn === true,
@@ -552,7 +575,7 @@ function getAresActive(userId) {
 }
 
 module.exports = {
-    tick, onPositionClosed, fund, withdraw, getPublicState, _recordEntryContext,
+    tick, onPositionClosed, _resetMarketViewForTest, fund, withdraw, getPublicState, _recordEntryContext,
     setRealOptIn, getRealOptIn, setKillSwitch, getKillSwitch, setAresActive, getAresActive,
     _loadStateForTest: _loadState, _saveStateForTest: _saveState, _trajectoryForTest: _trajectory,
     _setRealBalanceForTest, _resetRealBalanceForTest, _realAvailableForTest: _realAvailable,

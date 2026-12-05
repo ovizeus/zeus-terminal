@@ -39,3 +39,20 @@ describe('b498 butoane 3D', () => {
     expect(css).toMatch(/:active:not\(:disabled\)/)
   })
 })
+
+describe('b499 toate butoanele din panouri si ferestre', () => {
+  const css = read('styles/buttons3d.css')
+  const b499 = css.slice(css.indexOf('b499'))
+  it('acopera panourile, paginile si ferestrele; lasa chartul si ARES', () => {
+    expect(b499).toContain('.zr-panel:not(.zr-panel--chart)')
+    expect(b499).toContain('.zpv-content')
+    expect(b499).toContain('.mover .modal')
+    expect(b499).toContain('#ares-panel button')
+    expect(b499).toContain(':not(.ap-sw)')
+  })
+  it('regula larga nu atinge fundalul deloc (culorile si gradientii proprii raman)', () => {
+    const rules = b499.replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(rules).not.toMatch(/background/)
+    expect(rules).not.toMatch(/!important/)
+  })
+})
