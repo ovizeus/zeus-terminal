@@ -32,6 +32,21 @@ export default function WatchlistBar() {
   const setWlPrice = useMarketStore((s) => s.setWlPrice)
   const wsRef = useRef<WebSocket | null>(null)
 
+  // [b504] Store-ul React se initializeaza din localStorage INAINTE de cheile pe cont, deci putea arata
+  // BTC in titlu si pe card desi chartul, ICHNOS si restul erau pe alta moneda (w.S.symbol = adevarul).
+  // La pornire si la fiecare setSymbol, store-ul urmeaza moneda reala.
+  useEffect(() => {
+    const w = window as any
+    const sync = (sym?: string) => {
+      const real = String(sym || (w.S && w.S.symbol) || '').toUpperCase()
+      if (real && /^[A-Z0-9]{2,20}USDT$/.test(real) && useMarketStore.getState().market.symbol !== real) patch({ symbol: real })
+    }
+    sync()
+    const onChange = (e: Event) => sync((e as CustomEvent).detail?.sym)
+    window.addEventListener('zeus:symbolChanged', onChange)
+    return () => window.removeEventListener('zeus:symbolChanged', onChange)
+  }, [patch])
+
   // [WS-PROXY B.6] Server proxy path for watchlist — or legacy direct WS
   useEffect(() => {
     const w = window as any

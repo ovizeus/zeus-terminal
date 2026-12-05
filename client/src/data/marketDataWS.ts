@@ -507,6 +507,8 @@ export function setSymbol(sym: string): void {
     // legacy and stay visible on every chart. See ui/drawingScope.ts.
     try { if (typeof w._zDrawReloadForSymbol === 'function') w._zDrawReloadForSymbol() } catch (_) { /* never block a symbol switch */ }
     try { localStorage.setItem('zeus_chart_symbol', sym) } catch (_) { /* persist choice across reloads */ }
+    // [b504] anunta UI-ul React (titlul chartului, cardurile) ca moneda reala s-a schimbat
+    try { window.dispatchEvent(new CustomEvent('zeus:symbolChanged', { detail: { sym } })) } catch (_) { /* */ }
     if (typeof w.ZLOG !== 'undefined') w.ZLOG.push('INFO', '[SYM] \u2192 ' + sym)
     const lbl = el('chartTitleLbl'); if (lbl) lbl.textContent = sym
     w.S.klines = []; w.S.btcClusters = {}; w.S.events = []
