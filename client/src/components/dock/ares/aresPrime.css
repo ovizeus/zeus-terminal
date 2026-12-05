@@ -29,13 +29,12 @@
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: max(5px, .9cqw);
   min-height: max(26px, 2.6cqw);
   padding: 0 max(6px, .9cqw);
-  background: rgba(2, 6, 14, .55);
+  background: rgba(2, 6, 14, .72);
   border: 1px solid rgba(120, 180, 255, .16);
   border-radius: 6px;
   color: #b9c8de; cursor: pointer; text-align: left;
   font: 500 max(9.5px, 1.25cqw)/1 'Rajdhani', 'Segoe UI', sans-serif;
   letter-spacing: .14em; white-space: nowrap;
-  backdrop-filter: blur(2px);
   transition: border-color .15s ease, background .15s ease, transform .08s ease;
 }
 .ap-sw i { width: max(6px, .7cqw); height: max(6px, .7cqw); border-radius: 50%; background: #4b5563; }
@@ -95,7 +94,6 @@
 #ares-panel.ap-skin { background: radial-gradient(120% 60% at 50% 0%, #0a1630 0%, #03060d 60%) !important; padding: 8px 8px 14px !important; }
 #ares-panel.ap-skin #ares-meta-row,
 #ares-panel.ap-skin #ares-arc-wrap,
-#ares-panel.ap-skin #ares-core-wrap,
 #ares-panel.ap-skin #ares-thought-wrap,
 #ares-panel.ap-skin #ares-lesson-wrap {
   background: linear-gradient(180deg, rgba(14, 26, 52, .72), rgba(4, 8, 18, .82)) !important;
@@ -108,3 +106,22 @@
 #ares-panel.ap-skin #ares-meta-row { padding: 10px !important; gap: 10px; }
 
 @media (prefers-reduced-motion: reduce) { .ap-sw, .ap-chip { transition: none; } }
+
+/* [b490] pastilele cu ce arata creierul vechi (POLICY / MEMORY / VISION / SURVIVAL / EXEC + treapta) */
+.ap-signals {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  max-width: 620px; margin: 0 auto 10px; padding: 0 2px;
+}
+.ap-signal {
+  --ap-dot: #2bff8a;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(14, 26, 52, .85), rgba(4, 8, 18, .9));
+  border: 1px solid rgba(110, 170, 255, .22);
+  font: 600 11px/1 'Rajdhani', 'Segoe UI', sans-serif; letter-spacing: .12em; color: #c9d8ee;
+  white-space: nowrap;
+}
+.ap-signal i { width: 7px; height: 7px; border-radius: 50%; background: var(--ap-dot); box-shadow: 0 0 6px var(--ap-dot); }
+.ap-signal[data-level="warn"] { border-color: rgba(255, 190, 60, .4); }
+.ap-signal[data-level="bad"] { border-color: rgba(255, 70, 90, .55); color: #ffc2c8; }
+.ap-signal-stage { --ap-dot: #4fb6ff; color: #e6f2ff; border-color: rgba(79, 182, 255, .45); }
