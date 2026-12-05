@@ -8,6 +8,7 @@ import {
 import '../../styles/gridBot.css'
 import { useGridLock, gridStartLock, patchGridLock, LockGlyph } from '../../grid/gridLock'
 import { appConfirm } from '../common/confirmDialog'
+import { useAresStore } from '../../stores/aresStore'
 
 // ════════════════════════════════════════════════════════════════════════════
 // [b508] ZEUS GRID — panoul (pas 1: SIMULATORUL). Cerut de operator 2026-12-05:
@@ -224,7 +225,9 @@ function BotSection({ form, formOk }: { form: () => GridForm | null; formOk: boo
 
   const running = bots?.find((b) => b.status === 'running' && b.env === 'demo') || null
   const lockState = useGridLock()
-  const startLock = gridStartLock('demo', lockState)
+  // [b513] ARES nu vine prin sincronizarea AT → il luam din aresStore (sursa lui reala)
+  const aresOn = useAresStore((st) => st.aresActive === true)
+  const startLock = gridStartLock('demo', { ...lockState, aresActive: lockState.aresActive || aresOn })
   const last = running || bots?.[0] || null
   const f = form()
 

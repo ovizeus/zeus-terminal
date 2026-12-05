@@ -248,7 +248,7 @@
 
 /* [b478] BYOI: scris in curcubeu care curge prin litere, ca sa sara in ochi (cerut de operator).
    Pe telefon app.css si main.css opresc TOATE animatiile (`*` cu !important) — id-ul + !important o pornesc
-   inapoi doar pe aceasta (o mutare de fundal, ieftina). Fara miscare la „reduce motion": ramane colorat, static. */
+   inapoi doar pe aceasta (o mutare de fundal, ieftina). [b513] Merge si la „reduce motion". */
 @keyframes zt-rainbow { 0% { background-position: 0% 50% } 100% { background-position: 200% 50% } }
 .ctrls.zt-tb #byoiToggleBtn {
   color: #7fdcff;
@@ -263,12 +263,12 @@
   letter-spacing: 1.4px;
   filter: drop-shadow(0 0 3px rgba(143, 123, 255, .35));
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ctrls.zt-tb #byoiToggleBtn,
-  html body .ctrls.zt-tb #byoiToggleBtn {
-    animation-name: zt-rainbow !important;
-    animation-duration: 3.2s !important;
-    animation-timing-function: linear !important;
-    animation-iteration-count: infinite !important;
-  }
+/* [b513] fara conditia „no-preference": telefonul operatorului are „reduce motion" pornit si
+   curcubeul statea pe loc. E doar o mutare de fundal, ieftina → merge mereu (ca TOP 300, b507). */
+.ctrls.zt-tb #byoiToggleBtn,
+html body .ctrls.zt-tb #byoiToggleBtn {
+  animation-name: zt-rainbow !important;
+  animation-duration: 3.2s !important;
+  animation-timing-function: linear !important;
+  animation-iteration-count: infinite !important;
 }

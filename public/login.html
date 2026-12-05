@@ -1299,10 +1299,7 @@
   .zh-c2, .zh-c3, .zh-c4, .zh-c6 { display: none }
   .zh-c5 { left: auto; right: 3%; top: auto; bottom: 2.5% }
 }
-@media (prefers-reduced-motion: reduce) {
-  .zh-chip, .zh-robot-svg, .zh-robot-svg * { animation: none !important }
-  .zh-p-radar img { transition: none }
-}
+/* [b513] regula „reduce motion" scoasa: robotul si etichetele se misca mereu */
     </style>
 </head>
 
@@ -2710,7 +2707,8 @@
     <!-- [2026-11-29] b458: scena robotului (vezi zh-hero-css) -->
     <script>
 (() => {
-  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // [b513] mereu in miscare: telefonul operatorului are „reduce motion" pornit si robotul statea pe loc
+  const reduce = false;
 
   // ── laptop chart: candles that keep forming (demo data) ────────────
   const cv = document.getElementById('zh-chart'), ctx = cv.getContext('2d');

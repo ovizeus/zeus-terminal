@@ -16173,3 +16173,14 @@ Operatorul: „lasal asa … punei un (i) ce face simulatorul … toate pictogra
 - `GridBotPanel`: butonul **(i)** langa „Simulator" → dialog „What the simulator does" (test pe trecut, nu pune ordine si nu ruleaza nimic → n-ai ce opri; trecutul nu promite viitorul; botul real = Start on DEMO).
 - `styles/dockGlow.css` (nou, importat in App.tsx dupa watchlist3d): toate pictogramele dock-ului **verzi** `--zd-green #19e08a` (si cea deschisa, si OMEGA care avea culorile lui); **lumina** = un singur strat `#zeus-dock::before`, banda oblica verde-alba miscata doar cu `transform` (7 s, pauza la capat), **fara blur**; reaprinsa pe telefon cu `#id` + `!important`; oprita la `prefers-reduced-motion`. Pictogramele blocate de beta raman gri (intentionat).
 - Test: `GridSimInfo.test.tsx` (3). Backup `/root/bak-b488/pre-b512/`, tag `pre-b512`.
+
+## 📱 2026-12-05 — b513: TELEFONUL LUI ARE „REDUCE MOTION" — animatiile oprite pornite inapoi + lacat ARES pe Start grid
+
+Operatorul: lumina din dock nu se vede, „nici la byoi nu se vede, e fixa", „nici robotul de pe web nu se misca — pe telefon".
+**Cauza (una singura):** telefonul lui are setarea de sistem „reduce motion / remove animations" → `prefers-reduced-motion: reduce`. Trei locuri se opreau dupa ea: lumina din dock (b512 o ascundea), curcubeul BYOI (pornit doar la `no-preference`), robotul 3D + pozele + etichetele de pe pagina de pornire (`const reduce = matchMedia(...)` + CSS `animation:none`). Banda TOP 300 mergea pentru ca b507 o pornise si la „reduce motion".
+**REGULA de acum:** efectele cerute de el NU se opresc la „reduce motion" (doar transform/background, ieftine) — altfel el nu le vede niciodata.
+- `styles/dockGlow.css`: scos blocul reduced-motion; lumina mai vizibila (varf .40), 6 s.
+- `styles/chartToolbar.css`: curcubeul BYOI fara conditia `no-preference`.
+- `public/login.html`: `const reduce = false`; scos CSS-ul `animation:none` pentru robot/etichete.
+- **Lacat ARES pe Start grid:** sincronizarea AT NU trimite starea ARES (`state.ares` nu exista in getFullState) → `GridBotPanel` o ia din `aresStore` (serverul refuza oricum, b511).
+- Teste: `GridSimInfo` (+1 BYOI, lumina modificata), `GridBotLive` (+1 ARES), server `b513-landing-motion` (2). Backup `/root/bak-b488/pre-b513/`, tag `pre-b513`.

@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.482',
-    build: 511,
+    version: '1.7.483',
+    build: 512,
     date: '2026-12-05',
     changelog: [
+        'b513 v1.7.483 - Lumina din dock, curcubeul BYOI si robotul de pe pagina de pornire se misca acum si pe telefoanele cu „reduce motion" pornit. Zeus Grid: lacat pe Start si cand ARES e pornit.',
         'b512 v1.7.482 - Zeus Grid: butonul (i) langa Simulator explica ce face simulatorul. Dock: toate pictogramele verzi si o lumina care trece pe sub taste.',
         'b511 v1.7.481 - ZEUS GRID lacatele: cu un grid pornit, AutoTrade (pe acelasi mod) si ARES au lacat — apasat, lacatul spune de ce si ce ai de facut; cu AT armat sau ARES pornit, grid-ul are lacat. Aplicat si pe server. Kill switch-ul opreste si grid-ul. In Manual Trade, avertisment pe moneda grid-ului.',
         'b510 v1.7.480 - ZEUS GRID pas 2: botul pe DEMO, pe SERVER — Start on DEMO (cu confirmare) din setarile simulatorului; merge cu aplicatia inchisa; umple ordinele virtuale din lumanarile inchise de 1 minut; card cu profit, cicluri, pozitie, ordinele care asteapta si ultimele umpleri; Stop: doar ordinele sau ordinele + pozitia. Nimic nu ajunge la Binance.',

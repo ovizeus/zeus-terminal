@@ -78,3 +78,20 @@ describe('[b511] Start cu lacat', () => {
     useGridLock.setState({ atDemo: false })
   })
 })
+
+describe('[b513] Start cu lacat cand ARES e pornit (starea ARES vine din aresStore)', () => {
+  it('ARES ON: Start are lacat si mesajul spune sa opresti ARES', async () => {
+    const { useGridLock } = await import('../../../grid/gridLock')
+    const { useAresStore } = await import('../../../stores/aresStore')
+    useGridLock.setState({ running: [], atDemo: false, atLive: false, aresActive: false, killActive: false })
+    useAresStore.setState({ aresActive: true } as any)
+    mockServer({ bots: [] })
+    const { findByText, container } = render(<GridBotPanel />)
+    const btn = await findByText('Start on DEMO')
+    expect(container.querySelector('[data-testid="grid-start-lock"]')).toBeTruthy()
+    fireEvent.click(btn)
+    const { useConfirmDialog } = await import('../../common/confirmDialog')
+    expect(useConfirmDialog.getState().req!.body).toMatch(/Turn ARES OFF/)
+    useAresStore.setState({ aresActive: false } as any)
+  })
+})

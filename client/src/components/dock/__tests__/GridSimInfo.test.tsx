@@ -30,10 +30,18 @@ describe('dock: pictograme verzi + lumina pe dedesubt', () => {
     expect(css).toMatch(/#zeus-dock \.zd-item \.zd-icon svg[^{]*\{[^}]*color:\s*var\(--zd-green\)\s*!important/)
     expect(css).toMatch(/\[data-dock="omega"\]/)
   })
-  it('lumina: doar transform (placa grafica), reaprinsa pe telefon cu !important, oprita la reduced-motion', () => {
+  it('lumina: doar transform (placa grafica), reaprinsa pe telefon cu !important, PORNITA si la reduce-motion (telefonul lui il are, b513)', () => {
     expect(css).toMatch(/@keyframes zd-sweep[^}]*translate3d/)
     expect(css).toMatch(/animation-name:\s*zd-sweep\s*!important/)
-    expect(css).toMatch(/prefers-reduced-motion[\s\S]*animation:\s*none/)
+    expect(css).not.toMatch(/prefers-reduced-motion[\s\S]*display:\s*none/)
     expect(css).not.toMatch(/filter:\s*blur/)
+  })
+})
+
+describe('[b513] BYOI curcubeu: se misca si cu „reduce motion" (telefonul lui il are)', () => {
+  const tb = readFileSync(join(__dirname, '../../../styles/chartToolbar.css'), 'utf8')
+  it('animatia zt-rainbow nu mai e ascunsa sub prefers-reduced-motion: no-preference', () => {
+    expect(tb).toMatch(/animation-name:\s*zt-rainbow\s*!important/)
+    expect(tb).not.toMatch(/prefers-reduced-motion:\s*no-preference[^{]*\{[^@]*zt-rainbow/)
   })
 })
