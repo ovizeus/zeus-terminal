@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.461',
-    build: 490,
+    version: '1.7.462',
+    build: 491,
     date: '2026-11-29',
     changelog: [
+        'b491 v1.7.462 - ARES 3D: butoanele (ARES/REAL/KILL, ADD/WITHDRAW, inchiderea pozitiilor) au volum si coboara la apasare; pastilele si casetele sunt placi ridicate, casutele din ele adancite. Doar CSS, fara animatii.',
         'b490 v1.7.461 - ARES: creierul animat (136 noduri, bucla de animatie continua) a fost scos — dadea lag si „aplicatia nu raspunde". Imaginea ARES PRIME e acum creierul; etichetele lui (POLICY/MEMORY/VISION/SURVIVAL/EXEC + treapta) sunt pastile sub imagine. Logica ARES neschimbata.',
         'b489 v1.7.460 - ARES PRIME: pagina ARES pe imaginea aleasa de operator. Valorile pictate sunt sterse si inlocuite cu ale noastre (portofel, incredere, PnL 24h, starea ARES), iar comutatoarele ARES/REAL/KILL si ADD/WITHDRAW sunt butoanele reale, cu aceeasi logica.',
         'b488 v1.7.459 - OPRIRE PER CONT: drift-ul pozitiilor unui cont opreste intrarile doar pe acel cont, nu pe tot serverul. PAGINA DE PORNIRE: robotul 3D nu mai e precedat de cel vechi desenat; biblioteca 3D ramane in cache.',
