@@ -142,6 +142,7 @@ const _DEFAULT_AT_STATE = {
   killBalRef: 0,
   killModeAtTrigger: null,
   killActiveAt: 0,
+  accountHalt: null, // [b495]
   pnlAtReset: 0,
   interval: null,
   totalTrades: 0,
@@ -179,6 +180,7 @@ export const useATStore = create<ATStore>()((set) => ({
   killBalRef: 0,
   killModeAtTrigger: null,
   killActiveAt: 0,
+  accountHalt: null, // [b495]
   pnlAtReset: 0,
   interval: null,
   totalTrades: 0,

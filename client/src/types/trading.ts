@@ -42,6 +42,8 @@ export interface ATState {
   killBalRef: number
   killModeAtTrigger: string | null
   killActiveAt: number
+  /** [b495] Oprirea PE CONT (drift etc.) — null pana vine starea de la server. */
+  accountHalt?: { active: boolean; reason?: string | null; ts?: number | null } | null
   /** [T-MAXTRADES 2026-06-07] Server-side daily max-trades protection state. */
   maxDayProtect?: {
     configured: boolean

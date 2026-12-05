@@ -14,6 +14,7 @@ import { QuotaIndicator } from './QuotaIndicator'
 import { getAccessLevel, isAccessLevelKnown, showBetaNotice } from '../../core/betaGate'
 import { WsHealthIndicator } from './WsHealthIndicator'
 import { useAtBarState } from './modeBarAt'
+import { AccountHaltChip } from './AccountHaltChip'
 
 export function ModeBar() {
   const engineMode = useATStore((s) => s.mode) || 'demo'
@@ -117,6 +118,7 @@ export function ModeBar() {
         </div>
       </div>
       <div className="zmb-badge-stack">
+        <AccountHaltChip />
         {oppositeModeAtEnabled && (
           <span
             className="zmb-opp-at-badge"

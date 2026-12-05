@@ -24,18 +24,22 @@
 const DEFAULT_INTERVAL_MS = 15 * 60 * 1000;  // 15 min
 const SIZE_TOLERANCE_PCT = 0.05;             // 5%
 const CONSECUTIVE_FAILS_TO_HALT = 2;
+// [b495] Dupa cate verificari CURATE la rand se ridica singura oprirea pusa de drift (3 × 15 min ≈ 45 min).
+const CLEAN_CHECKS_TO_DISARM = 3;
 
 let _timer = null;
 // Per-user consecutive drift detection counter.
 const _consecutiveFails = new Map();
 // Per-user "halt already fired" flag (debounce — don't re-halt on persistent drift)
 const _haltFired = new Map();
+// [b495] Per-user clean checks in a row (only answers from the exchange count; no answer = no signal).
+const _cleanStreak = new Map();
 
 function _normSide(s) { return String(s || '').toUpperCase(); }
 function _normSym(s) { return String(s || '').toUpperCase(); }
 function _key(sym, side) { return _normSym(sym) + ':' + _normSide(side); }
 
-async function checkUser(userId) {
+async function _compare(userId) {
     const serverAT = require('./serverAT');
     const exchangeOps = require('./exchangeOps');
     const { groupPositionsByExchange } = require('./reconHelpers');
@@ -113,19 +117,46 @@ async function checkUser(userId) {
         }
     }
 
-    if (!anySignal) {
+    if (!anySignal) return { signal: false, error: lastError };
+    const diff = { exchangeOnly, dbOnly, sizeMismatch };
+    return { signal: true, diff, drift: (exchangeOnly.length + dbOnly.length + sizeMismatch.length) > 0 };
+}
+
+// [b495] Ridica oprirea contului DOAR daca a pus-o drift-ul (motiv DRIFT_DETECTED:...). Alte opriri
+// (Telegram /kill, decizia omului) nu se ating niciodata automat.
+function _maybeAutoDisarm(userId) {
+    let st = null;
+    try { st = require('./serverAT').getUserHaltState(userId); } catch (_) { return; }
+    if (!st || !st.active || !/^DRIFT_DETECTED/.test(String(st.reason || ''))) return;
+    try {
+        require('./serverAT').setUserHalt(userId, false, 'DRIFT_CLEARED:' + CLEAN_CHECKS_TO_DISARM + '_clean_checks');
+        require('./database').auditLog(userId, 'DRIFT_CLEARED_AUTO', { cleanChecks: CLEAN_CHECKS_TO_DISARM, haltReason: st.reason }, null);
+    } catch (e) { console.error('[DRIFT-CHECKER] auto-disarm failed:', e.message); }
+}
+
+async function checkUser(userId) {
+    const r = await _compare(userId);
+    if (!r.signal) {
         // No exchange returned a result — no signal at all. Don't count toward
         // consecutive drift, don't halt (same as the pre-P2c single-exchange rule).
-        return { driftDetected: false, error: lastError };
+        // [b495] Nici nu numara ca verificare curata (fara raspuns nu stim nimic).
+        return { driftDetected: false, error: r.error };
     }
-
-    const driftDetected = (exchangeOnly.length + dbOnly.length + sizeMismatch.length) > 0;
+    const { exchangeOnly, dbOnly, sizeMismatch } = r.diff;
+    const driftDetected = r.drift;
 
     if (!driftDetected) {
         // Clean — reset counter (allows escalation on future drift to start fresh)
         _consecutiveFails.set(userId, 0);
-        return { driftDetected: false, diff: { exchangeOnly, dbOnly, sizeMismatch }, consecutiveFails: 0 };
+        // [b495] Episodul de drift s-a terminat → un drift NOU trebuie sa poata opri din nou contul
+        // (inainte _haltFired ramanea true pana la repornire, deci dupa `/kill off` un drift nou nu mai oprea nimic).
+        _haltFired.delete(userId);
+        const streak = (_cleanStreak.get(userId) || 0) + 1;
+        _cleanStreak.set(userId, streak);
+        if (streak >= CLEAN_CHECKS_TO_DISARM) _maybeAutoDisarm(userId);
+        return { driftDetected: false, diff: r.diff, consecutiveFails: 0, cleanStreak: streak };
     }
+    _cleanStreak.set(userId, 0);
 
     const cur = (_consecutiveFails.get(userId) || 0) + 1;
     _consecutiveFails.set(userId, cur);
@@ -177,8 +208,28 @@ function _fireHaltAlert(userId, payload) {
             dbOnly: payload.dbOnly,
             sizeMismatch: payload.sizeMismatch,
             consecutive: payload.consecutive,
+            // [b495] ce a vazut reconcilierea ultima data pe fiecare bursa (diagnostic: 30 nov nu stiam)
+            recon: (() => { try { const sa = require('./serverAT'); return sa.getReconSnapshot ? sa.getReconSnapshot(userId) : null; } catch (_) { return null; } })(),
         }, null);
     } catch (_) { /* best-effort */ }
+}
+
+// [b495] Butonul „Resume entries" din aplicatie. Verifica ACUM bursa vs baza de date:
+// curat → ridica oprirea contului; drift → refuza si spune ce nu se potriveste; fara raspuns → refuza.
+async function resumeAccount(userId) {
+    const serverAT = require('./serverAT');
+    const st = serverAT.getUserHaltState(userId) || {};
+    if (!st.active) return { ok: true, wasActive: false };
+    // doar opririle puse de drift se ridica din aplicatie; orice alt motiv (viitor) ramane al celui care l-a pus
+    if (!/^DRIFT_DETECTED/.test(String(st.reason || ''))) return { ok: false, reason: 'not_drift' };
+    const r = await _compare(userId);
+    if (!r.signal) return { ok: false, reason: 'no_signal', error: r.error || null };
+    if (r.drift) return { ok: false, reason: 'drift', diff: r.diff };
+    serverAT.setUserHalt(userId, false, 'RESUMED_BY_USER');
+    _consecutiveFails.set(userId, 0);
+    _haltFired.delete(userId);
+    try { require('./database').auditLog(userId, 'ACCOUNT_HALT_RESUMED_BY_USER', { haltReason: st.reason || null }, null); } catch (_) {}
+    return { ok: true, wasActive: true };
 }
 
 async function checkAllUsers() {
@@ -227,10 +278,11 @@ function stop() {
 function _reset() {
     _consecutiveFails.clear();
     _haltFired.clear();
+    _cleanStreak.clear();
     if (_timer) { clearInterval(_timer); _timer = null; }
 }
 
 module.exports = {
-    start, stop, checkUser, checkAllUsers, _reset,
-    DEFAULT_INTERVAL_MS, SIZE_TOLERANCE_PCT,
+    start, stop, checkUser, checkAllUsers, resumeAccount, _reset,
+    DEFAULT_INTERVAL_MS, SIZE_TOLERANCE_PCT, CLEAN_CHECKS_TO_DISARM,
 };

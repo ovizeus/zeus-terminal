@@ -245,6 +245,7 @@ export interface ServerATState {
   killActive: boolean
   killPct?: number
   killActiveAt?: number
+  accountHalt?: { active: boolean; reason?: string | null; ts?: number | null } // [b495]
   killReason?: string | null
   killLoss?: number
   killLimit?: number

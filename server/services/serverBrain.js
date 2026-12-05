@@ -1736,7 +1736,7 @@ function _runCycle() {
                                 sourcePath: 'direct',
                                 finalAction: entry ? 'entry' : 'entry_blocked',
                                 linkedSeq: entry ? entry.seq : null,
-                                blockedReason: entry ? null : 'at_rejected',
+                                blockedReason: entry ? null : ((serverAT.takeLastRejectReason && serverAT.takeLastRejectReason(userId)) || 'at_rejected'), // [b495] motivul real
                             })
                         ));
                         if (entry) {

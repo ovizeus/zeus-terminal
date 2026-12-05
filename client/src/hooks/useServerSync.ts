@@ -86,6 +86,7 @@ function applyATUpdate(data: ServerATState) {
     killBalRef: data.killBalRef ?? 0,
     killModeAtTrigger: data.killModeAtTrigger ?? null,
     killActiveAt: data.killActiveAt ?? 0,
+    accountHalt: data.accountHalt ?? null, // [b495] oprirea pe cont, cu motivul
     maxDayProtect: data.maxDayProtect ?? null, // [T-MAXTRADES] server protection state
     // [KILL-REARM 2026-06-07] Baseline for the client kill check. Server
     // resetKill keeps dailyPnL (the re-arm baseline lives in pnlAtReset) —

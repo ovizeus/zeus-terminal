@@ -363,6 +363,22 @@ function getGlobalHaltState() {
 // inghetat, panica, inchidere de urgenta esuata). Inainte, o pozitie dbOnly a contului 1 a oprit
 // intrarile TUTUROR 4,5 zile (30 nov 07:31 → 4 dec 17:19).
 function _userHaltKey(uid) { return 'halt:user:' + uid; }
+// [b495] Urma reconcilierii: ultima trecere per cont + bursa (in memorie). Pe 30 nov o pozitie adoptata
+// a fost inchisa pe bursa si reconcilierea n-a lasat nicio urma — nu s-a putut afla de ce. Alarma de drift
+// (driftChecker) include acum aceasta urma.
+const _reconView = new Map(); // uid -> { [exchange]: { ts, held, tracked, outcome } }
+function _noteReconView(userId, exchange, v) {
+    try {
+        if (userId == null || !exchange) return;
+        const cur = _reconView.get(userId) || {};
+        cur[exchange] = { ts: Date.now(), held: v && v.held != null ? v.held : null, tracked: v && v.tracked != null ? v.tracked : null, outcome: (v && v.outcome) || null };
+        _reconView.set(userId, cur);
+    } catch (_) { /* diagnostic only */ }
+}
+function getReconSnapshot(userId) {
+    const cur = _reconView.get(userId);
+    return cur ? JSON.parse(JSON.stringify(cur)) : {};
+}
 function getUserHaltState(userId) {
     try {
         const val = db.atGetState(_userHaltKey(userId));
@@ -1174,7 +1190,16 @@ function toggleActive(userId, active, mode) {
 }
 
 // ── Missed trade recorder ──
+// [b495] Ultimul motiv de refuz al unei intrari, per cont — citit O DATA de serverBrain pentru jurnalul
+// deciziilor (inainte scria doar `at_rejected`). Golit la inceputul fiecarei decizii.
+const _lastRejectReason = new Map();
+function takeLastRejectReason(userId) {
+    const r = _lastRejectReason.get(userId);
+    _lastRejectReason.delete(userId);
+    return r || null;
+}
 function _recordMissedTrade(userId, decision, reason) {
+    if (userId != null && reason) _lastRejectReason.set(userId, String(reason));
     try {
         const f = decision.fusion || {};
         db.saveMissedTrade(userId, decision.symbol, f.dir || '?', reason,
@@ -1322,6 +1347,7 @@ function _betaGateWarn(userId) {
 }
 
 function processBrainDecision(decision, stc, userId, userIntent) {
+    if (userId != null) _lastRejectReason.delete(userId); // [b495] motivul e doar al ACESTEI decizii
     if (!decision || !decision.fusion || !stc) return null;
     // [MULTI-USER] Hard guard — reject decisions without userId
     if (!userId) { logger.error('AT_ENGINE', 'processBrainDecision called without userId — skipping'); return null; }
@@ -4418,6 +4444,7 @@ function getFullState(userId) {
         liveStats: getLiveStats(userId),
         demoBalance: getDemoBalance(userId),
         killActive: us.killActive,
+        accountHalt: (() => { const h = getUserHaltState(userId); return { active: !!h.active, reason: h.reason || null, ts: h.ts || null }; })(), // [b495]
         killPct: us.killPct || 5,
         killActiveAt: us.killActiveAt || 0,
         killReason: us.killReason || null,
@@ -6117,7 +6144,7 @@ async function _runReconciliation(isStartup) {
 
         for (const { userId, exchange, positions: userLivePositions } of byUserExchange) {
             const creds = getExchangeCredsFor(userId, exchange);
-            if (!creds) continue;
+            if (!creds) { _noteReconView(userId, exchange, { tracked: userLivePositions.length, outcome: 'no_creds' }); continue; }
 
             // [RECON-SUBSCRIBE 2026-05-14] Auto-subscribe market feed for symbols
             // cu poziții deschise dar fără feed activ. Pre-fix: AT could open
@@ -6158,6 +6185,7 @@ async function _runReconciliation(isStartup) {
                 held = await exchangeOps.getPositions(userId, { exchangeOverride: exchange });
             } catch (err) {
                 logger.warn(label, `positionRisk query failed uid=${userId} exchange=${exchange}: ${err.message}`);
+                _noteReconView(userId, exchange, { tracked: userLivePositions.length, outcome: 'query_failed' });
                 continue;
             }
 
@@ -6168,6 +6196,7 @@ async function _runReconciliation(isStartup) {
             // [P2c.1b] Generic held-map from normalized getPositions (binance+bybit).
             // Var name kept `binanceHeld` to minimize churn in the body below.
             const binanceHeld = buildHeldMap(held);
+            _noteReconView(userId, exchange, { held: binanceHeld.size, tracked: userLivePositions.length, outcome: 'ok' });
 
             // [ROOT FIX 2026-06-18] Guard against a stale/empty positionRisk snapshot.
             // /fapi/v2/positionRisk can return a 200-OK EMPTY array even while positions
@@ -6182,6 +6211,7 @@ async function _runReconciliation(isStartup) {
             if (isUntrustedEmptyHeld(binanceHeld.size, userLivePositions.length)) {
                 const _ehStreak = (_emptyHeldStreak.get(_ehKey) || 0) + 1;
                 _emptyHeldStreak.set(_ehKey, _ehStreak);
+                _noteReconView(userId, exchange, { held: 0, tracked: userLivePositions.length, outcome: 'skip_empty' });
                 logger.warn(label, `[RECON] SKIP uid=${userId}/${exchange} — positionRisk returned EMPTY while tracking ${userLivePositions.length} live position(s); treating as stale/failed poll (not mass-close) [streak ${_ehStreak}]`);
                 try { audit.record('SAT_RECON_EMPTY_HELD_SKIP', { userId, exchange, tracked: userLivePositions.length, streak: _ehStreak }, 'SERVER_AT'); } catch (_) {}
                 // Escalate ONCE when the empty condition persists abnormally — surfaces a
@@ -7297,6 +7327,8 @@ module.exports = {
     _cancelOrderSafe, // [b483] exported for exchange-routing tests
     _latestDecisionDigest, // [b486] test
     isUserHaltActive, getUserHaltState, setUserHalt, // [b488] oprire per cont
+    getReconSnapshot, _noteReconView, // [b495] urma reconcilierii
+    takeLastRejectReason, // [b495] motivul real al refuzului, pentru jurnalul creierului
     toggleActive, // [F1] Per-user AT on/off
     activateKillSwitch,
     resetKill,

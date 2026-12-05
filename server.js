@@ -725,6 +725,22 @@ app.post('/api/at/kill', (_req, res) => {
   if (!_req.user) return res.status(401).json({ error: 'Auth required' });
   res.json(serverAT.activateKillSwitch(_req.user.id));
 });
+// [b495] „Resume entries": ridica oprirea PE CONT doar daca bursa si baza de date se potrivesc ACUM
+// (driftChecker.resumeAccount). Altfel 409 cu motivul (drift + ce nu se potriveste / bursa nu raspunde).
+const _haltResumeLast = new Map();
+app.post('/api/at/halt/resume', async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'Auth required' });
+  const now = Date.now();
+  if (now - (_haltResumeLast.get(req.user.id) || 0) < 10000) return res.status(429).json({ ok: false, reason: 'too_soon' });
+  _haltResumeLast.set(req.user.id, now);
+  try {
+    const r = await require('./server/services/driftChecker').resumeAccount(req.user.id);
+    res.status(r.ok ? 200 : 409).json({ ...r, state: serverAT.getFullState(req.user.id) });
+  } catch (e) {
+    logger.warn('SERVER', 'halt resume failed uid=' + req.user.id + ': ' + e.message);
+    res.status(500).json({ ok: false, reason: 'error' });
+  }
+});
 // Kill switch reset (per-user, any authenticated user)
 app.post('/api/at/kill/reset', (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'Auth required' });
