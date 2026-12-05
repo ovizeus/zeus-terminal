@@ -39,3 +39,14 @@ describe('[b492] ARES fits the page', () => {
     expect(css).toMatch(/#ares-panel\.ap-skin #ares-positions-wrap[^{]*\{[^}]*max-width:\s*var\(--ap-w\)/)
   })
 })
+
+describe('[b493] the image fills the screen edge to edge', () => {
+  it('no side margins on the ARES containers when opened as a page', () => {
+    expect(css).toMatch(/\.zpv-content #ares-strip,\s*\.zpv-content #ares-strip-panel\s*\{[^}]*margin:\s*0 !important/)
+    expect(css).toMatch(/#ares-panel\.ap-skin\s*\{[^}]*padding:\s*0 0 16px !important/)
+  })
+  it('the image is full width (no rounded frame), the boxes below keep an 8px gutter', () => {
+    expect(css).toMatch(/#ares-panel\.ap-skin \.ap-hero\s*\{[^}]*max-width:\s*none[^}]*border-radius:\s*0/)
+    expect(css).toMatch(/--ap-w:\s*calc\(100% - 16px\)/)
+  })
+})

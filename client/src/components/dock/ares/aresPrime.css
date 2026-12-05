@@ -213,3 +213,17 @@
 #ares-panel.ap-skin .ares-meta-title { letter-spacing: 2px !important; line-height: 1.25; margin-bottom: 6px !important; }
 #ares-panel.ap-skin .ares-obj-item { white-space: nowrap; overflow: visible; text-overflow: clip; }
 #ares-panel.ap-skin .ares-prog-bar { overflow: hidden; white-space: nowrap; }
+
+/* ══ b493: pe telefon imaginea umple ecranul de la o margine la alta ══
+   Marginile laterale veneau din 3 straturi: #ares-strip (6px, aresUI.ts), #ares-strip-panel (6px, app.css)
+   si padding-ul panoului (10px). Pe ecrane late (>700px) ramane incadrarea din b492. */
+@media (max-width: 700px) {
+  .zpv-content #ares-strip,
+  .zpv-content #ares-strip-panel { margin: 0 !important; border-radius: 0 !important; }
+  #ares-panel.ap-skin { padding: 0 0 16px !important; --ap-w: calc(100% - 16px); }
+  #ares-panel.ap-skin .ap-hero {
+    max-width: none; width: 100%;
+    border-radius: 0; box-shadow: none;
+    margin: 0 0 12px;
+  }
+}
