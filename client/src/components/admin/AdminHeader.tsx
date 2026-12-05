@@ -58,7 +58,7 @@ export function AdminHeader({ onClose }: { onClose: () => void }) {
           </span>
         )}
         {inSubPage && (
-          <button className="zac-btn zac-btn-ghost" onClick={goBack} title="Back to Dashboard">← Back</button>
+          <button className="zac-btn zac-btn-ghost z3d-back" onClick={goBack} title="Back to Dashboard">← Back</button>
         )}
         <button className="zac-btn zac-btn-ghost" onClick={refreshAll}>↻ Refresh</button>
         <button className="zac-btn zac-btn-ghost" onClick={onClose}>⤴ Back to App</button>

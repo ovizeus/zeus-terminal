@@ -92,6 +92,7 @@ export function ExchangeDetail({ exchangeId, onBack }: Props) {
     <div className="multi-exchange-detail zx-detail3d" style={{ padding: '12px 16px' }}>
       <button
         data-testid="exchange-detail-back"
+        className="z3d-back"
         onClick={onBack}
         style={{
           background: 'transparent',

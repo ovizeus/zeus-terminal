@@ -50,7 +50,7 @@ export function AlertsModal({ visible, onClose }: Props) {
       {/* [2026-06-13] Back to Settings — shown only when opened from the Settings hub */}
       {modalReturnTo === 'settings' && (
         <div style={{ padding: '6px 16px', borderBottom: '1px solid #1e2530' }}>
-          <button className="sbtn2 sec" style={{ fontSize: 9, padding: '4px 10px' }}
+          <button className="sbtn2 sec z3d-back" style={{ fontSize: 9, padding: '4px 10px' }}
             onClick={() => openModal('settings')}>← Back to Settings</button>
         </div>
       )}
