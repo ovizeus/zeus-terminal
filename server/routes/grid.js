@@ -152,6 +152,34 @@ router.get('/suggest', _auth, async (req, res) => {
     }
 });
 
+// ── [b510] botul pe DEMO (pe server) ──────────────────────────────────────
+//   GET  /api/grid/bots               → botii mei (pornit primul) + ultimele umpleri
+//   POST /api/grid/bots/start         { env:'demo', symbol, lower, upper, grids, ... }
+//   POST /api/grid/bots/:id/stop      { mode: 'cancel' | 'close' }
+const gridBot = require('../services/grid/gridBot');
+router.get('/bots', _auth, (req, res) => {
+    try { res.json(gridBot.list(req.user.id)); }
+    catch (err) { res.status(500).json({ ok: false, error: 'Could not load your grid bots' }); }
+});
+router.post('/bots/start', _auth, async (req, res) => {
+    try {
+        const r = await gridBot.start(req.user.id, req.body);
+        res.status(r.ok ? 200 : r.status || 400).json(r);
+    } catch (err) {
+        try { require('../services/logger').warn('GRID', 'start failed: ' + (err && err.message)); } catch (_) { /* */ }
+        res.status(502).json({ ok: false, error: 'Could not start the bot — try again in a minute' });
+    }
+});
+router.post('/bots/:id/stop', _auth, async (req, res) => {
+    try {
+        const mode = req.body && req.body.mode === 'close' ? 'close' : 'cancel';
+        const r = await gridBot.stop(req.user.id, req.params.id, mode);
+        res.status(r.ok ? 200 : r.status || 400).json(r);
+    } catch (err) {
+        res.status(502).json({ ok: false, error: 'Could not stop the bot — try again' });
+    }
+});
+
 module.exports = router;
 module.exports.historyPlan = historyPlan;
 module.exports.loadHistory = loadHistory;

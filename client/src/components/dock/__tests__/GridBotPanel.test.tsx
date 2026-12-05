@@ -21,12 +21,12 @@ afterEach(() => { vi.restoreAllMocks() })
 
 describe('GridBotPanel', () => {
   it('ruleaza simularea si arata profitul, ciclurile si lichidarea', async () => {
-    const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(result), { status: 200 }) as any)
+    const f = vi.spyOn(globalThis, 'fetch').mockImplementation((async () => new Response(JSON.stringify(result), { status: 200 })) as any)
     const { getByText, container } = render(<GridBotPanel />)
-    expect(container.textContent).toMatch(/no orders are placed/i)
+    expect(container.textContent).toMatch(/places no orders/i)
     fireEvent.click(getByText('Run simulation'))
     await waitFor(() => expect(container.textContent).toContain('+21.20 USDT'))
-    const [url, init] = f.mock.calls[0] as [string, RequestInit]
+    const [url, init] = (f.mock.calls as [string, RequestInit][]).find((c) => c[0] === '/api/grid/simulate')!
     expect(url).toBe('/api/grid/simulate')
     expect((init.headers as Record<string, string>)['X-Zeus-Request']).toBe('1')
     expect(container.textContent).toContain('37')
@@ -39,10 +39,10 @@ describe('GridBotPanel', () => {
     const { getByText, container } = render(<GridBotPanel />)
     fireEvent.click(getByText('Run simulation'))
     expect(container.textContent).toMatch(/Set the price range first/)
-    expect(f).not.toHaveBeenCalled()
+    expect((f.mock.calls as [string][]).some((c) => c[0] === '/api/grid/simulate')).toBe(false)
   })
   it('eroarea serverului apare in clar', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ok: false, error: 'Upper price must be above lower price' }), { status: 400 }) as any)
+    vi.spyOn(globalThis, 'fetch').mockImplementation((async () => new Response(JSON.stringify({ ok: false, error: 'Upper price must be above lower price' }), { status: 400 })) as any)
     const { getByText, container } = render(<GridBotPanel />)
     fireEvent.click(getByText('Run simulation'))
     await waitFor(() => expect(container.textContent).toContain('Upper price must be above lower price'))

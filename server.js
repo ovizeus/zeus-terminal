@@ -1869,6 +1869,8 @@ try {
 } catch (e) {
   logger.warn('LIQPRED', 'start failed: ' + (e && e.message));
 }
+// [b510] ZEUS GRID — botii pe DEMO ruleaza pe server (telefonul poate fi inchis); separat de PREDICT
+try { require('./server/services/grid/gridBot').startLoop(); } catch (e) { logger.warn('GRID', 'start failed: ' + (e && e.message)); }
 
 // [BOOKMAP 2026-10-26] Cartea de ordine: unde stau banii ACUM. Doua surse
 // Binance tinute separat (WS rapid pentru banda de sus, REST adanc pentru

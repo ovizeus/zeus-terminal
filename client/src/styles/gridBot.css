@@ -93,3 +93,40 @@
 #zeus-grid .zg-next { margin-top: 12px; padding: 9px 10px; border-radius: 10px; font-size: 11px; line-height: 1.45; color: #a9c7e4;
     border: 1px solid rgba(255, 211, 107, .25); background: rgba(255, 211, 107, .05); }
 #zeus-grid .zg-next b { color: #ffd36b; }
+
+/* ══ [b510] botul pe DEMO ══ */
+#zeus-grid .zg-botsec { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+#zeus-grid .zg-envs { display: flex; gap: 6px; }
+#zeus-grid .zg-env { font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 999px; letter-spacing: .04em; }
+#zeus-grid .zg-env.on { color: #001018; background: linear-gradient(180deg, #6ff3ff, #00b4da); box-shadow: 0 2px 0 #00627a; }
+#zeus-grid .zg-env.off { color: #4f6480; border: 1px dashed rgba(120, 180, 255, .2); }
+#zeus-grid .zg-start { width: 100%; }
+#zeus-grid .zg-bot { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px;
+    border: 1px solid rgba(0, 217, 255, .28); background: linear-gradient(180deg, rgba(0, 217, 255, .06), rgba(0, 0, 0, .2));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 6px 18px rgba(0, 0, 0, .35); }
+#zeus-grid .zg-bot-done { border-color: var(--zg-line); background: rgba(255, 255, 255, .02); }
+#zeus-grid .zg-bot-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#zeus-grid .zg-bot-state { font-weight: 800; font-size: 11px; letter-spacing: .05em; color: var(--zg-mut); display: inline-flex; align-items: center; gap: 6px; }
+#zeus-grid .zg-bot-state i { width: 8px; height: 8px; border-radius: 50%; background: #4f6480; }
+#zeus-grid .zg-bot-state.on { color: var(--zg-up); }
+#zeus-grid .zg-bot-state.on i { background: var(--zg-up); box-shadow: 0 0 8px var(--zg-up); }
+#zeus-grid .zg-bot-age { color: var(--zg-mut); font-size: 10px; text-align: right; }
+#zeus-grid .zg-bot-cfg { color: #a9c7e4; font-size: 11px; line-height: 1.4; }
+#zeus-grid .zg-bot-orders { font-size: 11px; color: #a9c7e4; }
+#zeus-grid .zg-bot-orders b.up, #zeus-grid .zg-fill .up { color: var(--zg-up); }
+#zeus-grid .zg-bot-orders b.dn, #zeus-grid .zg-fill .dn { color: var(--zg-dn); }
+#zeus-grid .zg-fills { border-radius: 9px; border: 1px solid var(--zg-line); overflow: hidden; }
+#zeus-grid .zg-fills-h { font-size: 10px; color: var(--zg-mut); padding: 6px 9px; background: rgba(255, 255, 255, .03); }
+#zeus-grid .zg-fill { display: grid; grid-template-columns: 44px 70px 1fr auto; gap: 6px; padding: 5px 9px; font-size: 11px;
+    font-variant-numeric: tabular-nums; border-top: 1px solid rgba(120, 180, 255, .07); }
+#zeus-grid .zg-fill-t { color: var(--zg-mut); }
+#zeus-grid .zg-fill-a { font-weight: 800; }
+#zeus-grid .zg-fill-r { text-align: right; color: var(--zg-mut); }
+#zeus-grid .zg-btn-stop { color: #fff; border-color: #ff5a6e; background: linear-gradient(180deg, #ff7486, #d93349);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 3px 0 #7a1222, 0 0 14px rgba(255, 90, 110, .25); }
+#zeus-grid .zg-confirm { display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 10px;
+    background: #070d18; border: 1px solid rgba(255, 211, 107, .3); }
+#zeus-grid .zg-confirm p { margin: 0; color: #dce8f5; }
+#zeus-grid .zg-confirm ul { margin: 0; padding-left: 16px; color: #a9c7e4; line-height: 1.5; font-size: 11px; }
+#zeus-grid .zg-confirm small { color: var(--zg-mut); font-size: 10px; margin-top: -3px; }
+#zeus-grid .zg-link { background: none; border: 0; color: var(--zg-mut); text-decoration: underline; cursor: pointer; padding: 4px; font: inherit; }

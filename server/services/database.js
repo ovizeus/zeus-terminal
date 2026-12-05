@@ -12471,6 +12471,44 @@ function byoiCountForAdmin() {
     return (row && row.n) || 0;
 }
 
+// [b510] ZEUS GRID pas 2 — botul pe DEMO (ordine virtuale, pe server). Doar tabele NOI.
+migrate('442_grid_bots', () => {
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS grid_bots (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id      INTEGER NOT NULL,
+            env          TEXT    NOT NULL,             -- 'demo' (testnet/live mai tarziu)
+            symbol       TEXT    NOT NULL,
+            status       TEXT    NOT NULL,             -- 'running' | 'stopped'
+            params_json  TEXT    NOT NULL,
+            state_json   TEXT    NOT NULL,             -- starea motorului (gridEngine.init)
+            start_price  REAL    NOT NULL,
+            last_ts      INTEGER NOT NULL,             -- openTime-ul ultimei lumanari de 1m procesate
+            last_price   REAL    NOT NULL,
+            stop_reason  TEXT,
+            created_at   INTEGER NOT NULL,
+            updated_at   INTEGER NOT NULL,
+            stopped_at   INTEGER
+        );
+        CREATE INDEX IF NOT EXISTS idx_grid_bots_user ON grid_bots(user_id, status);
+        CREATE INDEX IF NOT EXISTS idx_grid_bots_status ON grid_bots(status);
+        CREATE TABLE IF NOT EXISTS grid_fills (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            bot_id   INTEGER NOT NULL,
+            user_id  INTEGER NOT NULL,
+            ts       INTEGER NOT NULL,
+            kind     TEXT    NOT NULL,                 -- fill | stop_loss | take_profit | liquidated | manual_close
+            grid     INTEGER,
+            action   TEXT,                             -- buy | sell
+            price    REAL    NOT NULL,
+            qty      REAL,
+            pnl      REAL,
+            fee      REAL
+        );
+        CREATE INDEX IF NOT EXISTS idx_grid_fills_bot ON grid_fills(bot_id, id);
+    `);
+});
+
 module.exports = {
     db,
     byoiInsertDraft, byoiUpdateDraft, byoiGetOwned, byoiListForUser, byoiDeleteDraft,

@@ -140,3 +140,64 @@ export async function fetchSuggestion(symbol: string, days: number): Promise<Sug
     return { ok: false, error: 'No connection to the server' }
   }
 }
+
+// ── [b510] botul pe DEMO (pe server) ─────────────────────────────────────────
+export interface BotSummary {
+  id: number; env: 'demo' | 'testnet' | 'live'; symbol: string; status: 'running' | 'stopped'
+  stopReason: null | 'stop_loss' | 'take_profit' | 'liquidated' | 'manual_close' | 'manual_cancel'
+  params: { lower: number; upper: number; grids: number; spacing: Spacing; direction: Direction; investment: number; leverage: number; stopLoss: number | null; takeProfit: number | null }
+  startPrice: number; markPrice: number; levels: number[]; qtyPerGrid: number
+  gridProfit: number; closePnl: number; fees: number; unrealized: number; netPnl: number; netPct: number
+  cycles: number; buys: number; sells: number; position: number
+  buyOrders: number[]; sellOrders: number[]
+  createdAt: number; stoppedAt: number | null; lastCandleTs: number
+}
+export interface BotFill { ts: number; kind: string; grid: number | null; action: 'buy' | 'sell' | null; price: number; qty: number | null; pnl: number | null; fee: number | null }
+
+async function post(url: string, body: unknown): Promise<any> {
+  try {
+    const r = await fetch(url, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Zeus-Request': '1' },
+      body: JSON.stringify(body),
+    })
+    return await readJson(r)
+  } catch {
+    return { ok: false, error: 'No connection to the server' }
+  }
+}
+
+export async function fetchBots(): Promise<{ bots: BotSummary[]; fills: BotFill[] } | null> {
+  try {
+    const r = await fetch('/api/grid/bots', { credentials: 'same-origin' })
+    const j = await readJson(r)
+    if (!j || j.ok !== true) return null
+    return { bots: Array.isArray(j.bots) ? j.bots : [], fills: Array.isArray(j.fills) ? j.fills : [] }
+  } catch {
+    return null
+  }
+}
+export async function startBot(form: GridForm): Promise<{ ok: true } | { ok: false; error: string }> {
+  const j = await post('/api/grid/bots/start', { env: 'demo', ...form })
+  return j && j.ok === true ? { ok: true } : { ok: false, error: (j && j.error) || 'Could not start the bot' }
+}
+export async function stopBot(id: number, mode: 'cancel' | 'close'): Promise<{ ok: true } | { ok: false; error: string }> {
+  const j = await post('/api/grid/bots/' + id + '/stop', { mode })
+  return j && j.ok === true ? { ok: true } : { ok: false, error: (j && j.error) || 'Could not stop the bot' }
+}
+
+export function stopReasonLabel(r: BotSummary['stopReason']): string {
+  switch (r) {
+    case 'stop_loss': return 'Stopped by stop-loss'
+    case 'take_profit': return 'Stopped by take-profit'
+    case 'liquidated': return 'Liquidated — margin lost'
+    case 'manual_close': return 'Stopped by you — position closed'
+    case 'manual_cancel': return 'Stopped by you — orders cancelled, position left open'
+    default: return 'Stopped'
+  }
+}
+export function fmtRuntime(ms: number): string {
+  const m = Math.max(0, Math.floor(ms / 60000))
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60
+  return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${mm}m` : `${mm}m`
+}

@@ -102,13 +102,16 @@ function _liquidated(s, mark) {
 
 function _closeAll(s, price, reason) {
     const takerFee = _num(s.p.takerFee) ? s.p.takerFee : 0;
+    let pnl = 0, fee = 0, qty = 0;
     for (const g of s.grids) {
         if (!g.open) continue;
-        s.closePnl += (g.side === 'L' ? price - g.entry : g.entry - price) * s.qty;
-        s.fees += takerFee * price * s.qty;
+        const d = (g.side === 'L' ? price - g.entry : g.entry - price) * s.qty;
+        pnl += d; fee += takerFee * price * s.qty; qty += g.side === 'L' ? s.qty : -s.qty;
         g.open = false; g.entry = null;
     }
+    s.closePnl += pnl; s.fees += fee;
     s.stopped = reason;
+    return { pnl, fee, qty };
 }
 function _liquidate(s, price) {
     for (const g of s.grids) { g.open = false; g.entry = null; }
@@ -135,15 +138,19 @@ function fill(s, gridIdx, action, price) {
     const makerFee = _num(s.p.makerFee) ? s.p.makerFee : 0;
     s.fees += makerFee * price * s.qty;
     if (action === 'buy') s.buys++; else s.sells++;
+    const fee = makerFee * price * s.qty;
     const opening = (g.side === 'L' && action === 'buy') || (g.side === 'S' && action === 'sell');
-    if (opening) { g.open = true; g.entry = price; return; }
-    s.realized += (g.side === 'L' ? price - g.entry : g.entry - price) * s.qty;
+    if (opening) { g.open = true; g.entry = price; return { pnl: 0, fee }; }
+    const pnl = (g.side === 'L' ? price - g.entry : g.entry - price) * s.qty;
+    s.realized += pnl;
     s.cycles++;
     g.open = false; g.entry = null;
+    return { pnl, fee };
 }
 
 /** Pretul merge monoton de la a la b: umple ce atinge, in ordinea atingerii; SL/TP/lichidare. */
-function move(s, a, b) {
+// [b510] onEvent (optional): botul de pe server primeste fiecare umplere / inchidere ca s-o scrie in jurnal.
+function move(s, a, b, onEvent) {
     if (s.stopped || a === b) return;
     const up = b > a;
     const hit = (lvl) => (up ? lvl > a && lvl <= b : lvl < a && lvl >= b);
@@ -155,11 +162,17 @@ function move(s, a, b) {
     if (s.p.takeProfit != null && hit(s.p.takeProfit)) events.push({ kind: 'take_profit', price: s.p.takeProfit });
     events.sort((x, y) => (up ? x.price - y.price : y.price - x.price) || (x.kind === 'fill' ? -1 : 1));
     for (const e of events) {
-        if (_liquidated(s, e.price)) { _liquidate(s, e.price); return; }
-        if (e.kind === 'fill') fill(s, e.grid, e.action, e.price);
-        else { _closeAll(s, e.price, e.kind); return; }
+        if (_liquidated(s, e.price)) { _liquidate(s, e.price); if (onEvent) onEvent({ kind: 'liquidated', price: e.price }); return; }
+        if (e.kind === 'fill') {
+            const r = fill(s, e.grid, e.action, e.price);
+            if (onEvent) onEvent({ kind: 'fill', grid: e.grid, action: e.action, price: e.price, qty: s.qty, pnl: r.pnl, fee: r.fee });
+        } else {
+            const r = _closeAll(s, e.price, e.kind);
+            if (onEvent) onEvent({ kind: e.kind, price: e.price, qty: r.qty, pnl: r.pnl, fee: r.fee });
+            return;
+        }
     }
-    if (_liquidated(s, b)) _liquidate(s, b);
+    if (_liquidated(s, b)) { _liquidate(s, b); if (onEvent) onEvent({ kind: 'liquidated', price: b }); }
 }
 
 function _path(c) {
@@ -250,7 +263,11 @@ function suggest(klines, opts = {}) {
     return { lower, upper, grids, spacing: ratio > 1.3 ? 'geometric' : 'arithmetic' };
 }
 
+/** Inchide tot la pret (taker) — oprirea manuala „close" a botului. */
+function closeAll(s, price, reason) { return _closeAll(s, price, reason); }
+
 module.exports = {
+    closeAll, pathOf: _path,
     buildLevels, minStepPct, validate, init, pendingOrders, fill, move, position, unrealized, equity,
     simulate, estimateLiquidation, suggest, MAINT_RATE,
 };
