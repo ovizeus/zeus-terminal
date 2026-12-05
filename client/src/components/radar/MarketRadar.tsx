@@ -143,79 +143,70 @@ function Pill({ ev, now, onClick }: PillProps) {
 }
 
 // ── Band ───────────────────────────────────────────────────────────────
+// [b505] Varianta B (aleasa de operator, 5 dec): PAGINI in loc de banda care curge.
+// Banda veche (rAF, b83) muta textul cadru cu cadru pe firul principal; cand telefonul era ocupat
+// (chart, indicatori, ICHNOS) sarea cadre → „se cam blocheaza si revin". Acum cate N monede stau pe
+// loc (N dupa latime, ~3 pe telefon) si la PAGE_MS vin urmatoarele N, cu o alunecare scurta.
+// Fara miscare continua nu are ce sacada. Toate monedele trec prin fata, pe rand.
+// Revenire la banda: tag pre-b505 / /root/bak-b488/pre-b505/.
+
+export const PAGE_MS = 3500
+const SLOT_PX = 150 // o bulina intreaga (simbol + % + ×N) ~140 px; telefon → 2 pe rand
+
+/** Cate monede incap pe un rand (telefon 2, ecran lat mai multe). Latime necunoscuta → 2. */
+export function perPageFor(widthPx: number): number {
+    if (!(widthPx > 0)) return 2
+    return Math.max(2, Math.min(8, Math.floor(widthPx / SLOT_PX)))
+}
+
+/** Pagina `idx` (se intoarce la inceput dupa ultima). */
+export function radarPage<T>(events: T[], idx: number, perPage: number): T[] {
+    if (!events.length || perPage <= 0) return []
+    const pages = Math.ceil(events.length / perPage)
+    const p = ((idx % pages) + pages) % pages
+    return events.slice(p * perPage, p * perPage + perPage)
+}
 
 interface BandProps {
     color: 'green' | 'red'
     events: RadarEvent[]
     now: number
     onPillClick: (sym: string) => void
+    /** decalaj ca randurile sa nu se schimbe in acelasi timp */
+    delayMs?: number
 }
 
-function Band({ color, events, now, onPillClick }: BandProps) {
-    // [Phase 11.9 / b83] JS-driven rAF marquee.
-    //
-    // Why not CSS animations any more: on iOS PWA shells and on phones with
-    // `prefers-reduced-motion: reduce` enabled (accessibility setting, common
-    // on battery-saver / low-power modes) the CSS keyframe was being zeroed
-    // out or fell off the compositor, so the track stood still while desktop
-    // worked. Driving `style.transform` directly via `requestAnimationFrame`
-    // bypasses the reduced-motion media query and any CSS animation fragility
-    // — the frames keep firing as long as the tab is visible.
-    //
-    // The track still contains the doubled pill list, and we wrap offset at
-    // exactly -halfWidth so the loop is seamless. `ResizeObserver` keeps the
-    // half-width accurate when the pill list length changes.
-    const trackRef = useRef<HTMLDivElement>(null)
+function Band({ color, events, now, onPillClick, delayMs = 0 }: BandProps) {
+    const bandRef = useRef<HTMLDivElement>(null)
     const pausedRef = useRef(false)
-    const offsetPxRef = useRef(0)
-    const durationMsRef = useRef(40000)
+    const [perPage, setPerPage] = useState(2)
+    const [page, setPage] = useState(0)
     const hasEvents = events.length > 0
-    // L4: duration scales with pill count so density stays readable.
-    // Old clamp (20–90 s × events × 4) capped at 90 s for ~25 events,
-    // giving a too-fast scroll where pills could not be read; bumped to
-    // (60–240 s × events × 10) for a 1–4 min full traverse so the
-    // operator can read top-volume movers without hovering to pause.
-    durationMsRef.current = Math.max(60, Math.min(240, events.length * 10)) * 1000
+    const pages = hasEvents ? Math.ceil(events.length / perPage) : 0
 
+    // latimea randului → cate incap
     useEffect(() => {
-        if (!hasEvents) return
-        const track = trackRef.current
-        if (!track) return
-        let rafId = 0
-        let lastTs = performance.now()
-        let halfWidth = track.scrollWidth / 2
-        const step = (ts: number) => {
-            // L4: tighten dt clamp from 100 ms → 33 ms so a tab returning
-            // from the background does not jump-scroll the strip.
-            const dt = Math.min(33, ts - lastTs)
-            lastTs = ts
-            if (!pausedRef.current && halfWidth > 0 && durationMsRef.current > 0) {
-                const speedPxPerMs = halfWidth / durationMsRef.current
-                offsetPxRef.current -= speedPxPerMs * dt
-                if (offsetPxRef.current <= -halfWidth) offsetPxRef.current += halfWidth
-                track.style.transform = `translate3d(${offsetPxRef.current}px, 0, 0)`
-            }
-            rafId = requestAnimationFrame(step)
-        }
-        rafId = requestAnimationFrame(step)
-        const ro = new ResizeObserver(() => {
-            const nw = track.scrollWidth / 2
-            if (nw > 0 && offsetPxRef.current < -nw) offsetPxRef.current = offsetPxRef.current % nw
-            halfWidth = nw
-        })
-        ro.observe(track)
-        const band = track.parentElement
-        const onEnter = () => { pausedRef.current = true }
-        const onLeave = () => { pausedRef.current = false }
-        band?.addEventListener('mouseenter', onEnter)
-        band?.addEventListener('mouseleave', onLeave)
-        return () => {
-            cancelAnimationFrame(rafId)
-            ro.disconnect()
-            band?.removeEventListener('mouseenter', onEnter)
-            band?.removeEventListener('mouseleave', onLeave)
-        }
+        const el = bandRef.current
+        if (!el) return
+        const upd = () => setPerPage(perPageFor(el.clientWidth))
+        upd()
+        let ro: ResizeObserver | null = null
+        try { ro = new ResizeObserver(upd); ro.observe(el) } catch { ro = null }
+        return () => { if (ro) ro.disconnect() }
     }, [hasEvents])
+
+    // schimbarea paginii; se opreste cat degetul/mouse-ul sta pe rand
+    useEffect(() => {
+        if (pages <= 1) return
+        let iv: ReturnType<typeof setInterval> | null = null
+        const t = setTimeout(() => {
+            iv = setInterval(() => {
+                if (pausedRef.current || (typeof document !== 'undefined' && document.hidden)) return
+                setPage((p) => p + 1)
+            }, PAGE_MS)
+        }, delayMs)
+        return () => { clearTimeout(t); if (iv) clearInterval(iv) }
+    }, [pages, delayMs])
 
     // Idle state — show a quiet scanning message so the band never looks
     // broken when the server hasn't fired anything yet.
@@ -230,16 +221,23 @@ function Band({ color, events, now, onPillClick }: BandProps) {
         )
     }
 
-    // Duplicate the list inline so wrapping at -halfWidth produces a seamless loop.
-    const doubled = [...events, ...events]
+    const pIdx = pages > 0 ? ((page % pages) + pages) % pages : 0
+    const shown = radarPage(events, pIdx, perPage)
 
     return (
-        <div className={`mr-band mr-band--${color}`}>
-            <div className="mr-track" ref={trackRef}>
-                {doubled.map((ev, i) => (
+        <div ref={bandRef} className={`mr-band mr-band--${color} mr-band--paged`}
+            onMouseEnter={() => { pausedRef.current = true }} onMouseLeave={() => { pausedRef.current = false }}
+            onTouchStart={() => { pausedRef.current = true }} onTouchEnd={() => { setTimeout(() => { pausedRef.current = false }, 2500) }}>
+            <div className="mr-page" key={pIdx + ':' + perPage} style={{ ['--mr-per' as any]: perPage }}>
+                {shown.map((ev, i) => (
                     <Pill key={`${ev.ts}-${ev.symbol}-${ev.category}-${i}`} ev={ev} now={now} onClick={onPillClick} />
                 ))}
             </div>
+            {pages > 1 && (
+                <div className="mr-dots" aria-hidden="true">
+                    {Array.from({ length: Math.min(pages, 12) }, (_, k) => <i key={k} className={k === pIdx % 12 ? 'on' : ''} />)}
+                </div>
+            )}
         </div>
     )
 }
@@ -276,7 +274,7 @@ export function MarketRadar() {
                 <span className={`mr-age${lastEventTs === 0 ? ' mr-age--idle' : ''}`}>{ageLabel}</span>
             </header>
             <Band color="green" events={green} now={now} onPillClick={onPillClick} />
-            <Band color="red" events={red} now={now} onPillClick={onPillClick} />
+            <Band color="red" events={red} now={now} onPillClick={onPillClick} delayMs={PAGE_MS / 2} />
         </section>
     )
 }

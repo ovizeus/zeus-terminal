@@ -262,3 +262,43 @@
     .mr-pill-btc { display: none; }
     .mr-band { height: 26px; }
 }
+
+/* ══ [b505] Varianta B: PAGINI in loc de banda care curge ══
+   Cate N monede (N dupa latime) stau pe loc in sloturi egale; la 3,5 s vin urmatoarele N cu o
+   alunecare scurta din dreapta. Punctele de jos arata pagina. Pe telefon app.css/main.css opresc
+   toate animatiile (`*` !important) — #market-radar + !important o porneste doar pe asta (ieftina:
+   transform + opacity, o data la 3,5 s). Fara alunecare la „reduce motion". */
+.mr-band--paged::before, .mr-band--paged::after { display: none; }
+.mr-band.mr-band--paged { height: 31px; }
+.mr-band--paged .mr-page {
+    display: flex; align-items: center; gap: 6px;
+    height: calc(100% - 5px); padding: 0 6px; box-sizing: border-box;
+}
+.mr-band--paged .mr-pill {
+    flex: 1 1 0; min-width: 0; justify-content: center; overflow: hidden;
+}
+.mr-band--paged .mr-pill-sym { flex-shrink: 0; }
+.mr-band--paged .mr-pill-chg, .mr-band--paged .mr-pill-streak { flex-shrink: 0; }
+/* pagina incompleta (ultima) nu intinde monedele pe tot randul */
+.mr-band--paged .mr-page > .mr-pill { max-width: calc((100% - (var(--mr-per, 2) - 1) * 6px) / var(--mr-per, 2)); }
+@keyframes mr-page-in {
+    0% { transform: translate3d(28px, 0, 0); opacity: 0; }
+    100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+#market-radar .mr-band--paged .mr-page {
+    animation-name: mr-page-in !important;
+    animation-duration: .38s !important;
+    animation-timing-function: cubic-bezier(.2, .8, .3, 1) !important;
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: both !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    #market-radar .mr-band--paged .mr-page { animation-duration: .01ms !important; }
+}
+.mr-dots {
+    position: absolute; left: 0; right: 0; bottom: 1px; display: flex; justify-content: center; gap: 3px;
+    pointer-events: none;
+}
+.mr-dots i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+.mr-band--green .mr-dots i.on { background: #3ddc84; }
+.mr-band--red .mr-dots i.on { background: #ff5a6e; }

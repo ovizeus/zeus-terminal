@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.474',
-    build: 503,
+    version: '1.7.475',
+    build: 504,
     date: '2026-12-05',
     changelog: [
+        'b505 v1.7.475 - TOP 300: monedele nu mai curg (sacadau cand telefonul era ocupat); stau pe loc cate 2 pe rand pe telefon si la 3,5 s vin urmatoarele, cu o alunecare scurta; punctele arata pagina; atingerea opreste schimbarea.',
         'b504 v1.7.474 - Titlul chartului si cardul luminat arata acum moneda reala: ramasesera pe BTC desi chartul si ICHNOS erau pe ALGO (store-ul React citea moneda inainte de cheile pe cont).',
         'b503 v1.7.473 - Refresh: stema in cyan (fara galben); atingerea de dupa o tragere nu mai apasa butonul de sub deget (o bulina ALGO din TOP 300 muta chartul pe ALGO si ICHNOS scria no data).',
         'b502 v1.7.472 - Refresh ca la Bybit: tragi in jos de oriunde cand esti sus de tot (nu mai trebuie atins headerul); in loc de ZEUS REFRESHING apare stema Zeus care creste si se roteste cu degetul, devine aurie la prag si se invarte cat se reincarca.',
