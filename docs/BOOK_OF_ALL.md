@@ -16110,3 +16110,11 @@ Operatorul despre B: „e bun pastreaza si asta si acum varianta c". Backup: `/r
 - `FlipBand` in `MarketRadar.tsx`: aceleasi sloturi ca B (2 pe telefon), dar la fiecare 3,5 s sloturile se rasucesc pe verticala (`rotateX` -92° → 12° → 0°, 0,46 s, de sus) la moneda urmatoare, **unul dupa altul** (220 ms decalaj, `FLIP_STAGGER_MS`). Randul rosu decalat 1,75 s. Atingerea opreste.
 - Butonul **⇄** din coltul panoului trece B ⇄ C; alegerea in `localStorage['zeus_radar_style']` (`flip` implicit / `pages`).
 - Daca nici C nu-i place → **A** (banda care curge, dar pe placa grafica). Test: `components/radar/__tests__/radarFlip.test.tsx` (3).
+
+## 📡 2026-12-05 — b507: TOP 300 varianta A (banda pe placa grafica); B si C scoase
+
+Operatorul dupa C: „trecem la A cum a fost... fa-i sa nu sacadeze... poti sterge b si c". Backup: `/root/bak-b488/pre-b507/` + tag `pre-b507` (B+C), `pre-b505` (banda veche rAF).
+- `MarketRadar.tsx` refacut din banda originala; `Band` nu mai foloseste `requestAnimationFrame`: banda = doua copii identice `.mr-copy` in `.mr-track`, animatie CSS `mr-marquee` (translate3d 0 → -50%, liniar, infinit) pe compozitor. Durata `--mr-dur` = `marqueeSeconds(n)` = 10 s/moneda, 60–240 s (ca inainte). Pauza la mouse (clasa `mr-paused`).
+- Pornita pe telefon cu `#market-radar .mr-track` + `!important` (bate `*` din app.css/main.css; verificat in Chrome: `mr-marquee | infinite | running` cu regula de telefon activa).
+- **Greseala la b506:** un test de paza a picat (`lsUserScoping`: cheia noua `zeus_radar_style` nu era pe cont) si comanda a publicat totusi (lantul nu se oprea la esec). Nu era periculos; cheia a disparut cu C. De acum testele opresc publicarea (`grep "Tests .*failed" → exit`).
+Test: `components/radar/__tests__/radarMarquee.test.tsx` (4); testele B/C sterse.

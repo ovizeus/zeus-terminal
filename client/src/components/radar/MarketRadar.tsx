@@ -18,7 +18,7 @@
 //   NOT a global market-cap snapshot. We keep that wording honest at all
 //   times so users don't conflate radar hits with mcap moves.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMarketRadarStore } from '../../stores/marketRadarStore'
 import { useMarketStore } from '../../stores'
 import { switchWLSymbol } from '../../services/symbols'
@@ -143,70 +143,30 @@ function Pill({ ev, now, onClick }: PillProps) {
 }
 
 // ── Band ───────────────────────────────────────────────────────────────
-// [b505] Varianta B (aleasa de operator, 5 dec): PAGINI in loc de banda care curge.
-// Banda veche (rAF, b83) muta textul cadru cu cadru pe firul principal; cand telefonul era ocupat
-// (chart, indicatori, ICHNOS) sarea cadre → „se cam blocheaza si revin". Acum cate N monede stau pe
-// loc (N dupa latime, ~3 pe telefon) si la PAGE_MS vin urmatoarele N, cu o alunecare scurta.
-// Fara miscare continua nu are ce sacada. Toate monedele trec prin fata, pe rand.
-// Revenire la banda: tag pre-b505 / /root/bak-b488/pre-b505/.
-
-export const PAGE_MS = 3500
-const SLOT_PX = 150 // o bulina intreaga (simbol + % + ×N) ~140 px; telefon → 2 pe rand
-
-/** Cate monede incap pe un rand (telefon 2, ecran lat mai multe). Latime necunoscuta → 2. */
-export function perPageFor(widthPx: number): number {
-    if (!(widthPx > 0)) return 2
-    return Math.max(2, Math.min(8, Math.floor(widthPx / SLOT_PX)))
-}
-
-/** Pagina `idx` (se intoarce la inceput dupa ultima). */
-export function radarPage<T>(events: T[], idx: number, perPage: number): T[] {
-    if (!events.length || perPage <= 0) return []
-    const pages = Math.ceil(events.length / perPage)
-    const p = ((idx % pages) + pages) % pages
-    return events.slice(p * perPage, p * perPage + perPage)
-}
 
 interface BandProps {
     color: 'green' | 'red'
     events: RadarEvent[]
     now: number
     onPillClick: (sym: string) => void
-    /** decalaj ca randurile sa nu se schimbe in acelasi timp */
-    delayMs?: number
 }
 
-function Band({ color, events, now, onPillClick, delayMs = 0 }: BandProps) {
-    const bandRef = useRef<HTMLDivElement>(null)
-    const pausedRef = useRef(false)
-    const [perPage, setPerPage] = useState(2)
-    const [page, setPage] = useState(0)
+/** [b507] Secunde pentru o tura a benzii: 10 s pe moneda, intre 60 si 240 s (viteza de dinainte). */
+export function marqueeSeconds(n: number): number {
+    return Math.max(60, Math.min(240, n * 10))
+}
+
+function Band({ color, events, now, onPillClick }: BandProps) {
+    // [b507] Varianta A (aleasa de operator): aceeasi banda care curge, dar mutata de PLACA GRAFICA
+    // (animatie CSS pe transform, vezi #market-radar .mr-track in MarketRadar.css), nu din JS.
+    // Inainte (b83) requestAnimationFrame scria transform la fiecare cadru pe firul principal; cand
+    // telefonul era ocupat cu chartul/indicatorii/ICHNOS sarea cadre → „se cam blocheaza si revin".
+    // Animatia pe compozitor merge mai departe chiar cand JS-ul e ocupat.
+    // Bucla fara salt: banda contine DOUA copii identice (.mr-copy, fiecare cu acelasi spatiu la
+    // capat), deci translateX(-50%) = exact o copie. Pauza la mouse: clasa mr-paused.
+    // (Variantele B pagini / C panou de aeroport din b505/b506 au fost scoase la cererea lui.)
+    const [paused, setPaused] = useState(false)
     const hasEvents = events.length > 0
-    const pages = hasEvents ? Math.ceil(events.length / perPage) : 0
-
-    // latimea randului → cate incap
-    useEffect(() => {
-        const el = bandRef.current
-        if (!el) return
-        const upd = () => setPerPage(perPageFor(el.clientWidth))
-        upd()
-        let ro: ResizeObserver | null = null
-        try { ro = new ResizeObserver(upd); ro.observe(el) } catch { ro = null }
-        return () => { if (ro) ro.disconnect() }
-    }, [hasEvents])
-
-    // schimbarea paginii; se opreste cat degetul/mouse-ul sta pe rand
-    useEffect(() => {
-        if (pages <= 1) return
-        let iv: ReturnType<typeof setInterval> | null = null
-        const t = setTimeout(() => {
-            iv = setInterval(() => {
-                if (pausedRef.current || (typeof document !== 'undefined' && document.hidden)) return
-                setPage((p) => p + 1)
-            }, PAGE_MS)
-        }, delayMs)
-        return () => { clearTimeout(t); if (iv) clearInterval(iv) }
-    }, [pages, delayMs])
 
     // Idle state — show a quiet scanning message so the band never looks
     // broken when the server hasn't fired anything yet.
@@ -221,111 +181,21 @@ function Band({ color, events, now, onPillClick, delayMs = 0 }: BandProps) {
         )
     }
 
-    const pIdx = pages > 0 ? ((page % pages) + pages) % pages : 0
-    const shown = radarPage(events, pIdx, perPage)
-
-    return (
-        <div ref={bandRef} className={`mr-band mr-band--${color} mr-band--paged`}
-            onMouseEnter={() => { pausedRef.current = true }} onMouseLeave={() => { pausedRef.current = false }}
-            onTouchStart={() => { pausedRef.current = true }} onTouchEnd={() => { setTimeout(() => { pausedRef.current = false }, 2500) }}>
-            <div className="mr-page" key={pIdx + ':' + perPage} style={{ ['--mr-per' as any]: perPage }}>
-                {shown.map((ev, i) => (
-                    <Pill key={`${ev.ts}-${ev.symbol}-${ev.category}-${i}`} ev={ev} now={now} onClick={onPillClick} />
-                ))}
-            </div>
-            {pages > 1 && (
-                <div className="mr-dots" aria-hidden="true">
-                    {Array.from({ length: Math.min(pages, 12) }, (_, k) => <i key={k} className={k === pIdx % 12 ? 'on' : ''} />)}
-                </div>
-            )}
+    const copy = (c: number) => (
+        <div className="mr-copy" aria-hidden={c === 1 ? true : undefined}>
+            {events.map((ev, i) => (
+                <Pill key={`${ev.ts}-${ev.symbol}-${ev.category}-${i}`} ev={ev} now={now} onClick={onPillClick} />
+            ))}
         </div>
     )
-}
-
-// ── [b506] Varianta C: panou de aeroport ────────────────────────────────
-// Ceruta de operator dupa B („pastreaza si asta si acum varianta c"). Aceleasi sloturi fixe ca la B
-// (2 pe telefon), dar la fiecare PAGE_MS sloturile se rasucesc pe verticala la urmatoarea moneda
-// UNUL DUPA ALTUL (FLIP_STAGGER_MS intre ele), ca un panou de plecari. Butonul ⇄ din colt alege B/C.
-
-export const FLIP_STAGGER_MS = 220
-export type RadarStyle = 'flip' | 'pages'
-export function radarStyleOf(v: string | null | undefined): RadarStyle {
-    return v === 'pages' ? 'pages' : 'flip'
-}
-
-function FlipBand({ color, events, now, onPillClick, delayMs = 0 }: BandProps) {
-    const bandRef = useRef<HTMLDivElement>(null)
-    const pausedRef = useRef(false)
-    const [perPage, setPerPage] = useState(2)
-    const [slotPage, setSlotPage] = useState<number[]>([])
-    const hasEvents = events.length > 0
-    const pages = hasEvents ? Math.ceil(events.length / perPage) : 0
-
-    useEffect(() => {
-        const el = bandRef.current
-        if (!el) return
-        const upd = () => setPerPage(perPageFor(el.clientWidth))
-        upd()
-        let ro: ResizeObserver | null = null
-        try { ro = new ResizeObserver(upd); ro.observe(el) } catch { ro = null }
-        return () => { if (ro) ro.disconnect() }
-    }, [hasEvents])
-
-    useEffect(() => {
-        if (pages <= 1) return
-        let iv: ReturnType<typeof setInterval> | null = null
-        const timers: ReturnType<typeof setTimeout>[] = []
-        let p = 0
-        const t = setTimeout(() => {
-            iv = setInterval(() => {
-                if (pausedRef.current || (typeof document !== 'undefined' && document.hidden)) return
-                p += 1
-                const target = p
-                for (let k = 0; k < perPage; k++) {
-                    const set = () => setSlotPage((prev) => { const n = prev.slice(); n[k] = target; return n })
-                    if (k === 0) set(); else timers.push(setTimeout(set, k * FLIP_STAGGER_MS))
-                }
-            }, PAGE_MS)
-        }, delayMs)
-        return () => { clearTimeout(t); if (iv) clearInterval(iv); timers.forEach(clearTimeout) }
-    }, [pages, perPage, delayMs])
-
-    if (!hasEvents) {
-        return (
-            <div className={`mr-band mr-band--${color} mr-band--idle`}>
-                <span className="mr-idle">
-                    {color === 'green' ? 'No bullish hits yet — scanning Binance liquidity universe…'
-                                       : 'No bearish hits yet — scanning Binance liquidity universe…'}
-                </span>
-            </div>
-        )
-    }
-
-    const slots = Array.from({ length: perPage }, (_, k) => {
-        const sp = slotPage[k] || 0
-        const page = radarPage(events, sp, perPage)
-        return { k, sp, ev: page[k] as RadarEvent | undefined }
-    })
-    const curPage = pages > 0 ? (((slotPage[0] || 0) % pages) + pages) % pages : 0
 
     return (
-        <div ref={bandRef} className={`mr-band mr-band--${color} mr-band--paged mr-band--flip`}
-            onMouseEnter={() => { pausedRef.current = true }} onMouseLeave={() => { pausedRef.current = false }}
-            onTouchStart={() => { pausedRef.current = true }} onTouchEnd={() => { setTimeout(() => { pausedRef.current = false }, 2500) }}>
-            <div className="mr-board" style={{ ['--mr-per' as any]: perPage }}>
-                {slots.map(({ k, sp, ev }) => (
-                    <div className="mr-slot" key={k}>
-                        <div className="mr-flip" key={sp + ':' + (ev ? ev.symbol + ev.ts : 'x')}>
-                            {ev ? <Pill ev={ev} now={now} onClick={onPillClick} /> : <span className="mr-slot-empty" />}
-                        </div>
-                    </div>
-                ))}
+        <div className={`mr-band mr-band--${color}`}
+            onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+            <div className={'mr-track' + (paused ? ' mr-paused' : '')} style={{ ['--mr-dur' as any]: marqueeSeconds(events.length) + 's' }}>
+                {copy(0)}
+                {copy(1)}
             </div>
-            {pages > 1 && (
-                <div className="mr-dots" aria-hidden="true">
-                    {Array.from({ length: Math.min(pages, 12) }, (_, k) => <i key={k} className={k === curPage % 12 ? 'on' : ''} />)}
-                </div>
-            )}
         </div>
     )
 }
@@ -338,14 +208,6 @@ export function MarketRadar() {
     const lastEventTs = useMarketRadarStore((s) => s.lastEventTs)
     const source = useMarketRadarStore((s) => s.source)
     const patch = useMarketStore((s) => s.patch)
-    // [b506] B (pagini) sau C (panou de aeroport); implicit C; alegerea ramane salvata
-    const [style, setStyle] = useState<RadarStyle>(() => { try { return radarStyleOf(localStorage.getItem('zeus_radar_style')) } catch { return 'flip' } })
-    const toggleStyle = () => setStyle((cur) => {
-        const next: RadarStyle = cur === 'flip' ? 'pages' : 'flip'
-        try { localStorage.setItem('zeus_radar_style', next) } catch { /* */ }
-        return next
-    })
-    const B = style === 'flip' ? FlipBand : Band
 
     // 1s tick drives the "updated Xs ago" badge and the 10s NEW halo decay.
     const [now, setNow] = useState(() => Date.now())
@@ -367,14 +229,10 @@ export function MarketRadar() {
         <section id="market-radar" className="mr-root" aria-label="Market Radar">
             <header className="mr-head">
                 <span className="mr-title">📡 TOP 300 {(source || 'binance').toUpperCase()} USDT · 24h VOL</span>
-                <span className="mr-head-r">
-                    <span className={`mr-age${lastEventTs === 0 ? ' mr-age--idle' : ''}`}>{ageLabel}</span>
-                    <button type="button" className="mr-style-btn" onClick={toggleStyle} aria-label="Switch radar style"
-                        title={style === 'flip' ? 'Board style — tap for pages' : 'Pages style — tap for board'}>⇄</button>
-                </span>
+                <span className={`mr-age${lastEventTs === 0 ? ' mr-age--idle' : ''}`}>{ageLabel}</span>
             </header>
-            <B key={'g' + style} color="green" events={green} now={now} onPillClick={onPillClick} />
-            <B key={'r' + style} color="red" events={red} now={now} onPillClick={onPillClick} delayMs={PAGE_MS / 2} />
+            <Band color="green" events={green} now={now} onPillClick={onPillClick} />
+            <Band color="red" events={red} now={now} onPillClick={onPillClick} />
         </section>
     )
 }
