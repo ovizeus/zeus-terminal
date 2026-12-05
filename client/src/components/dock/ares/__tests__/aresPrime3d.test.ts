@@ -25,3 +25,17 @@ describe('[b491] ARES 3D', () => {
     expect(css).not.toMatch(/infinite/)
   })
 })
+
+describe('[b492] ARES fits the page', () => {
+  it('the STAGE/OBJECTIVES row has 2 columns (WALLET/SAFETY moved into the image in b489)', () => {
+    expect(css).toMatch(/#ares-panel\.ap-skin #ares-meta-row\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\) minmax\(0,\s*1fr\)\s*!important/)
+  })
+  it('the image never gets taller than the screen (keeps its 2:3 shape, so the buttons stay on their boxes)', () => {
+    expect(block('.ap-hero {')).toMatch(/max-width:\s*min\(620px,\s*calc\(\(100svh/)
+    expect(block('.ap-hero {')).toMatch(/aspect-ratio:\s*1024 \/ 1536/)
+  })
+  it('every block under the image has the same width as the image', () => {
+    expect(css).toMatch(/--ap-w:/)
+    expect(css).toMatch(/#ares-panel\.ap-skin #ares-positions-wrap[^{]*\{[^}]*max-width:\s*var\(--ap-w\)/)
+  })
+})

@@ -5,7 +5,8 @@
 .ap-hero {
   position: relative;
   width: 100%;
-  max-width: 620px;
+  /* [b492] nu mai inalta decat ecranul (minus bara de sus); forma 2:3 ramane, deci butoanele raman pe casete */
+  max-width: min(620px, calc((100svh - 140px) * 2 / 3));
   margin: 0 auto 10px;
   aspect-ratio: 1024 / 1536;
   background-size: 100% 100%;
@@ -182,3 +183,33 @@
   transform: translateY(3px);
   box-shadow: inset 0 2px 6px rgba(0,0,0,.55), 0 0 0 #01040a !important;
 }
+
+/* ══ b492: incadrarea in pagina ══
+   Toate blocurile de sub imagine au EXACT latimea imaginii (--ap-w), centrate, cu aceeasi distanta intre ele. */
+#ares-panel.ap-skin { --ap-w: min(620px, calc((100svh - 140px) * 2 / 3)); padding: 10px 10px 16px !important; }
+@supports not (height: 100svh) { #ares-panel.ap-skin { --ap-w: 620px; } }
+#ares-panel.ap-skin .ap-signals { max-width: var(--ap-w); }
+#ares-panel.ap-skin #ares-meta-row,
+#ares-panel.ap-skin #ares-positions-wrap,
+#ares-panel.ap-skin #ares-arc-wrap,
+#ares-panel.ap-skin #ares-cog-bar,
+#ares-panel.ap-skin #ares-stats-row,
+#ares-panel.ap-skin #ares-thought-wrap,
+#ares-panel.ap-skin #ares-lesson-wrap {
+  width: 100% !important; max-width: var(--ap-w); box-sizing: border-box !important;
+  margin-top: 0 !important;
+}
+
+/* STAGE | OBJECTIVES: doua jumatati egale (WALLET si SAFETY stau acum in imagine) */
+#ares-panel.ap-skin #ares-meta-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 10px !important; padding: 10px !important;
+}
+#ares-panel.ap-skin #ares-stage-col,
+#ares-panel.ap-skin #ares-obj-col { min-width: 0 !important; text-align: left !important; }
+#ares-panel.ap-skin #ares-obj-col .ares-meta-title,
+#ares-panel.ap-skin #ares-obj-col .ares-obj-bar { text-align: left !important; }
+#ares-panel.ap-skin .ares-meta-title { letter-spacing: 2px !important; line-height: 1.25; margin-bottom: 6px !important; }
+#ares-panel.ap-skin .ares-obj-item { white-space: nowrap; overflow: visible; text-overflow: clip; }
+#ares-panel.ap-skin .ares-prog-bar { overflow: hidden; white-space: nowrap; }
