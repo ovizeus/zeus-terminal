@@ -6,6 +6,7 @@ import { AT } from '../engine/events'
 import { TP } from '../core/state'
 import { updateModeBar } from '../ui/modebar'
 import { escHtml } from '../utils/dom'
+import { isTransientNetworkError } from '../utils/networkError'
 const w = window as any // kept for w.DLog, w._SAFETY, w._resolvedEnv, w._zeusWS, w._pvState, w.ncAdd, fn calls
 
 // ===== GLOBAL ERROR BOUNDARY =====
@@ -83,6 +84,8 @@ window.addEventListener('unhandledrejection', function (e: any) {
   const reason = (e.reason && (e.reason.stack || e.reason.message)) || String(e.reason || 'unknown')
   console.error('[ZEUS][UnhandledRejection]', reason)
   if (/resizeobserver|abort/i.test(reason)) return
+  // [b497] retea absenta (revenire din fundal) ≠ eroare de motor — fara banda rosie
+  if (isTransientNetworkError(reason)) return
   _showDegradedBanner('unhandledrejection: ' + String(reason).slice(0, 200))
 })
 

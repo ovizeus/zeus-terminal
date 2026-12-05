@@ -48,13 +48,42 @@ export function off(type: string, fn: MarketHandler) {
   _handlers.get(type)?.delete(fn)
 }
 
+// [b497] Abonarea la PRETUL monedei din chart se pierdea la revenirea din fundal: soclul spre server se reface
+// (forceReconnect), serverul porneste noul soclu FARA abonari („wss clients: 1, subs: 0"), iar abonarea se trimitea
+// doar la pornire / schimbarea monedei → STALE si „—" pana la restart. Si la pornire se pierdea daca soclul nu era
+// inca deschis (send() arunca mesajul). Acum tinem minte moneda, reincercam pana trece si o retrimitem la reconectare.
+const _mainSubs = new Map<string, string[] | undefined>()
+let _mainRetry: ReturnType<typeof setInterval> | null = null
+let _mainReconnectHooked = false
+function _sendMain(sym: string): boolean {
+  return wsSend({ type: 'market.subscribe', symbol: sym, timeframes: _mainSubs.get(sym) }) === true
+}
+function _hookMainReconnect() {
+  if (_mainReconnectHooked) return
+  _mainReconnectHooked = true
+  wsSubscribe((msg: any) => { if (msg && msg.type === 'reconnect') _mainSubs.forEach((_tf, sym) => { _sendMain(sym) }) })
+}
 export function subscribeSymbol(symbol: string, timeframes?: string[]) {
-  wsSend({ type: 'market.subscribe', symbol: symbol.toUpperCase(), timeframes })
+  const sym = symbol.toUpperCase()
+  _mainSubs.set(sym, timeframes)
+  _hookMainReconnect()
+  if (_sendMain(sym)) return
+  if (_mainRetry) clearInterval(_mainRetry)
+  let tries = 0
+  _mainRetry = setInterval(() => {
+    tries++
+    let ok = true
+    _mainSubs.forEach((_tf, s) => { if (!_sendMain(s)) ok = false })
+    if (ok || tries >= 60) { if (_mainRetry) clearInterval(_mainRetry); _mainRetry = null }
+  }, 1000)
 }
 
 export function unsubscribeSymbol(symbol: string) {
-  wsSend({ type: 'market.unsubscribe', symbol: symbol.toUpperCase() })
+  const sym = symbol.toUpperCase()
+  _mainSubs.delete(sym)
+  wsSend({ type: 'market.unsubscribe', symbol: sym })
 }
+export function _resetMainForTest() { _mainSubs.clear(); if (_mainRetry) clearInterval(_mainRetry); _mainRetry = null; _mainReconnectHooked = false }
 
 // [2026-11-21] Abonarea la lista de sus (ETH, SOL, BNB, XRP) se PIERDEA: `send()` arunca mesajul daca soclul
 // nu e inca deschis (caseta se monteaza inainte), iar la reconectare (revenire din fundal) nu se retrimitea.

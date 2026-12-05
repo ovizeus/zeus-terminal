@@ -29,7 +29,7 @@ beforeAll(() => {
     store = require('../../server/services/liqStore');
 });
 
-afterEach(() => { try { db.exec('DELETE FROM liq_events;'); } catch (_) {} });
+afterEach(() => { try { db.exec('DELETE FROM liq_events;'); } catch (_) {} try { require('../../server/services/liqStore')._memoClear(); } catch (_) {} }); // [b497] tabela golita pe sub depozit → si cache-ul
 
 const REF = 80000;
 

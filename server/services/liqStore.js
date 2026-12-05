@@ -69,6 +69,31 @@ function _priceWindow(spanPct) {
     return { spanPct: span, minPct: Math.min(MIN_PCT, span / 10), maxPct: span, bucket };
 }
 
+// [b497] better-sqlite3 e SINCRON: panoul LIQ MAP facea 4 interogari pe 90 de zile (~4 s in total) la FIECARE
+// deschidere, timp in care tot serverul statea (klines, ticker, WS) — „se incarca greu" la deschiderea aplicatiei.
+// Randurile se impart intre map si heatmap si se tin 60 s; „top" (unde sunt date) 10 min; stats 60 s.
+const _memo = new Map();
+const _ROWS_TTL_MS = 60_000, _TOP_TTL_MS = 10 * 60_000;
+function _cached(key, ttl, fn) {
+    const now = Date.now();
+    const hit = _memo.get(key);
+    if (hit && now - hit.ts < ttl) return hit.v;
+    const v = fn();
+    _memo.set(key, { ts: now, v });
+    if (_memo.size > 200) { for (const [k, e] of _memo) { if (now - e.ts >= _TOP_TTL_MS) _memo.delete(k); } }
+    return v;
+}
+function _memoAppend(sym, row) {
+    for (const [k, e] of _memo) {
+        if (k.startsWith('range:' + sym + ':')) e.v.push(row);
+        else if (k.startsWith('stats:' + sym + ':')) _memo.delete(k); // top (2,4 s) ramane 10 min: e doar „unde sunt date"
+    }
+}
+function _memoClear() { _memo.clear(); }
+function _rangeRows(sym, d) {
+    return _cached('range:' + sym + ':' + d, _ROWS_TTL_MS, () => _s().range.all(sym, Date.now() - d * DAY_MS));
+}
+
 let _stmts = null;
 function _s() {
     if (_stmts) return _stmts;
@@ -115,6 +140,8 @@ function record(liq) {
         if (!Number.isFinite(qty) || qty <= 0) return false;
         if (!Number.isFinite(usd) || usd <= 0) return false;
         _s().insert.run(String(liq.exchange || 'unknown'), symbol, side, price, qty, usd, ts);
+        // [b497] cache-ul de randuri ramane la zi: lichidarea noua se adauga si acolo (fara alta interogare)
+        _memoAppend(symbol, { side, price, usd, ts });
         return true;
     } catch (_) {
         return false;
@@ -149,7 +176,8 @@ function map({ symbol, ref, days, spanPct } = {}) {
         out.days = d;
         if (!sym || !Number.isFinite(p) || p <= 0) return out;
 
-        const rows = _s().range.all(sym, Date.now() - d * DAY_MS);
+        const _cut = Date.now() - d * DAY_MS;
+        const rows = _rangeRows(sym, d).filter((r) => r.ts >= _cut);
         const acc = new Map();
         let up = 0, down = 0;
         for (const r of rows) {
@@ -225,7 +253,7 @@ function heatmap({ symbol, ref, days, cols, spanPct } = {}) {
 
         const tMax = Date.now();
         const cutoff = tMax - d * DAY_MS;
-        const rows = _s().range.all(sym, cutoff);
+        const rows = _rangeRows(sym, d).filter((r) => r.ts >= cutoff);
 
         // [2026-10-25] Axa de timp se întinde pe DATELE care există, nu pe
         // fereastra cerută.
@@ -280,7 +308,7 @@ function stats({ symbol, days } = {}) {
         const d = Number.isFinite(Number(days)) && Number(days) > 0 ? Math.min(Number(days), 365) : DEFAULT_DAYS;
         out.days = d;
         if (!sym) return out;
-        const rows = _s().stats.all(sym, Date.now() - d * DAY_MS);
+        const rows = _cached('stats:' + sym + ':' + d, _ROWS_TTL_MS, () => _s().stats.all(sym, Date.now() - d * DAY_MS));
         for (const r of rows) {
             out.events += r.n;
             out.totalUsd += r.usd;
@@ -308,7 +336,7 @@ function symbols({ days, limit } = {}) {
         let l = Math.floor(Number(limit));
         if (!Number.isFinite(l) || l <= 0) l = 12;
         l = Math.max(1, Math.min(l, 50));
-        const rows = _s().topSymbols.all(Date.now() - d * DAY_MS, l);
+        const rows = _cached('top:' + d + ':' + l, _TOP_TTL_MS, () => _s().topSymbols.all(Date.now() - d * DAY_MS, l));
         return rows.map((r) => ({ symbol: r.symbol, n: r.n, usd: r.usd }));
     } catch (_) {
         return [];
@@ -335,4 +363,4 @@ function events(symbol, sinceMs) {
     }
 }
 
-module.exports = { record, map, heatmap, stats, symbols, events, prune, DEFAULT_DAYS };
+module.exports = { record, map, heatmap, stats, symbols, events, prune, DEFAULT_DAYS, _memoClear };

@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.466',
-    build: 495,
+    version: '1.7.467',
+    build: 496,
     date: '2026-11-29',
     changelog: [
+        'b497 v1.7.467 - Revenirea din fundal: pretul monedei din chart se reaboneaza singur (gata cu STALE rosu pana la restart); banda DEGRADED nu mai apare pentru o cerere pierduta cand reteaua se trezeste; panoul LIQ MAP nu mai blocheaza serverul ~4 s la deschidere.',
         'b496 v1.7.466 - Binance HEDGE mode: ordinele refuzate cu -4061 (contul pe Hedge) se retrimit o data in forma corecta, iar modul contului se retine; inchiderea din 30 nov picase din cauza asta.',
         'b495 v1.7.465 - DRIFT: oprirea pe cont se ridica singura dupa 3 verificari curate; eticheta ENTRIES PAUSED + Resume entries in aplicatie (doar daca bursa si Zeus se potrivesc acum); reconcilierea lasa urma in alarma; jurnalul creierului scrie motivul real al refuzului. + pagina web: imagini si noutati.',
         'b493 v1.7.464 - ARES pe telefon: imaginea umple ecranul de la o margine la alta (scoase marginile laterale de 6+6+10 px); casetele de dedesubt pastreaza 8 px de margine. Pe ecrane late ramane incadrarea din b492.',
