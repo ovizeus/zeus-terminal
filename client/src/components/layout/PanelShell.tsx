@@ -32,7 +32,7 @@ import { useScrollLock } from '../../core/scrollLock'
 import { AnalysisSections } from '../analysis/AnalysisSections'
 import { AutoTradePanel } from '../dock/AutoTradePanel'
 import { ManualTradePanel } from '../dock/ManualTradePanel'
-import { PTR_BLOCK_SEL, ptrStartAllowed, ptrVisual } from './pullToRefresh'
+import { PTR_BLOCK_SEL, ptrStartAllowed, ptrVisual, ptrSwallowClick } from './pullToRefresh'
 import { DSLZonePanel } from '../dock/DSLZonePanel'
 import { DslDrivePanel } from '../dock/DslDrivePanel'
 import { OmegaPage } from '../omega/OmegaPage'
@@ -293,6 +293,7 @@ export function PanelShell() {
     let state: 'idle' | 'tracking' | 'pulling' | 'armed' | 'refreshing' = 'idle'
     let startY = 0, startX = 0, startTime = 0
     let lastScrollTime = 0
+    let lastPullEnd = 0 // [b503] cand s-a terminat ultima tragere (pentru a inghiti atingerea de dupa)
 
     // [Phase 10.3 PTR-in-panel] When a dock panel is open, the PageView overlay
     // (.zpv, z-index 900, position: fixed) covers <main>, and .zpv-content owns
@@ -423,6 +424,7 @@ export function PanelShell() {
 
     // ── TOUCH END: validate speed/duration, fire or cancel ──
     function onTouchEnd() {
+      if (state === 'pulling' || state === 'armed') lastPullEnd = Date.now() // [b503]
       if (state === 'armed') {
         const elapsed = Date.now() - startTime
         const speed = THRESHOLD / Math.max(elapsed, 1)
@@ -443,12 +445,18 @@ export function PanelShell() {
       }
     }
 
+    // [b503] atingerea care vine imediat dupa o tragere nu actioneaza butonul de sub deget
+    function onClickCapture(e: MouseEvent) {
+      if (ptrSwallowClick(lastPullEnd, Date.now())) { e.preventDefault(); e.stopPropagation(); lastPullEnd = 0 }
+    }
+
     function onTouchCancel() { if (state !== 'idle' && state !== 'refreshing') resetAll(true, currentScroller) }
 
     document.addEventListener('touchstart', onTouchStart, { passive: true })
     document.addEventListener('touchmove', onTouchMove, { passive: false })
     document.addEventListener('touchend', onTouchEnd, { passive: true })
     document.addEventListener('touchcancel', onTouchCancel, { passive: true })
+    document.addEventListener('click', onClickCapture, true)
     return () => {
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('scroll', onScroll, true)
@@ -456,6 +464,7 @@ export function PanelShell() {
       document.removeEventListener('touchmove', onTouchMove)
       document.removeEventListener('touchend', onTouchEnd)
       document.removeEventListener('touchcancel', onTouchCancel)
+      document.removeEventListener('click', onClickCapture, true)
     }
   }, [])
 

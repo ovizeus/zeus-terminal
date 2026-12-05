@@ -16084,3 +16084,10 @@ Cerut (captura Bybit): „sa dau refresh de oriunde cand ajung sus... sa apara s
 - **Stema in loc de „ZEUS REFRESHING":** `zeus-logo.png` in `#ptr-indicator`; fasia are inaltimea golului facut de deget (stema iese de sub header); stema creste 55%→100% si se roteste pana la o tura la prag (`ptrVisual`); la prag inelul si stralucirea devin aurii; la refresh se invarte ca o moneda (rotateY 1,1 s) cu inelul auriu rotindu-se. Animatiile pornite cu id + `!important` (pe telefon `*` le opreste, ca BYOI b478); oprite la „reduce motion".
 - Prag 90 px (era 80), tragere max 96 px (era 80), amortizare 0,5 (era 0,4).
 Test: `components/layout/__tests__/pullToRefresh.test.ts` (4). Revenire: tag `pre-b502`.
+
+## 🔄 2026-12-05 — b503: refresh in cyan + ICHNOS „no data for ALGO"
+
+- Operatorul: „efectul de galben nu imi place" → la prag si la refresh inelul si stralucirea sunt **cyan** (`#00d9ff`, albastrul stemei), nu aurii.
+- „ce se intampla cu ICHNOS, de ce s-a rupt": ICHNOS NU era stricat — serverul incarca footprintul normal (45.620 minute). Chartul ajunsese pe **ALGO** (mesajul „ICHNOS has no data for ALGO", ICHNOS are doar 16 monede). Cauza probabila: b502 a scos `button` din lista de blocare, deci tragerea putea porni de pe o bulina din TOP 300, iar atingerea care venea dupa tragere apasa bulina → `switchWLSymbol('ALGOUSDT')`. Reparat: dupa o tragere, click-ul din urmatoarele 450 ms se inghite (`ptrSwallowClick`, ascultator `click` in captura in PanelShell). Test in `pullToRefresh.test.ts`.
+- Daca ICHNOS arata din nou „no data", verifica intai pe ce moneda e chartul (apasa BTC in cardurile de sus).
+Revenire: tag `pre-b503`.

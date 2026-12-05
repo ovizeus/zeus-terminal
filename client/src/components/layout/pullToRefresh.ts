@@ -25,3 +25,10 @@ export function ptrVisual(progress: number): { rotate: number; scale: number; op
     opacity: Math.round((0.35 + 0.65 * p) * 1000) / 1000,
   }
 }
+
+// [b503] Dupa o tragere (pornita chiar si de pe un buton / o bulina), atingerea care vine imediat
+// dupa NU trebuie sa actioneze butonul: o bulina ALGO din TOP 300 muta chartul pe ALGO.
+export const PTR_CLICK_GUARD_MS = 450
+export function ptrSwallowClick(lastPullEndTs: number, now: number): boolean {
+  return lastPullEndTs > 0 && now - lastPullEndTs >= 0 && now - lastPullEndTs <= PTR_CLICK_GUARD_MS
+}
