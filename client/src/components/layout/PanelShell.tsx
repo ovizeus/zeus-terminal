@@ -32,6 +32,7 @@ import { useScrollLock } from '../../core/scrollLock'
 import { AnalysisSections } from '../analysis/AnalysisSections'
 import { AutoTradePanel } from '../dock/AutoTradePanel'
 import { ManualTradePanel } from '../dock/ManualTradePanel'
+import { PTR_BLOCK_SEL, ptrStartAllowed, ptrVisual } from './pullToRefresh'
 import { DSLZonePanel } from '../dock/DSLZonePanel'
 import { DslDrivePanel } from '../dock/DslDrivePanel'
 import { OmegaPage } from '../omega/OmegaPage'
@@ -278,18 +279,16 @@ export function PanelShell() {
 
   useEffect(() => {
     // ── CONFIG (1:1 from old app PTR in legacy/index.html lines 64-80) ──
-    const THRESHOLD = 80        // px pull to arm
-    const START_ZONE = 120      // touch must start within top 120px of viewport
+    const THRESHOLD = 90        // px pull to arm
+    // [b502] START_ZONE scos: tragerea porneste de oriunde cand pagina e sus (ca la Bybit)
     const DEAD_ZONE = 12        // ignore micro-moves
     const MIN_DURATION = 220    // ms — gesture must last this long (blocks flicks)
     const MAX_SPEED = 3.8       // px/ms — reject if average speed exceeds this
     const HOR_RATIO = 0.9       // diagonal detection: |dx| > |dy|*ratio → cancel
-    const MAX_PULL = 80
-    const DAMPING = 0.4
-    const SCROLL_COOLDOWN = 500 // ms after last scroll event before PTR eligible
-
-    // Scrollable children — don't hijack touch inside these
-    const BLOCK_SEL = 'input,textarea,select,button,[contenteditable],.chart-section,#mc,.modal,.mover,.at-log,.journal-wrap,.ob-live,.znc-log'
+    const MAX_PULL = 96         // [b502] loc pentru stema (era 80)
+    const DAMPING = 0.5         // [b502] era 0.4: stema trebuie sa se vada pana la prag
+    // Scrollable children — don't hijack touch inside these ([b502] in pullToRefresh.ts; fara `button`)
+    const BLOCK_SEL = PTR_BLOCK_SEL
 
     let state: 'idle' | 'tracking' | 'pulling' | 'armed' | 'refreshing' = 'idle'
     let startY = 0, startX = 0, startTime = 0
@@ -344,6 +343,12 @@ export function PanelShell() {
       if (!el) return
       el.style.transition = animate ? 'transform .3s cubic-bezier(.2,.8,.4,1)' : 'none'
       el.style.transform = px > 0 ? `translateY(${px}px)` : ''
+      // [b502] fasia de sus are exact inaltimea golului facut de deget (stema „iese" din spatele headerului)
+      const ind = document.getElementById('ptr-indicator')
+      if (ind) {
+        ind.style.transition = animate ? 'height .3s cubic-bezier(.2,.8,.4,1)' : 'none'
+        ind.style.height = px > 0 ? `${Math.round(px)}px` : ''
+      }
     }
 
     function updateInd(progress: number, _dy: number) {
@@ -352,6 +357,13 @@ export function PanelShell() {
       ind.classList.add('visible')
       ind.classList.toggle('armed', progress >= 1)
       ind.classList.remove('refreshing')
+      // [b502] stema creste si se roteste cu degetul
+      const em = ind.querySelector('.ptr-emblem') as HTMLElement | null
+      if (em) {
+        const v = ptrVisual(progress)
+        em.style.transform = `rotate(${v.rotate}deg) scale(${v.scale})`
+        em.style.opacity = String(v.opacity)
+      }
       // [Phase 10.5] Label text is static stacked markup in JSX ("ZEUS" over
       // "REFRESHING") — no textContent mutation here, which would flatten the
       // two-line structure back into one line.
@@ -360,7 +372,11 @@ export function PanelShell() {
     function resetAll(animate: boolean, scroller: HTMLElement | null) {
       slideContent(0, animate, scroller)
       const ind = document.getElementById('ptr-indicator')
-      if (ind) ind.classList.remove('visible', 'armed', 'refreshing')
+      if (ind) {
+        ind.classList.remove('visible', 'armed', 'refreshing')
+        const em = ind.querySelector('.ptr-emblem') as HTMLElement | null
+        if (em) { em.style.transform = ''; em.style.opacity = '' }
+      }
       if (animate) {
         const el = scroller || mainRef.current
         if (el) setTimeout(() => { el.style.transition = '' }, 350)
@@ -374,11 +390,14 @@ export function PanelShell() {
       state = 'idle'
       // [Phase 10.3] Re-detect scroller per-gesture; panel open/close can change it.
       currentScroller = getActiveScroller()
-      if (e.touches.length !== 1) return                              // G1: single finger
-      if (e.touches[0].clientY > START_ZONE) return                   // G2: top zone only
-      if (getScrollTop(currentScroller) > 0) return                   // G3: scroller at top
-      if (Date.now() - lastScrollTime < SCROLL_COOLDOWN) return       // G4: no momentum
-      if (isInsideScrollable(e.target, currentScroller)) return       // G5: not in inner scrollable
+      // [b502] pazele in ptrStartAllowed (pullToRefresh.ts); zona de sus (G2) a fost scoasa
+      if (!ptrStartAllowed({
+        fingers: e.touches.length,
+        clientY: e.touches.length ? e.touches[0].clientY : 0,
+        scrollTop: getScrollTop(currentScroller),
+        msSinceScroll: Date.now() - lastScrollTime,
+        insideScrollable: e.touches.length === 1 && isInsideScrollable(e.target, currentScroller),
+      })) return
       state = 'tracking'
       startY = e.touches[0].clientY
       startX = e.touches[0].clientX
@@ -412,6 +431,8 @@ export function PanelShell() {
         const ind = document.getElementById('ptr-indicator')
         if (ind) {
           ind.classList.remove('armed'); ind.classList.add('refreshing')
+          const em = ind.querySelector('.ptr-emblem') as HTMLElement | null
+          if (em) { em.style.transform = ''; em.style.opacity = '' } // [b502] de aici invarte animatia CSS
           // [Phase 10.5] Label is static stacked markup; pulse comes from CSS
           // keyframe on .refreshing. No textContent mutation here.
         }
@@ -487,10 +508,11 @@ export function PanelShell() {
 
       {/* Pull-to-refresh indicator — two stacked lines, both centered.
           "ZEUS" above, "REFRESHING" below, same X-axis center, green. */}
-      <div id="ptr-indicator">
-        <div className="ptr-label">
-          <span className="ptr-line ptr-line-top">ZEUS</span>
-          <span className="ptr-line ptr-line-bot">REFRESHING</span>
+      <div id="ptr-indicator" aria-hidden="true">
+        {/* [b502] stema Zeus in loc de „ZEUS REFRESHING" (ca la Bybit) */}
+        <div className="ptr-emblem-wrap">
+          <span className="ptr-ring" />
+          <img className="ptr-emblem" src={import.meta.env.BASE_URL + 'zeus-logo.png'} alt="" draggable={false} />
         </div>
       </div>
 

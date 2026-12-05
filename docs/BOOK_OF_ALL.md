@@ -16076,3 +16076,11 @@ Cerut (captura): „cardurile alea de sub header btc eth sol bnb xrp... 3d efect
 - jos o linie subtire verde/rosie dupa variatia pe 24 h (`:has(.wl-chg.up/.dn)`, aceleasi `--grn`/`--red` ca textul);
 - textul si culorile lui nu se schimba. Cu spatiile dintre carduri incap ~3,5 pe ecran (inainte ~4,7); bara se deruleaza ca inainte.
 Test: `styles/__tests__/buttons3d.test.ts` (b501). Revenire: tag `pre-b501`.
+
+## 🔄 2026-12-05 — b502: refresh ca la Bybit, cu stema Zeus
+
+Cerut (captura Bybit): „sa dau refresh de oriunde cand ajung sus... sa apara stema zeus... sa se invarta". Backup inainte: `/root/bak-b488/pre-b502/` (PanelShell.tsx, app.css) + tag `pre-b502`.
+- **Cauza „trebuie atins headerul":** paza G2 `START_ZONE = 120` — degetul trebuia sa porneasca din primii 120 px. Scoasa. Pazele ramase (in `components/layout/pullToRefresh.ts`, `ptrStartAllowed`): un deget, pagina sus de tot, fara derulare in ultimele 500 ms, nu in zone care deruleaza singure. Chartul (`.chart-section`, `#mc`), campurile si ferestrele raman blocate (pe chart tragerea muta chartul). `button` scos din lista de blocare (aproape tot ecranul e butoane).
+- **Stema in loc de „ZEUS REFRESHING":** `zeus-logo.png` in `#ptr-indicator`; fasia are inaltimea golului facut de deget (stema iese de sub header); stema creste 55%→100% si se roteste pana la o tura la prag (`ptrVisual`); la prag inelul si stralucirea devin aurii; la refresh se invarte ca o moneda (rotateY 1,1 s) cu inelul auriu rotindu-se. Animatiile pornite cu id + `!important` (pe telefon `*` le opreste, ca BYOI b478); oprite la „reduce motion".
+- Prag 90 px (era 80), tragere max 96 px (era 80), amortizare 0,5 (era 0,4).
+Test: `components/layout/__tests__/pullToRefresh.test.ts` (4). Revenire: tag `pre-b502`.

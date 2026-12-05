@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.471',
-    build: 500,
+    version: '1.7.472',
+    build: 501,
     date: '2026-12-05',
     changelog: [
+        'b502 v1.7.472 - Refresh ca la Bybit: tragi in jos de oriunde cand esti sus de tot (nu mai trebuie atins headerul); in loc de ZEUS REFRESHING apare stema Zeus care creste si se roteste cu degetul, devine aurie la prag si se invarte cat se reincarca.',
         'b501 v1.7.471 - Cardurile de sub header (BTC, ETH, SOL, BNB, XRP...) in 3D: taste ridicate, cel ales apasat cu rama cyan, linie verde/rosie dupa variatia pe 24 h; textul si culorile raman.',
         'b500 v1.7.470 - ARES: lista OBSERVE, ANALYZE, EXECUTE, ADAPT, EVOLVE, TRANSCEND din poza arata acum valorile reale ale serverului (piata, confidence, ON/OFF/KILL, starea motorului, tranzactii + win rate, fata de planul misiunii).',
         'b499 v1.7.469 - ARES: CONFIDENCE si starea nucleului se calculeaza din piata la fiecare ciclu si cu ARES oprit (doar afisare; inainte ramanea 70% din iunie). Toate butoanele din panouri si ferestre in 3D (doar umbre, culorile raman).',
