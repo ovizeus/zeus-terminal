@@ -16067,3 +16067,12 @@ Cerut: „sa le faci si alea reale observe analyze execute adapt evolve si trans
 - **EVOLVE** — tranzactii ARES invatate + win rate pe ultimele 10;
 - **TRANSCEND** — fata de planul misiunii (traiectoria, verde +, rosu −);
 - bara de dedesubt = confidence. Teste: `aresStages.test.ts` (7) + randare in `AresPrimeHero.test.tsx`. Revenire: tag `pre-b500`.
+
+## 🧊 2026-12-05 — b501: cardurile de sub header in 3D
+
+Cerut (captura): „cardurile alea de sub header btc eth sol bnb xrp... 3d efect". Fisier nou `client/src/styles/watchlist3d.css` (importat in `App.tsx` dupa `buttons3d.css`), selectori cu `#wlBar` ca sa bata `public/css/main.css` (care se incarca dupa `app.css`):
+- fiecare `.wl-item` = tasta ridicata: colturi 9 px, lumina sus, umbra jos, spatiu de 6 px intre carduri; coboara la apasare;
+- cel ales (`.act`) sta apasat, cu rama cyan si aura (inlocuieste dunga de jos de dinainte);
+- jos o linie subtire verde/rosie dupa variatia pe 24 h (`:has(.wl-chg.up/.dn)`, aceleasi `--grn`/`--red` ca textul);
+- textul si culorile lui nu se schimba. Cu spatiile dintre carduri incap ~3,5 pe ecran (inainte ~4,7); bara se deruleaza ca inainte.
+Test: `styles/__tests__/buttons3d.test.ts` (b501). Revenire: tag `pre-b501`.

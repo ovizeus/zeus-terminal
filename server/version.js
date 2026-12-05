@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.470',
-    build: 499,
+    version: '1.7.471',
+    build: 500,
     date: '2026-12-05',
     changelog: [
+        'b501 v1.7.471 - Cardurile de sub header (BTC, ETH, SOL, BNB, XRP...) in 3D: taste ridicate, cel ales apasat cu rama cyan, linie verde/rosie dupa variatia pe 24 h; textul si culorile raman.',
         'b500 v1.7.470 - ARES: lista OBSERVE, ANALYZE, EXECUTE, ADAPT, EVOLVE, TRANSCEND din poza arata acum valorile reale ale serverului (piata, confidence, ON/OFF/KILL, starea motorului, tranzactii + win rate, fata de planul misiunii).',
         'b499 v1.7.469 - ARES: CONFIDENCE si starea nucleului se calculeaza din piata la fiecare ciclu si cu ARES oprit (doar afisare; inainte ramanea 70% din iunie). Toate butoanele din panouri si ferestre in 3D (doar umbre, culorile raman).',
         'b498 v1.7.468 - Butoane 3D in AT (panou + setari), Manual, LIQ MAP si la toate butoanele Back; culorile raman, cel ales sta apasat, campurile de scris adancite.',

@@ -56,3 +56,16 @@ describe('b499 toate butoanele din panouri si ferestre', () => {
     expect(rules).not.toMatch(/!important/)
   })
 })
+
+describe('b501 cardurile de sub header in 3D', () => {
+  it('fisierul e incarcat si tinteste #wlBar (ca sa bata main.css)', () => {
+    expect(read('App.tsx')).toMatch(/import '\.\/styles\/watchlist3d\.css'/)
+    const css = read('styles/watchlist3d.css')
+    expect(css).toContain('#wlBar .wl-item')
+    expect(css).toContain('#wlBar .wl-item.act')
+  })
+  it('nu schimba culorile textului (simbol / pret / variatie)', () => {
+    const css = read('styles/watchlist3d.css').replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css).not.toMatch(/\.wl-(sym|price|chg)[^{]*\{[^}]*(^|[;{\s])color\s*:/m)
+  })
+})
