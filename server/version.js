@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.469',
-    build: 498,
+    version: '1.7.470',
+    build: 499,
     date: '2026-12-05',
     changelog: [
+        'b500 v1.7.470 - ARES: lista OBSERVE, ANALYZE, EXECUTE, ADAPT, EVOLVE, TRANSCEND din poza arata acum valorile reale ale serverului (piata, confidence, ON/OFF/KILL, starea motorului, tranzactii + win rate, fata de planul misiunii).',
         'b499 v1.7.469 - ARES: CONFIDENCE si starea nucleului se calculeaza din piata la fiecare ciclu si cu ARES oprit (doar afisare; inainte ramanea 70% din iunie). Toate butoanele din panouri si ferestre in 3D (doar umbre, culorile raman).',
         'b498 v1.7.468 - Butoane 3D in AT (panou + setari), Manual, LIQ MAP si la toate butoanele Back; culorile raman, cel ales sta apasat, campurile de scris adancite.',
         'b497 v1.7.467 - Revenirea din fundal: pretul monedei din chart se reaboneaza singur (gata cu STALE rosu pana la restart); banda DEGRADED nu mai apare pentru o cerere pierduta cand reteaua se trezeste; panoul LIQ MAP nu mai blocheaza serverul ~4 s la deschidere.',

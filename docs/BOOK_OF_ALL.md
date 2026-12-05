@@ -16056,3 +16056,14 @@ Test: `styles/__tests__/buttons3d.test.ts` (cablare + interdictia de a schimba c
 **Reparat:** confidence (`computeAresConfidence`: regim + scor confluenta + traiectorie + win rate) si starea (`computeAresEngineState`) se calculeaza la fiecare ciclu BTC, inainte de porti, intr-o harta in memorie `_marketView` (doar afisare, `watchOnly: true`, motivul: „ARES is OFF — watching only" / „stopped (KILL)" / „Server does not run entries"). `getPublicState.lastDecision` = cea mai noua dintre decizia reala si vederea de piata. **Nu se scrie in `st.lastDecision`** (de acolo se elibereaza stake-ul la inchidere) si nu se tranzactioneaza nimic. Comutatoarele din dreapta sus (ARES / REAL / KILL) erau deja starea reala din server (citita la 8 s). Test: `tests/unit/b499-ares-live-confidence.test.js` (5); testele ARES vechi trec (83 in total).
 
 **Butoane:** `styles/buttons3d.css` sectiunea b499 — toate butoanele din panouri (`.zr-panel` fara chart), pagini (`.zpv-content`) si ferestre (`.mover .modal`): volum DOAR din umbre (fundalul nu se atinge → culori si gradienti proprii raman), specificitate mica (un buton cu umbra lui o pastreaza), ales/fila activa = apasat, dezactivat = plat. Exclus: chartul si ARES (au 3D-ul lor). Revenire: tag `pre-b499`.
+
+## 🏛️ 2026-12-05 — b500: OBSERVE → TRANSCEND din poza ARES, reale
+
+Cerut: „sa le faci si alea reale observe analyze execute adapt evolve si transcend". Lista era doar pictata in imagine (stanga sus). Acum o caseta `.ap-stages` (acelasi stil ca ARES/REAL/KILL din dreapta) o acopera, cu valori din `aresStore.srv` (`/api/ares/state`, la 8 s). Functia pura `components/dock/ares/aresStages.ts`:
+- **OBSERVE** — `LIVE Ns` daca ultimul ciclu de piata ARES are ≤ 3 min (b499 il calculeaza si cu ARES oprit); altfel `STALE` / `NO DATA`;
+- **ANALYZE** — confidence-ul din acel ciclu (`—` daca nu e proaspat; nimic inventat);
+- **EXECUTE** — `OFF` / `KILL` / `READY` / `N OPEN`;
+- **ADAPT** — starea motorului (FRUSTRATED / DEFENSIVE / REVENGE GUARD = galben);
+- **EVOLVE** — tranzactii ARES invatate + win rate pe ultimele 10;
+- **TRANSCEND** — fata de planul misiunii (traiectoria, verde +, rosu −);
+- bara de dedesubt = confidence. Teste: `aresStages.test.ts` (7) + randare in `AresPrimeHero.test.tsx`. Revenire: tag `pre-b500`.

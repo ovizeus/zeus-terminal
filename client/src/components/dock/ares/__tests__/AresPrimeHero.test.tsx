@@ -46,4 +46,18 @@ describe('[b489] AresPrimeHero', () => {
     const { container } = render(<AresPrimeHero />)
     expect(container.textContent).not.toMatch(/5,340\.27|97%|112\.45|TRANSCENDENT/)
   })
+  it('[b500] OBSERVE → TRANSCEND sunt randuri vii din serverul ARES', () => {
+    useAresStore.setState({
+      aresActive: false, killSwitch: false,
+      srv: { lastDecision: { ts: Date.now() - 5000, confidence: 58, stateId: 'DETERMINED', watchOnly: true }, engine: { totalTrades: 3, winRate10: 33 }, trajectory: { delta: -1.2 } } as any,
+    })
+    const { getByTestId } = render(<AresPrimeHero />)
+    const txt = getByTestId('ap-stages').textContent || ''
+    for (const w of ['OBSERVE', 'ANALYZE', 'EXECUTE', 'ADAPT', 'EVOLVE', 'TRANSCEND']) expect(txt).toContain(w)
+    expect(txt).toContain('58%')
+    expect(txt).toContain('OFF')
+    expect(txt).toContain('DETERMINED')
+    expect(txt).toContain('3 T')
+    expect(txt).toContain('−1.2%')
+  })
 })

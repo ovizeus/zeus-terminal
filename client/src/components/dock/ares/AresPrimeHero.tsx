@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react'
 import { useAresStore } from '../../../stores/aresStore'
 import { useAresSafetyActions, useAresWalletActions } from './useAresActions'
 import './aresPrime.css'
+import { aresStages } from './aresStages'
 
 // [b489] Antetul paginii ARES pe imaginea aleasa de operator („ARES PRIME", 1024×1536).
 // Din imagine s-au STERS valorile pictate (portofel, incredere, PnL, starea, colturile din dreapta);
@@ -31,15 +32,30 @@ export const AresPrimeHero = memo(function AresPrimeHero() {
   const conf = useAresStore((s) => s.ui.confidence)
   const core = useAresStore((s) => s.ui.core)
   const journal = useAresStore((s) => s.journal)
+  const srv = useAresStore((s) => s.srv)
+  const openCount = useAresStore((s) => (s.ui.positions || []).length)
   const { realOptIn, killSwitch, aresActive, toggleActive, toggleOptIn, toggleKill } = useAresSafetyActions()
   const { wallet, realBalance, onReal, addFunds, withdrawFunds, wdDisabled } = useAresWalletActions()
 
   const pnl = useMemo(() => pnl24h(journal as any[]), [journal])
   const confPct = Math.max(0, Math.min(100, Math.round(Number(conf) || 0)))
   const balance = onReal ? realBalance : wallet.balance
+  // [b500] lista OBSERVE → TRANSCEND din poza, cu valorile reale ale serverului ARES
+  const stages = aresStages(srv, { aresActive, killSwitch, openCount })
+  const analyzeOn = stages[1].tone === 'on'
 
   return (
     <div className="ap-hero" style={{ backgroundImage: `url(${BG})`, ['--ap-core' as any]: core.color || '#00d9ff' }}>
+      {/* [b500] colt stanga sus: OBSERVE → TRANSCEND, reale (peste textul pictat) */}
+      <div className="ap-stages" data-testid="ap-stages" aria-label="ARES pipeline">
+        {stages.map((r) => (
+          <div key={r.key} className={'ap-stage ' + r.tone} title={r.title}>
+            <i /><span>{r.key}</span><b>{r.value}</b>
+          </div>
+        ))}
+        <div className="ap-stage-bar" title="Confidence"><s style={{ width: (analyzeOn ? confPct : 0) + '%' }} /></div>
+      </div>
+
       {/* colt dreapta sus: comutatoarele reale ARES / REAL / KILL (in poza: AUTOTRADE / REAL MODE / SERVER) */}
       <div className="ap-switches" role="group" aria-label="ARES controls">
         <button id="ares-active-btn" className={'ap-sw' + (aresActive ? ' on' : '')} onClick={toggleActive}
