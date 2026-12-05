@@ -16118,3 +16118,4 @@ Operatorul dupa C: „trecem la A cum a fost... fa-i sa nu sacadeze... poti ster
 - Pornita pe telefon cu `#market-radar .mr-track` + `!important` (bate `*` din app.css/main.css; verificat in Chrome: `mr-marquee | infinite | running` cu regula de telefon activa).
 - **Greseala la b506:** un test de paza a picat (`lsUserScoping`: cheia noua `zeus_radar_style` nu era pe cont) si comanda a publicat totusi (lantul nu se oprea la esec). Nu era periculos; cheia a disparut cu C. De acum testele opresc publicarea (`grep "Tests .*failed" → exit`).
 Test: `components/radar/__tests__/radarMarquee.test.tsx` (4); testele B/C sterse.
+- 2026-12-05: operatorul despre b507: „na bravo asa da asa ramane" — **banda pe placa grafica e FINALA**; nu mai propune B/C.
