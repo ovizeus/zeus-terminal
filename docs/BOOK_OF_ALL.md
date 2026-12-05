@@ -16103,3 +16103,10 @@ Revenire: tag `pre-b503`.
 Operatorul: monedele din TOP 300 „merg spre stanga si au un pic de lag... se cam blocheaza si revin". **Cauza:** banda (b83) era mutata din JS cu `requestAnimationFrame` pe firul principal, acelasi care deseneaza chartul, indicatorii, ICHNOS si preturile; cand e ocupat sare cadre. Plus panoul se redesena la 1 s (ceasul „updated Xs ago").
 Variante propuse: **A** aceeasi banda pe placa grafica (animatie CSS/compozitor), **B** pagini care se schimba, **C** panou de aeroport (fiecare loc se rasuceste), **D** derulare cu degetul. **Ales de el: B intai; daca nu-i place → C; apoi A.** Backup: `/root/bak-b488/pre-b505/` (MarketRadar.tsx, MarketRadar.css) + tag `pre-b505`.
 **B facut:** `Band` din `components/radar/MarketRadar.tsx` — cate N monede pe loc, in sloturi egale (`perPageFor`: latime/150 px → 2 pe telefon, ca simbolul sa nu fie taiat; la 3 pe rand se taia), la `PAGE_MS` = 3,5 s urmatoarele N (`radarPage`, se intoarce la inceput), alunecare 0,38 s din dreapta (pornita cu `#market-radar` + `!important`, ca BYOI b478), randul rosu decalat cu 1,75 s, puncte de pagina sub monede (banda 31 px), atingerea/mouse-ul opreste schimbarea (2,5 s dupa ridicarea degetului). Test: `components/radar/__tests__/radarPages.test.tsx` (3).
+
+## 📡 2026-12-05 — b506: TOP 300 varianta C (panou de aeroport), B pastrata
+
+Operatorul despre B: „e bun pastreaza si asta si acum varianta c". Backup: `/root/bak-b488/pre-b506/` + tag `pre-b506`.
+- `FlipBand` in `MarketRadar.tsx`: aceleasi sloturi ca B (2 pe telefon), dar la fiecare 3,5 s sloturile se rasucesc pe verticala (`rotateX` -92° → 12° → 0°, 0,46 s, de sus) la moneda urmatoare, **unul dupa altul** (220 ms decalaj, `FLIP_STAGGER_MS`). Randul rosu decalat 1,75 s. Atingerea opreste.
+- Butonul **⇄** din coltul panoului trece B ⇄ C; alegerea in `localStorage['zeus_radar_style']` (`flip` implicit / `pages`).
+- Daca nici C nu-i place → **A** (banda care curge, dar pe placa grafica). Test: `components/radar/__tests__/radarFlip.test.tsx` (3).

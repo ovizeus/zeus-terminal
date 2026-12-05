@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.475',
-    build: 504,
+    version: '1.7.476',
+    build: 505,
     date: '2026-12-05',
     changelog: [
+        'b506 v1.7.476 - TOP 300 varianta C (panou de aeroport): fiecare loc se rasuceste pe verticala la urmatoarea moneda, unul dupa altul; B (pagini) ramane, butonul ⇄ din colt trece intre ele si alegerea ramane salvata.',
         'b505 v1.7.475 - TOP 300: monedele nu mai curg (sacadau cand telefonul era ocupat); stau pe loc cate 2 pe rand pe telefon si la 3,5 s vin urmatoarele, cu o alunecare scurta; punctele arata pagina; atingerea opreste schimbarea.',
         'b504 v1.7.474 - Titlul chartului si cardul luminat arata acum moneda reala: ramasesera pe BTC desi chartul si ICHNOS erau pe ALGO (store-ul React citea moneda inainte de cheile pe cont).',
         'b503 v1.7.473 - Refresh: stema in cyan (fara galben); atingerea de dupa o tragere nu mai apasa butonul de sub deget (o bulina ALGO din TOP 300 muta chartul pe ALGO si ICHNOS scria no data).',

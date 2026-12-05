@@ -302,3 +302,45 @@
 .mr-dots i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255, 255, 255, .16); }
 .mr-band--green .mr-dots i.on { background: #3ddc84; }
 .mr-band--red .mr-dots i.on { background: #ff5a6e; }
+
+/* ══ [b506] Varianta C: panou de aeroport (B ramane, butonul ⇄ alege) ══
+   Sloturi fixe; fiecare slot se rasuceste pe verticala (rotateX, de sus) la urmatoarea moneda,
+   decalat 220 ms fata de vecinul lui. Doar transform + opacity → ieftin pentru telefon.
+   Pornit cu #market-radar + !important (pe telefon `*` opreste animatiile). */
+.mr-head-r { display: inline-flex; align-items: center; gap: 8px; }
+.mr-style-btn {
+    width: 22px; height: 18px; padding: 0; border-radius: 5px; cursor: pointer;
+    font: 700 11px/1 inherit; color: #8fb3d6;
+    background: #0a1220 linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .25));
+    border: 1px solid rgba(120, 180, 255, .2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 #02050b;
+    -webkit-tap-highlight-color: transparent;
+}
+.mr-style-btn:active { transform: translateY(1px); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .5); }
+.mr-band--flip .mr-board {
+    display: flex; align-items: center; gap: 6px;
+    height: calc(100% - 5px); padding: 0 6px; box-sizing: border-box;
+}
+.mr-band--flip .mr-slot {
+    flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center;
+    perspective: 220px;
+}
+.mr-band--flip .mr-flip { width: 100%; display: flex; transform-origin: 50% 0%; backface-visibility: hidden; }
+.mr-band--flip .mr-flip > .mr-pill { flex: 1 1 auto; min-width: 0; justify-content: center; }
+.mr-slot-empty { display: block; height: 20px; }
+@keyframes mr-flip-in {
+    0%   { transform: rotateX(-92deg); opacity: 0; }
+    60%  { transform: rotateX(12deg);  opacity: 1; }
+    100% { transform: rotateX(0deg);   opacity: 1; }
+}
+#market-radar .mr-band--flip .mr-flip {
+    animation-name: mr-flip-in !important;
+    animation-duration: .46s !important;
+    animation-timing-function: cubic-bezier(.3, .7, .4, 1) !important;
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: both !important;
+}
+#market-radar .mr-band--flip .mr-page { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    #market-radar .mr-band--flip .mr-flip { animation-duration: .01ms !important; }
+}
