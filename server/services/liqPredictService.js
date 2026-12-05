@@ -59,7 +59,13 @@ async function computeFor(symbol, now = Date.now()) {
     // subset al celei de baza, deci a doua interogare ar fi degeaba.
     const wide = liqStore.events(symbol, now - BASELINE_WINDOW_MS);
     const events = wide.filter(e => Number(e.ts) >= now - WINDOW_MS);
-    const oldestWide = wide.length ? Math.min(...wide.map(e => Number(e.ts))) : null;
+    // [b509] bucla, nu `Math.min(...lista)`: pe BTC fereastra are zeci de mii de lichidari si
+    // intinderea lor ca argumente depasea stiva → PREDICT pica la fiecare tick (2 min).
+    let oldestWide = null;
+    for (const e of wide) {
+        const t = Number(e.ts);
+        if (Number.isFinite(t) && (oldestWide === null || t < oldestWide)) oldestWide = t;
+    }
     const baseline = LP.buildBaseline(wide, now, oldestWide ? (now - oldestWide) / 3600000 : 0);
     const c = await ctx.getContext(symbol, now);
 

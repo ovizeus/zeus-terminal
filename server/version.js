@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.478',
-    build: 507,
+    version: '1.7.479',
+    build: 508,
     date: '2026-12-05',
     changelog: [
+        'b509 v1.7.479 - LIQ MAP PREDICT: pe BTC calculul cadea la fiecare 2 minute (prea multe lichidari citite dintr-odata depaseau stiva); acum le parcurge pe rand.',
         'b508 v1.7.478 - ZEUS GRID pas 1: pictograma noua langa AutoTrade (grila cu pretul care sare intre niveluri) si SIMULATORUL — testezi un grid pe preturile reale din ultimele 1/7/30/90 zile (neutral/long/short, trepte egale in $ sau in %, levier, SL/TP), vezi profitul din grid, comisioanele, ciclurile, drawdown-ul si pretul de lichidare estimat. Nu pune niciun ordin.',
         'b507 v1.7.477 - TOP 300: inapoi la banda care curge (varianta A), dar mutata de placa grafica, nu din JS → nu mai sacadeaza cand telefonul e ocupat; variantele B (pagini) si C (panou) scoase.',
         'b506 v1.7.476 - TOP 300 varianta C (panou de aeroport): fiecare loc se rasuceste pe verticala la urmatoarea moneda, unul dupa altul; B (pagini) ramane, butonul ⇄ din colt trece intre ele si alegerea ramane salvata.',
