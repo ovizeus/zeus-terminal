@@ -629,6 +629,24 @@
             .zl-trust { grid-template-columns: 1fr; gap: 18px }
         }
 
+        /* [b494] sectiuni cu imagine: text + captura alaturi (adaugate, nimic scos) */
+        .zl-ch-shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 56px; align-items: center }
+        .zl-ch-shot.zl-rev { grid-template-columns: minmax(280px, 360px) minmax(0, 1fr) }
+        .zl-ch-shot.zl-rev > .zl-shot { order: -1 }
+        .zl-ch.zl-ch-shot > .zl-txt:not(.zl-txt-wide) { display: block; max-width: none }
+        .zl-shot-full img { aspect-ratio: auto; object-fit: contain }
+        .zl-shot figcaption { font-size: 12.5px; color: #5f7487; text-align: center; padding: 8px 4px 2px; letter-spacing: .3px }
+        .zl-ch-hood { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); column-gap: 56px; align-items: start }
+        .zl-ch-hood > .zl-txt, .zl-ch-hood > .zl-also { grid-column: 1 / -1 }
+        .zl-ch-hood > .zl-spec { grid-template-columns: 1fr; margin-top: 8px }
+        .zl-ch-hood > .zl-shot { margin-top: 22px }
+        .zl-new-tag { display: inline-block; font: 700 11px/1 'Orbitron', sans-serif; letter-spacing: 2px; color: #04121e; background: var(--cyan); padding: 5px 8px; border-radius: 4px; margin-bottom: 12px }
+        @media (max-width: 860px) {
+            .zl-ch-shot, .zl-ch-shot.zl-rev, .zl-ch-hood { grid-template-columns: 1fr; gap: 24px }
+            .zl-ch-shot.zl-rev > .zl-shot { order: 0 }
+            .zl-ch-hood > .zl-shot { grid-column: 1 / -1 }
+        }
+
         /* „Your mind vs. the market": impulsul omului (stanga, sters, italic) → raspunsul lui Zeus (dreapta, clar) */
         .zl-mind-lead { font-size: 18px !important; color: #9fb2c4 !important; max-width: 640px }
         .zl-mind-list { list-style: none; padding: 0; margin: 26px 0 0; counter-reset: none }
@@ -1799,7 +1817,7 @@
                     </ol>
                 </section>
 
-                <section class="zl-ch" aria-labelledby="zl-news-h">
+                <section class="zl-ch zl-ch-shot" aria-labelledby="zl-news-h">
                     <div class="zl-txt">
                         <h3 id="zl-news-h">Stop guessing why it moved.</h3>
                         <p>Everyone has an opinion after the candle. Zeus has a measurement. Headlines from 25 outlets, from Bloomberg and the Financial Times to the Federal Reserve, the ECB and Binance's own listing announcements, and for every story, how Bitcoin, stocks, gold or oil actually moved fifteen minutes and one hour later.</p>
@@ -1809,9 +1827,10 @@
                             <li>AI briefing of the day, alerts in the app and on Telegram</li>
                         </ul>
                     </div>
+                    <figure class="zl-shot"><img src="/assets/landing/news.webp" width="840" height="1560" alt="Zeus Market News: headlines with the measured market reaction after each story, and the AI briefing" loading="lazy"></figure>
                 </section>
 
-                <section class="zl-ch" aria-labelledby="zl-mk-h">
+                <section class="zl-ch zl-ch-shot zl-rev" aria-labelledby="zl-mk-h">
                     <div class="zl-txt">
                         <h3 id="zl-mk-h">Bitcoin doesn't move alone.</h3>
                         <p>When Wall Street sneezes, crypto catches the cold, and most traders find out last. Zeus puts 135 traditional markets beside your chart, live: gold, oil, the S&amp;P 500, the Nasdaq, Nvidia, Tesla, the euro, each with its 30-day link to Bitcoin and a clear risk-on or risk-off read of the day.</p>
@@ -1821,9 +1840,10 @@
                             <li>Exchange hours at a glance: open or closed</li>
                         </ul>
                     </div>
+                    <figure class="zl-shot"><img src="/assets/landing/markets.webp" width="840" height="1560" alt="Zeus Global Markets: risk-on or risk-off, metals, energy and indices with their 30-day link to Bitcoin" loading="lazy"></figure>
                 </section>
 
-                <section class="zl-ch" aria-labelledby="zl-hood-h">
+                <section class="zl-ch zl-ch-hood" aria-labelledby="zl-hood-h">
                     <div class="zl-txt zl-txt-wide">
                         <h3 id="zl-hood-h">See the hand that moves the price.</h3>
                         <p class="zl-mind-lead">Candles show you what happened. Order flow shows you who did it, and where size is still waiting.</p>
@@ -1836,7 +1856,8 @@
                         <div><dt>Dynamic stop protection</dt><dd>Stops that follow the trade and lock in progress by rules, not by feel.</dd></div>
                         <div><dt>Risk rails</dt><dd>Exposure, leverage and daily loss limits, with a kill switch that closes everything.</dd></div>
                     </dl>
-                    <p class="zl-also">Also inside: ARES wallet supervision, OMEGA — an AI you can talk to about the market — Binance and Bybit with your own keys, a trade journal with post-mortems, and Telegram alerts. On Android, iPhone and desktop.</p>
+                    <figure class="zl-shot zl-shot-full"><img src="/assets/landing/ichnos-footprint.webp" width="840" height="1100" alt="ICHNOS footprint: sold and bought volume at every price, the point of control framed, delta under each candle" loading="lazy"><figcaption>ICHNOS footprint, as drawn in Zeus (illustration)</figcaption></figure>
+                <p class="zl-also">Also inside: ARES wallet supervision, OMEGA — an AI you can talk to about the market — Binance and Bybit with your own keys, a trade journal with post-mortems, and Telegram alerts. On Android, iPhone and desktop.</p>
                 </section>
 
                 <section class="zl-ch" aria-labelledby="zl-ml-h">
@@ -1881,6 +1902,22 @@
                         <div><dt>Explains every decision</dt><dd>A reason engine records why each trade was taken, so nothing is a mystery.</dd></div>
                         <div><dt>Capability score</dt><dd>One number from 0 to 100 for what it has really mastered, backed by its memory of every lesson.</dd></div>
                     </dl>
+                </section>
+
+                <section class="zl-ch zl-ch-shot" aria-labelledby="zl-new-h">
+                    <div class="zl-txt">
+                        <span class="zl-new-tag">NEW</span>
+                        <h3 id="zl-new-h">ARES Prime, and what else is new.</h3>
+                        <p>ARES has a new home: one screen with its wallet, its confidence, the last 24 hours and the three switches that matter: ARES on or off, permission to trade real money, and an emergency kill.</p>
+                        <ul class="zl-facts">
+                            <li><b>TERMINATOR win rate on the chart.</b> A box that tests the TERMINATOR signal on closed candles and shows how often it was actually right.</li>
+                            <li><b>Ask OMEGA.</b> One bar to ask the AI about the market, with Zeus's own data in front of it.</li>
+                            <li><b>AUTOTRENDLINE.</b> Trend lines drawn by themselves from real pivots.</li>
+                            <li><b>Safety per account.</b> If one account stops matching its exchange, only that account pauses new entries. Everyone else keeps going.</li>
+                            <li><b>A journal for every mode.</b> Demo, testnet and real trades are kept apart, so practice never mixes with money.</li>
+                        </ul>
+                    </div>
+                    <figure class="zl-shot zl-shot-full"><img src="/assets/landing/ares-prime.webp" width="840" height="1260" alt="ARES Prime: wallet, confidence, 24-hour result and the ARES, REAL and KILL switches on one screen" loading="lazy"></figure>
                 </section>
 
                 <section class="zl-ch" aria-labelledby="zl-all-h">

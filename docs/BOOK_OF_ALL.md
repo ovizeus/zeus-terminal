@@ -16007,3 +16007,13 @@ Operatorul (poza): „poti sa-l incadrezi in pagina bine?". Cauza: `#ares-meta-r
 
 ## 📱 2026-12-05 — b493: ARES pe tot ecranul (telefon)
 Operatorul: „ma refer la laterale... vreau sa se vada tot ecranul". Marginile laterale veneau din 3 straturi: `#ares-strip` margin 6px (aresUI.ts), `#ares-strip-panel` margin 6px (app.css:4645), padding 10px pe `#ares-panel.ap-skin`. In `aresPrime.css`, sub `@media (max-width: 700px)`: toate trei la 0, imaginea `width:100%`, fara colturi rotunjite; casetele de dedesubt `--ap-w: calc(100% - 16px)`. Peste 700px ramane incadrarea din b492. Verificat cu captura la 384 px in structura reala `.zpv-content > #ares-strip > #ares-strip-panel`. Revenire: tag `pre-b493`.
+
+## 🌐 2026-12-05 — pagina de prezentare: noutatile + imagini (doar ADAUGAT)
+Cerut de operator: „pagina web mai adauga noutatile... la ichnos poti pune ceva imagini pro" + „adaugi, nu scoti ce este". In `public/login.html` NU s-a scos nimic (verificat cu diff fata de `/root/bak-b488/login.html.pre-b494`: doar 3 taguri `<section>` au primit o clasa de asezare). Adaugat:
+- MARKET NEWS si GLOBAL MARKETS: capturile reale `news.webp` / `markets.webp` (erau pe server, nefolosite) langa text;
+- ICHNOS: `assets/landing/ichnos-footprint.webp` — ilustratie desenata cu ACELEASI culori/asezare ca `engine/ichnosChart.ts` (casute sold x bought, POC incadrat, Δ si Σ pe lumanare), cu eticheta „(illustration)";
+- sectiune noua „NEW — ARES Prime, and what else is new" cu `assets/landing/ares-prime.webp` (captura paginii ARES cu valori de proba) + TERMINATOR win rate, Ask OMEGA, AUTOTRENDLINE, siguranta pe cont (b488), jurnal pe moduri (b470). Gate.io NU e mentionat (neprobat pe bursa). Fara promisiuni de profit.
+Revenire: `cp /root/bak-b488/login.html.pre-b494 public/login.html` (sau tag `pre-b494`).
+
+## 🧠 2026-12-05 — Ring5: DECIS de operator „ramane cum zici tu"
+Recomandarea din raportul de 29 nov ramane: `RING5_INFLUENCE_APPLY` ramane aprins (aprins de el din 25 nov), **niciun prag de breakeven aplicat** (doar umbra), observare mai departe. Nimic schimbat in cod sau steaguri.
