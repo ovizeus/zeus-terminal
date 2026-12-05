@@ -334,6 +334,20 @@ export function GridBotPanel() {
     setRes(r)
   }
 
+  // [b512] (i): ce face simulatorul si prin ce difera de bot
+  function showSimInfo() {
+    void appConfirm({
+      title: 'What the simulator does',
+      tone: 'info',
+      confirmLabel: 'OK',
+      cancelLabel: 'Close',
+      body: 'Run simulation replays your grid on real past prices (the last 1, 7, 30 or 90 days) and shows in about a second what it would have earned or lost: grid profit, fees, open P&L, drawdown, time in range.\n\n' +
+        'It places no orders and keeps nothing running — there is nothing to stop. Change the settings and run it again as often as you like.\n\n' +
+        'Past results do not promise future ones: a range that worked last week can lose if the price leaves it.\n\n' +
+        'To run the grid for real time, use Start on DEMO below: the bot then trades virtual money on the server, even with your phone closed, until you stop it.',
+    })
+  }
+
   return (
     <div className="zg" id="zeus-grid">
       <header className="zg-head">
@@ -341,7 +355,10 @@ export function GridBotPanel() {
           <span className="zg-name">ZEUS GRID</span>
           <span className="zg-sym">{d.symbol}</span>
         </div>
-        <span className="zg-badge">Simulator</span>
+        <span className="zg-badge-wrap">
+          <span className="zg-badge">Simulator</span>
+          <button type="button" className="zg-info" aria-label="What the simulator does" onClick={showSimInfo}>i</button>
+        </span>
       </header>
       <p className="zg-lead">Test a grid on real past prices, then run it as a bot on DEMO. The simulator places no orders.</p>
 

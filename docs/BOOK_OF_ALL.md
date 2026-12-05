@@ -16166,3 +16166,10 @@ Operatorul: „ok fa livrarea 2 cu lacatele". Backup `/root/bak-b488/pre-b511/` 
 - Teste: server `b511-grid-locks` (10, cu motoarele REALE pe conturi fantoma); client `grid/__tests__/gridLock` (5), `AutoTradeGridLock` (2), `GridBotLive` (+1).
 - **Urmeaza livrarea 3:** treptele botului pe chart + notificari pe telefon.
 - Suita completa server inainte de publicare: 11.485 trecute, 0 picate (4 bucati); client 2576.
+
+## 💚 2026-12-05 — b512: (i) la simulator + dock verde cu lumina pe dedesubt
+
+Operatorul: „lasal asa … punei un (i) ce face simulatorul … toate pictogramele verzi … un efect din spate ca si cum ar trece pe dedesubt o lumina". **Simulatorul RAMANE** (decis de el; DEMO ruleaza inainte in timp, simulatorul arata trecutul in 1 s).
+- `GridBotPanel`: butonul **(i)** langa „Simulator" → dialog „What the simulator does" (test pe trecut, nu pune ordine si nu ruleaza nimic → n-ai ce opri; trecutul nu promite viitorul; botul real = Start on DEMO).
+- `styles/dockGlow.css` (nou, importat in App.tsx dupa watchlist3d): toate pictogramele dock-ului **verzi** `--zd-green #19e08a` (si cea deschisa, si OMEGA care avea culorile lui); **lumina** = un singur strat `#zeus-dock::before`, banda oblica verde-alba miscata doar cu `transform` (7 s, pauza la capat), **fara blur**; reaprinsa pe telefon cu `#id` + `!important`; oprita la `prefers-reduced-motion`. Pictogramele blocate de beta raman gri (intentionat).
+- Test: `GridSimInfo.test.tsx` (3). Backup `/root/bak-b488/pre-b512/`, tag `pre-b512`.

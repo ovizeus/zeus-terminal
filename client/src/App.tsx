@@ -29,6 +29,7 @@ import './styles/chartToolbar.css'
 import './styles/panels3d.css'
 import './styles/buttons3d.css'
 import './styles/watchlist3d.css'
+import './styles/dockGlow.css'
 
 export function App() {
   const theme = useUiStore((s) => s.theme)

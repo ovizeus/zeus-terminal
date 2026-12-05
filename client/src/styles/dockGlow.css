@@ -1,0 +1,65 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   [b512] DOCK: toate pictogramele VERZI + o lumina care trece pe DEDESUBT
+   (cerut de operator 2026-12-05). Lumina = UN singur strat (#zeus-dock::before)
+   miscat doar cu transform → ruleaza pe placa grafica, fara blur (lectia b507/ARES:
+   blur + animatii infinite = lag pe telefon). Pe telefon CSS-ul general opreste
+   animatiile cu `*` !important → o reaprindem aici cu #id + !important.
+   ════════════════════════════════════════════════════════════════════════════ */
+#zeus-dock {
+  --zd-green: #19e08a;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* pictogramele stau DEASUPRA luminii */
+#zeus-dock > span, #zeus-dock .zd-item { position: relative; z-index: 1; }
+
+/* lumina: o banda verde-alba, oblica, care trece de la stanga la dreapta sub taste */
+#zeus-dock::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 38%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg,
+    transparent 0%,
+    rgba(25, 224, 138, .05) 25%,
+    rgba(25, 224, 138, .16) 42%,
+    rgba(190, 255, 225, .26) 50%,
+    rgba(25, 224, 138, .16) 58%,
+    rgba(25, 224, 138, .05) 75%,
+    transparent 100%);
+  transform: translate3d(-110%, 0, 0) skewX(-14deg);
+  will-change: transform;
+  animation-name: zd-sweep !important;
+  animation-duration: 7s !important;
+  animation-timing-function: cubic-bezier(.45, 0, .25, 1) !important;
+  animation-iteration-count: infinite !important;
+  animation-play-state: running !important;
+}
+@keyframes zd-sweep {
+  0%   { transform: translate3d(-110%, 0, 0) skewX(-14deg); }
+  70%  { transform: translate3d(300%, 0, 0) skewX(-14deg); }
+  100% { transform: translate3d(300%, 0, 0) skewX(-14deg); }
+}
+
+/* TOATE pictogramele verzi — inclusiv cea deschisa si OMEGA (avea culorile lui) */
+#zeus-dock .zd-item .zd-icon svg,
+#zeus-dock .zd-item.active .zd-icon svg,
+#zeus-dock .zd-item[data-dock] .zd-icon svg {
+  color: var(--zd-green) !important;
+}
+#zeus-dock .zd-item[data-dock="omega"],
+#zeus-dock .zd-item[data-dock="omega"]:hover,
+#zeus-dock .zd-item[data-dock="omega"].active { color: var(--zd-green) !important; filter: none !important; }
+/* cea deschisa: acelasi verde, doar mai aprins */
+#zeus-dock .zd-item.active .zd-icon svg {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .75)) drop-shadow(0 0 6px rgba(25, 224, 138, .55)) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #zeus-dock::before { animation: none !important; display: none; }
+}

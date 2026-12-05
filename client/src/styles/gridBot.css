@@ -132,3 +132,9 @@
 #zeus-grid .zg-link { background: none; border: 0; color: var(--zg-mut); text-decoration: underline; cursor: pointer; padding: 4px; font: inherit; }
 /* [b511] Start cu lacat: inca apasabil (explica de ce), dar stins */
 #zeus-grid .zg-btn.zg-locked { filter: grayscale(.85) brightness(.75); }
+/* [b512] (i) langa „Simulator" */
+#zeus-grid .zg-badge-wrap { display: inline-flex; align-items: center; gap: 6px; }
+#zeus-grid .zg-info { width: 22px; height: 22px; border-radius: 50%; padding: 0; cursor: pointer;
+    font: italic 700 12px/1 Georgia, serif; color: var(--zg-c); background: rgba(0, 217, 255, .08);
+    border: 1px solid rgba(0, 217, 255, .35); display: inline-flex; align-items: center; justify-content: center; }
+#zeus-grid .zg-info:focus-visible { outline: 2px solid var(--zg-c); outline-offset: 2px; }
