@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.465',
-    build: 494,
+    version: '1.7.466',
+    build: 495,
     date: '2026-11-29',
     changelog: [
+        'b496 v1.7.466 - Binance HEDGE mode: ordinele refuzate cu -4061 (contul pe Hedge) se retrimit o data in forma corecta, iar modul contului se retine; inchiderea din 30 nov picase din cauza asta.',
         'b495 v1.7.465 - DRIFT: oprirea pe cont se ridica singura dupa 3 verificari curate; eticheta ENTRIES PAUSED + Resume entries in aplicatie (doar daca bursa si Zeus se potrivesc acum); reconcilierea lasa urma in alarma; jurnalul creierului scrie motivul real al refuzului. + pagina web: imagini si noutati.',
         'b493 v1.7.464 - ARES pe telefon: imaginea umple ecranul de la o margine la alta (scoase marginile laterale de 6+6+10 px); casetele de dedesubt pastreaza 8 px de margine. Pe ecrane late ramane incadrarea din b492.',
         'b492 v1.7.463 - ARES incadrat in pagina: randul STAGE/OBJECTIVES pe doua jumatati egale (ramasese pe 3 coloane cu a treia goala, obiectivele taiate „10,0…"); toate casetele au latimea imaginii; imaginea nu mai e mai inalta decat ecranul.',

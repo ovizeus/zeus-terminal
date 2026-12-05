@@ -186,7 +186,59 @@ function signParams(params, apiSecret) {
  * @param {object} creds - { apiKey, apiSecret, baseUrl }
  * @returns {Promise<object>} Binance response JSON
  */
+// ═══ [b496] Modul pozitiilor pe Binance: ONE-WAY sau HEDGE ═══
+// Zeus trimite ordinele in forma ONE-WAY (fara positionSide; inchiderile cu reduceOnly). Pe un cont pus pe
+// HEDGE din aplicatia Binance, Binance refuza ORICE astfel de ordin cu -4061 „Order's position side does not
+// match user's setting" — pe 30 nov o inchidere a picat de 4 ori asa. Aici, in singurul loc prin care trec toate
+// ordinele: la -4061 invatam modul contului si retrimitem O DATA in forma celuilalt mod; ordinele urmatoare
+// pleaca direct in forma invatata. Pe HEDGE: positionSide = pozitia atinsa, fara reduceOnly (pe HEDGE un SELL
+// cu positionSide=LONG poate doar micsora LONG-ul — siguranta lui reduceOnly ramane).
+const _ORDER_PATHS = new Set(['/fapi/v1/order', '/fapi/v1/algoOrder']);
+const _hedgeByKey = new Map(); // cheie API (nu se logheaza) -> true (HEDGE) | false (ONE-WAY)
+function _isClosingOrder(p) { return String(p.reduceOnly) === 'true' || String(p.closePosition) === 'true'; }
+function _positionSideOf(p) {
+  const side = String(p.side || '').toUpperCase();
+  if (side !== 'BUY' && side !== 'SELL') return null;
+  // o inchidere BUY atinge un SHORT; o deschidere BUY face un LONG
+  if (_isClosingOrder(p)) return side === 'BUY' ? 'SHORT' : 'LONG';
+  return side === 'BUY' ? 'LONG' : 'SHORT';
+}
+function _asHedge(p) {
+  if (p.positionSide) return p;
+  const ps = _positionSideOf(p);
+  if (!ps) return p;
+  const q = Object.assign({}, p, { positionSide: ps });
+  delete q.reduceOnly;
+  return q;
+}
+function _asOneWay(p) {
+  if (!p.positionSide) return p;
+  const q = Object.assign({}, p);
+  const closing = (q.side === 'BUY' && q.positionSide === 'SHORT') || (q.side === 'SELL' && q.positionSide === 'LONG');
+  delete q.positionSide;
+  if (closing && String(q.closePosition) !== 'true') q.reduceOnly = 'true';
+  return q;
+}
 async function sendSignedRequest(method, path, params = {}, creds = {}) {
+  if (method !== 'POST' || !_ORDER_PATHS.has(path) || !creds || !creds.apiKey) {
+    return _sendSignedRequestRaw(method, path, params, creds);
+  }
+  const key = creds.apiKey;
+  const first = _hedgeByKey.get(key) === true ? _asHedge(params) : params;
+  try {
+    return await _sendSignedRequestRaw(method, path, first, creds);
+  } catch (e) {
+    if (!e || Number(e.code) !== -4061 || !_positionSideOf(params)) throw e;
+    const sentHedge = !!first.positionSide;
+    const retry = sentHedge ? _asOneWay(first) : _asHedge(params);
+    if (retry === first) throw e;
+    _hedgeByKey.set(key, !sentHedge);
+    try { console.warn('[BINANCE] position mode learned: ' + (!sentHedge ? 'HEDGE' : 'ONE-WAY') + ' (uid=' + (creds.userId || '?') + ') — resending ' + (params.symbol || '') + ' once'); } catch (_) {}
+    return _sendSignedRequestRaw(method, path, retry, creds);
+  }
+}
+
+async function _sendSignedRequestRaw(method, path, params = {}, creds = {}) {
   if (!creds.apiKey || !creds.apiSecret) {
     throw new Error('Exchange credentials required — connect your API keys in Settings');
   }
