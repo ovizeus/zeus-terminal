@@ -47,6 +47,7 @@ import { AdaptivePanel } from '../dock/AdaptivePanel'
 import { FlowPanel } from '../dock/FlowPanel'
 import { QuantMonitorPanel } from '../dock/QuantMonitorPanel'
 import { LiqMapPanel } from '../dock/LiqMapPanel'
+import { GridBotPanel } from '../dock/GridBotPanel'
 import { MTFPanel } from '../dock/MTFPanel'
 import { TeacherDockPanel } from '../dock/TeacherDockPanel'
 import { SignalRegistryPanel } from '../dock/SignalRegistryPanel'
@@ -97,6 +98,7 @@ import { Footer } from './Footer'
 /** Map dock id → page view title (1:1 from old dock.js + pageview.js) */
 const DOCK_TITLES: Record<string, string> = {
   'autotrade': 'AutoTrade',
+  'grid': 'Zeus Grid',
   'manual-trade': 'Manual Trade',
   'dsl': 'DSL',
   'dsl-drive': 'DSL Drive',
@@ -629,6 +631,10 @@ export function PanelShell() {
         <div id="zeus-groups" className={dockActive ? 'zpv-open' : ''}>
           <div id="at-strip-panel" data-panel-id="autotrade" className={dockActive === 'autotrade' ? 'zpv-active-panel' : 'zpv-hidden-panel'}>
             <AutoTradePanel />
+          </div>
+          {/* [b508] ZEUS GRID — simulatorul */}
+          <div data-panel-id="grid" className={dockActive === 'grid' ? 'zpv-active-panel' : 'zpv-hidden-panel'}>
+            <GridBotPanel />
           </div>
           <div id="pt-strip-panel" data-panel-id="manual-trade" className={dockActive === 'manual-trade' ? 'zpv-active-panel' : 'zpv-hidden-panel'}>
             <ManualTradePanel />

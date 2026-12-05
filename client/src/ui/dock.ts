@@ -12,6 +12,8 @@ export var DOCK_ITEMS: any[] = [
   { id: 'autotrade',  label: 'AutoTrade',  group: 'trading',
     svg: '<path d="M12 2L2 7l10 5 10-5-10-5z" fill="currentColor" opacity=".12"/><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7" r="1.2" fill="currentColor" opacity=".5"/>' },
 
+  // [b508] ZEUS GRID — oglinda pentru dock-ul vechi (React-ul e in ZeusDock.tsx)
+  { id: 'grid', label: 'Zeus Grid', group: 'trading', svg: '<rect x="3" y="3" width="18" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><path d="M5.5 7h13M5.5 10.3h13M5.5 13.7h13M5.5 17h13" stroke="currentColor" stroke-width="1" stroke-dasharray="1.6 1.4" opacity=".6"/><polyline points="5.5,13.7 8.6,7 11.7,13.7 14.8,10.3 18.5,17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' },
   { id: 'manual-trade', label: 'Manual Trade', group: 'trading',
     svg: '<rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor" opacity=".08"/><path d="M8 16V11l4-5 4 5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="8" r="1.5" fill="currentColor" opacity=".45"/>' },
 
@@ -99,7 +101,7 @@ export var DOCK_GROUPS: any[] = ['trading', 'review', 'intel', 'expand'];
 
 // ── ENABLED DOCK IDS (modules with page view wired) ──────────
 // Add ids here as each module gets its dedicated page view
-export var DOCK_ENABLED: any[] = ['autotrade', 'manual-trade', 'dsl', 'dsl-drive', 'omega', 'multi-exchange', 'ares', 'postmortem', 'pnllab', 'aria', 'nova', 'adaptive', 'flow', 'mtf', 'teacher', 'sigreg', 'liquidations', 'market-metrics', 'activity', 'aub'];
+export var DOCK_ENABLED: any[] = ['autotrade', 'grid', 'manual-trade', 'dsl', 'dsl-drive', 'omega', 'multi-exchange', 'ares', 'postmortem', 'pnllab', 'aria', 'nova', 'adaptive', 'flow', 'mtf', 'teacher', 'sigreg', 'liquidations', 'market-metrics', 'activity', 'aub'];
 
 // ── Z-glyph "Coming Soon" toast (UI-POLISH-1 2026-05-13) ──────
 // Operator-approved dedicated brand-aligned overlay (NU emoji).

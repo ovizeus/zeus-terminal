@@ -46,6 +46,23 @@ const DOCK_ITEMS: DockItem[] = [
         <path d="M13 3L6 13h5l-1 8 7-10h-5l1-8z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </>
     ) },
+  // [b508] ZEUS GRID — langa AT, cum a cerut operatorul („nu vreau fulger, ceva sa simbolizeze gridul"):
+  // patru niveluri de grila (punctate) si pretul care sare intre ele, cu un punct la fiecare atingere.
+  { id: 'grid', label: 'Zeus Grid', group: 'trading',
+    icon: (
+      <>
+        <rect x="3" y="3" width="18" height="18" rx="2.5" fill="currentColor" opacity=".06" />
+        <rect x="3" y="3" width="18" height="18" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.3" opacity=".5" />
+        <line x1="5.5" y1="7" x2="18.5" y2="7" stroke="currentColor" strokeWidth="1" strokeDasharray="1.6 1.4" opacity=".6" />
+        <line x1="5.5" y1="10.3" x2="18.5" y2="10.3" stroke="currentColor" strokeWidth="1" strokeDasharray="1.6 1.4" opacity=".6" />
+        <line x1="5.5" y1="13.7" x2="18.5" y2="13.7" stroke="currentColor" strokeWidth="1" strokeDasharray="1.6 1.4" opacity=".6" />
+        <line x1="5.5" y1="17" x2="18.5" y2="17" stroke="currentColor" strokeWidth="1" strokeDasharray="1.6 1.4" opacity=".6" />
+        <polyline points="5.5,13.7 8.6,7 11.7,13.7 14.8,10.3 18.5,17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="8.6" cy="7" r="1.25" fill="currentColor" />
+        <circle cx="11.7" cy="13.7" r="1.25" fill="currentColor" />
+        <circle cx="14.8" cy="10.3" r="1.25" fill="currentColor" />
+      </>
+    ) },
   { id: 'manual-trade', label: 'Manual Trade', group: 'trading',
     icon: (
       <>

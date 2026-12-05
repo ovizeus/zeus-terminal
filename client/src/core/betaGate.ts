@@ -31,6 +31,7 @@ export function accessLevelFrom(me: { role?: unknown; accessLevel?: unknown } | 
 // Pictogramele din dock care tin de activitate.
 const LOCKED_DOCK: Record<string, string> = {
     'autotrade': 'AutoTrade',
+    'grid': 'Zeus Grid',
     'manual-trade': 'Manual Trade',
     'dsl': 'DSL',
     'dsl-drive': 'DSL Drive',
@@ -71,6 +72,7 @@ export function lockedLabel(id: string): string {
 // le-ar refuza oricum (aplicatia veche le cere in bucla). Contine numai zone
 // de activitate; tot ce nu e aici merge la server, care hotaraste.
 const LOCKED_API: Array<[string, string]> = [
+    ['/api/grid/', 'Zeus Grid'], // [b508]
     ['/api/at/', 'AutoTrade'], ['/api/tc/', 'AutoTrade'], ['/api/panic', 'AutoTrade'],
     ['/api/order/', 'Trading'], ['/api/positions', 'Trading'], ['/api/balance', 'Trading'],
     ['/api/openOrders', 'Trading'], ['/api/leverage', 'Trading'], ['/api/manual/', 'Trading'],

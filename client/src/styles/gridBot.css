@@ -1,0 +1,95 @@
+/* ══ [b508] ZEUS GRID — panoul simulatorului. Prefix zg-. Stilul Zeus: fundal adanc, cyan,
+   butoane in relief (3D ca b498/b499), campuri adancite. #zeus-grid castiga peste main.css. ══ */
+#zeus-grid { --zg-c: #00d9ff; --zg-up: #3ddc84; --zg-dn: #ff5a6e; --zg-mut: #7f93ad; --zg-line: rgba(120, 180, 255, .14);
+    padding: 10px 10px 18px; color: #dce8f5; font-size: 12px; max-width: 720px; margin: 0 auto; }
+#zeus-grid .zg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#zeus-grid .zg-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+#zeus-grid .zg-name { font: 800 15px/1.1 'Orbitron', system-ui, sans-serif; letter-spacing: .06em; color: #fff;
+    text-shadow: 0 0 12px rgba(0, 217, 255, .35); }
+#zeus-grid .zg-sym { color: var(--zg-c); font-weight: 700; font-size: 12px; }
+#zeus-grid .zg-badge { font-size: 10px; font-weight: 700; color: var(--zg-c); padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(0, 217, 255, .35); background: rgba(0, 217, 255, .08); }
+#zeus-grid .zg-lead { margin: 6px 0 10px; color: var(--zg-mut); line-height: 1.45; }
+
+#zeus-grid .zg-form { display: flex; flex-direction: column; gap: 9px; padding: 10px; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(0, 0, 0, .15)); border: 1px solid var(--zg-line);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 6px 18px rgba(0, 0, 0, .35); }
+#zeus-grid .zg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#zeus-grid .zg-row-l, #zeus-grid .zg-field-l { color: var(--zg-mut); font-size: 11px; }
+#zeus-grid .zg-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#zeus-grid .zg-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#zeus-grid .zg-field-in { display: flex; align-items: center; height: 34px; border-radius: 8px; padding: 0 9px;
+    background: #050a13; border: 1px solid rgba(120, 180, 255, .16);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .04); }
+#zeus-grid .zg-field-in:focus-within { border-color: rgba(0, 217, 255, .55); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), 0 0 0 2px rgba(0, 217, 255, .15); }
+#zeus-grid .zg-field-in input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #fff;
+    font: 600 13px/1 inherit; font-variant-numeric: tabular-nums; padding: 0; }
+#zeus-grid .zg-field-in input::placeholder { color: #44566e; font-weight: 400; }
+#zeus-grid .zg-field-in em { font-style: normal; color: var(--zg-mut); font-size: 10px; margin-left: 6px; }
+
+#zeus-grid .zg-seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9px; background: #050a13;
+    border: 1px solid rgba(120, 180, 255, .14); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6); }
+#zeus-grid .zg-field .zg-seg { height: 34px; box-sizing: border-box; }
+#zeus-grid .zg-field .zg-seg button { flex: 1; }
+#zeus-grid .zg-seg button { min-width: 0; padding: 5px 10px; border-radius: 7px; border: 0; cursor: pointer;
+    color: var(--zg-mut); background: transparent; font: 700 11px/1 inherit; white-space: nowrap; }
+#zeus-grid .zg-seg button.act { color: #001018; background: linear-gradient(180deg, #5ff0ff, #00b8dd);
+    box-shadow: 0 2px 0 #006a80, 0 0 10px rgba(0, 217, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .5); }
+
+#zeus-grid .zg-step { font-size: 11px; color: #a9c7e4; padding: 7px 9px; border-radius: 8px;
+    background: rgba(0, 217, 255, .06); border: 1px dashed rgba(0, 217, 255, .25); }
+#zeus-grid .zg-step.bad { color: #ffb3bd; background: rgba(255, 90, 110, .07); border-color: rgba(255, 90, 110, .35); }
+#zeus-grid .zg-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+#zeus-grid .zg-btn { height: 40px; border-radius: 10px; cursor: pointer; font: 800 12px/1 inherit; letter-spacing: .02em;
+    border: 1px solid rgba(120, 180, 255, .22); color: #cfe3f7;
+    background: linear-gradient(180deg, #16243a, #0a1322);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 3px 0 #02060d, 0 6px 14px rgba(0, 0, 0, .4); }
+#zeus-grid .zg-btn-go { color: #001018; border-color: #00c6ea; background: linear-gradient(180deg, #6ff3ff, #00b4da);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 3px 0 #00627a, 0 0 18px rgba(0, 217, 255, .3); }
+#zeus-grid .zg-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .45), 0 1px 0 #02060d; }
+#zeus-grid .zg-btn:disabled { opacity: .55; cursor: default; }
+#zeus-grid .zg-err { color: #ffb3bd; background: rgba(255, 90, 110, .08); border: 1px solid rgba(255, 90, 110, .3);
+    border-radius: 8px; padding: 8px 9px; line-height: 1.4; }
+
+#zeus-grid .zg-res { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+#zeus-grid .zg-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 12px;
+    border-radius: 12px; border: 1px solid var(--zg-line); background: linear-gradient(135deg, rgba(61, 220, 132, .12), rgba(0, 0, 0, .2));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 6px 18px rgba(0, 0, 0, .35); }
+#zeus-grid .zg-hero.dn { background: linear-gradient(135deg, rgba(255, 90, 110, .13), rgba(0, 0, 0, .2)); }
+#zeus-grid .zg-hero-l { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#zeus-grid .zg-hero-k { color: var(--zg-mut); font-size: 11px; }
+#zeus-grid .zg-hero strong { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--zg-up); }
+#zeus-grid .zg-hero.dn strong { color: var(--zg-dn); }
+#zeus-grid .zg-hero-r { text-align: right; display: flex; flex-direction: column; gap: 3px; }
+#zeus-grid .zg-hero-r b { font-size: 15px; color: #fff; font-variant-numeric: tabular-nums; }
+#zeus-grid .zg-hero-r span { color: var(--zg-mut); font-size: 10px; }
+#zeus-grid .zg-status { font-size: 11px; color: #a9c7e4; }
+#zeus-grid .zg-status.bad { color: var(--zg-dn); font-weight: 700; }
+#zeus-grid .zg-cells { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#zeus-grid .zg-cell { display: flex; flex-direction: column; gap: 3px; padding: 8px 9px; border-radius: 9px;
+    background: rgba(255, 255, 255, .03); border: 1px solid var(--zg-line); }
+#zeus-grid .zg-cell span { color: var(--zg-mut); font-size: 10px; }
+#zeus-grid .zg-cell b { font-size: 13px; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#zeus-grid .zg-cell b.up { color: var(--zg-up); }
+#zeus-grid .zg-cell b.dn { color: var(--zg-dn); }
+@media (min-width: 560px) { #zeus-grid .zg-cells { grid-template-columns: repeat(4, 1fr); } }
+
+#zeus-grid .zg-chart-wrap { padding: 8px; border-radius: 12px; border: 1px solid var(--zg-line); background: #040912; }
+#zeus-grid .zg-chart { display: block; width: 100%; height: 150px; }
+#zeus-grid .zg-chart.zg-eq { height: 60px; margin-top: 6px; }
+#zeus-grid .zg-lv { stroke: rgba(0, 217, 255, .5); stroke-width: .6; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+#zeus-grid .zg-lv-edge { stroke: #00d9ff; stroke-dasharray: none; stroke-width: 1.2; }
+#zeus-grid .zg-price { fill: none; stroke: #ffd36b; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+#zeus-grid .zg-eqline { fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+#zeus-grid .zg-eqline.up { stroke: var(--zg-up); }
+#zeus-grid .zg-eqline.dn { stroke: var(--zg-dn); }
+#zeus-grid .zg-chart-cap { display: flex; gap: 12px; color: var(--zg-mut); font-size: 10px; margin-top: 4px; }
+#zeus-grid .zg-key { display: inline-block; width: 10px; height: 2px; margin-right: 5px; vertical-align: middle; border-radius: 1px; }
+#zeus-grid .zg-key-p { background: #ffd36b; }
+#zeus-grid .zg-key-l { background: #00d9ff; }
+#zeus-grid .zg-key-up { background: var(--zg-up); }
+#zeus-grid .zg-key-dn { background: var(--zg-dn); }
+#zeus-grid .zg-foot { margin: 2px 0 0; color: #5f7590; font-size: 10px; line-height: 1.45; }
+#zeus-grid .zg-next { margin-top: 12px; padding: 9px 10px; border-radius: 10px; font-size: 11px; line-height: 1.45; color: #a9c7e4;
+    border: 1px solid rgba(255, 211, 107, .25); background: rgba(255, 211, 107, .05); }
+#zeus-grid .zg-next b { color: #ffd36b; }

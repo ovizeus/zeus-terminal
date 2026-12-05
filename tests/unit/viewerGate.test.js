@@ -196,6 +196,7 @@ function inventory() {
         twoFactor: '/api/2fa', // [2026-11-27] 2FA cu aplicatie de autentificare
         passkeys: '/api/passkeys', // [2026-11-28] passkey-urile contului
         inbox: '/api/inbox', // [2026-12-04] b471 plicul de mesaje
+        grid: '/api/grid', // [b508] ZEUS GRID — interzis viewerilor
     };
     const out = [];
     const RE = /\.(get|post|put|delete|patch)\(\s*'([^']+)'/g;
@@ -245,7 +246,9 @@ describe('⛔ inventarul rutelor — nimic nu devine vizibil viewerilor din gres
             // [2026-11-27] 2FA — siguranta contului: status/setup/confirm/disable permise viewerilor
             '/api/2fa',
             // [2026-11-28] passkey-urile contului — tot siguranta contului
-            '/api/passkeys'];
+            '/api/passkeys',
+            // [b508] ZEUS GRID — simulatorul; INTERZIS viewerilor
+            '/api/grid'];
         for (const u of used) expect(known).toContain(u);
     });
 

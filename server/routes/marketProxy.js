@@ -288,3 +288,12 @@ module.exports._klinesCacheKeyParams = _klinesCacheKeyParams;
 module.exports._klinesTtl = _klinesTtl;
 module.exports.FUTURES_BASE = FUTURES_BASE;
 module.exports.ORDERBOOK_MAX_SYMBOLS = ORDERBOOK_MAX_SYMBOLS;
+// [b508] ZEUS GRID — simulatorul ia istoricul prin ACELASI drum ca chartul (aceeasi cheie de cache,
+// aceeasi poarta cu greutate la Binance). Ferestrele cu endTime sunt inchise → cache 1 h, impartit.
+module.exports.fetchKlines = async function fetchKlines(symbol, interval, lim, endTime) {
+    const l = Math.min(Math.max(parseInt(lim, 10) || 500, 1), 1500);
+    const url = _buildKlinesUrl(symbol, interval, l, endTime);
+    const key = _cacheKey('klines', _klinesCacheKeyParams(symbol, interval, l, endTime));
+    const r = await _proxyFetch(url, key, _klinesTtl(l, endTime), l <= 2 ? 1 : 5);
+    return r.data;
+};

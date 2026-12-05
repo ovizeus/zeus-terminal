@@ -76,6 +76,7 @@ const FEATURES = [
     ['/api/user/telegram', 'alerts'],
     ['/api/leaderboard', 'leaderboard'], ['/api/profile/', 'leaderboard'],
     ['/api/byoi', 'byoi'],
+    ['/api/grid', 'grid'], // [b508] ZEUS GRID — simulatorul si (mai tarziu) botul: doar echipa, in beta
 ];
 
 const MESSAGE = 'Zeus Terminal is in beta. This feature opens at public launch — for now it is available to the Zeus team only.';

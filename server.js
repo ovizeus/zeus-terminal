@@ -1362,6 +1362,8 @@ app.use('/api/2fa', require('./server/routes/twoFactor'));
 app.use('/api/passkeys', require('./server/routes/passkeys'));
 // [2026-11-06] Build Your Own Indicator — paid bespoke indicator orders.
 app.use('/api/byoi', require('./server/routes/byoi'));
+// [b508] ZEUS GRID — simulatorul (nu pune ordine); viewerii BETA nu au acces
+app.use('/api/grid', require('./server/routes/grid'));
 
 // ─── Health Routes (Tasks 54-56: feed / locks / recovery) ───
 const healthRoutes = require('./server/routes/health');
