@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.497',
-    build: 526,
+    version: '1.7.498',
+    build: 527,
     date: '2026-12-06',
     changelog: [
+        'b528 v1.7.498 - OMEGA: bilele albe de pe inelele Reactorului merg de ~3 ori mai incet, ca sa nu mai sacadeze.',
         'b527 v1.7.497 - OMEGA: cand atingi bara Ask OMEGA se deschide chatul imediat, cu cursorul deja in caseta de scris.',
         'b526 v1.7.496 - OMEGA: Reactorul Ω fara BTC/ETH pe orbita (doar Ω si inelele) si mai usor pe telefon.',
         'b525 v1.7.495 - OMEGA: orbul nou = Reactorul Ω 3D (Ω auriu, 5 inele in culoarea starii, BTC/ETH pe orbita verde/rosu, val de lumina la fiecare gand). Orbul vechi ramane rezerva.',

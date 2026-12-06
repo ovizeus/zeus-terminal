@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { omegaOutline, ringOpacity, THREE_SRC } from '../omegaReactor'
+import { omegaOutline, ringOpacity, beadSpeed, THREE_SRC } from '../omegaReactor'
 
 describe('reactor — partile pure', () => {
   it('conturul Ω e inchis, fara NaN si simetric fata de axa verticala', () => {
@@ -32,6 +32,11 @@ describe('reactor — partile pure', () => {
       expect(hi).toBeGreaterThan(lo)
       expect(lo).toBeGreaterThanOrEqual(0.12); expect(hi).toBeLessThanOrEqual(0.95)
     }
+  })
+  it('[b528] bilele albe merg incet (sacadau): sub 0,4 rad/s, toate', () => {
+    for (let i = 0; i < 5; i++) { expect(beadSpeed(i)).toBeGreaterThan(0.1); expect(beadSpeed(i)).toBeLessThan(0.4) }
+    const src = readFileSync(join(__dirname, '../omegaReactor.ts'), 'utf8')
+    expect(src).toMatch(/const a = t \* beadSpeed\(i\) \+ R\.phase/)
   })
   it('foloseste three.js-ul deja servit (robotul), nu o dependinta noua', () => {
     expect(THREE_SRC).toBe('/assets/landing/three-r128.min.js')

@@ -19,6 +19,10 @@ export function ringOpacity(intensity: number, i: number, t: number): number {
   return Math.max(0.12, Math.min(0.95, base + breathe))
 }
 
+/** [b528] Viteza proprie a bilei albe de pe inelul i (rad/s). Era 0,7–1,2 + rotirea inelului → sareau
+ *  vizibil de la un cadru la altul pe telefon („sacadeaza”); acum ~3× mai incet. */
+export function beadSpeed(i: number): number { return 0.15 + i * 0.03 }
+
 /** Conturul lui Ω (puncte [x,y], inchis, simetric): arc gros + doua picioare in afara. */
 export function omegaOutline(): Array<[number, number]> {
   const cy = 0.2, Ro = 1.2, Ri = 0.84
@@ -121,7 +125,7 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
     const bead = new T.Mesh(new T.SphereGeometry(0.055, 8, 8), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }))
     g.add(bead)
     scene.add(g)
-    rings.push({ g, ring, m, r, speed: (i % 2 ? -1 : 1) * (0.18 + i * 0.05), phase: i * 1.7 })
+    rings.push({ g, ring, m, r, speed: (i % 2 ? -1 : 1) * (0.06 + i * 0.02), phase: i * 1.7 })
     beads.push(bead)
   }
 
@@ -155,7 +159,7 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
       const R = rings[i]
       R.g.rotation.z += R.speed * dt
       R.m.opacity = ringOpacity(intensity, i, t)
-      const a = t * (0.7 + i * 0.13) + R.phase
+      const a = t * beadSpeed(i) + R.phase
       beads[i].position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0)
     }
     stars.rotation.y += dt * 0.02
