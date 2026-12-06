@@ -114,6 +114,7 @@ function haltAll(uid, reason = 'kill_switch', now = Date.now()) {
             const state = JSON.parse(row.state_json);
             state.stopped = reason;
             S.stop.run(reason, JSON.stringify(state), row.last_price, now, now, row.id);
+            require('./gridNotify').stopped(row, reason, row.last_price, now);
             n++;
         } catch (err) { _log('error', `halt bot ${row.id}: ${err && err.message}`); }
     }
@@ -191,14 +192,20 @@ function _advance(row, candles, closedUpTo, now) {
         lastTs = t;
         if (state.stopped) break;
     }
-    if (lastTs === row.last_ts && events.length === 0) return row;
+    // [b515] iesirea din interval / revenirea → telefon (o data pe schimbare)
+    const gn = require('./gridNotify');
+    const oorChanged = !state.stopped && lastTs !== row.last_ts && gn.range(row, state, JSON.parse(row.params_json), last, now);
+    if (lastTs === row.last_ts && events.length === 0 && !oorChanged) return row;
     const write = db.transaction(() => {
         for (const e of events) S.fill.run(row.id, row.user_id, e.ts, e.kind, e.grid ?? null, e.action ?? null, e.price, e.qty ?? null, e.pnl ?? null, e.fee ?? null);
         if (state.stopped) S.stop.run(state.stopped, JSON.stringify(state), last, now, now, row.id);
         else S.save.run(JSON.stringify(state), lastTs, last, now, row.id);
     });
     write();
-    if (state.stopped) _log('warn', `bot ${row.id} uid=${row.user_id} stopped: ${state.stopped} @${last}`);
+    if (state.stopped) {
+        _log('warn', `bot ${row.id} uid=${row.user_id} stopped: ${state.stopped} @${last}`);
+        gn.stopped(row, state.stopped, last, now);
+    }
     return S.byId.get(row.id);
 }
 

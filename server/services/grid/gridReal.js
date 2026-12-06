@@ -350,12 +350,15 @@ async function _tickRunning(row, now) {
             _stopRow(row, state, 'closed_on_exchange', mark, 0, now);
             _log('warn', `bot ${row.id} uid=${row.user_id} ${row.symbol}: position closed on the exchange — grid stopped`);
             _notify(row, 'closed_on_exchange');
+            require('./gridNotify').stopped(row, 'closed_on_exchange', mark, now);
             return;
         }
     } else {
         state.exch.gone = 0;
     }
 
+    // [b515] iesirea din interval / revenirea → telefon
+    require('./gridNotify').range(row, state, JSON.parse(row.params_json), _mark(row.symbol, last), now);
     await _placeMissing(row, state, c, f);
     S.save.run(JSON.stringify(state), now, last, now, row.id);
 }
@@ -455,6 +458,7 @@ async function stop(uid, row, mode, reason, now = Date.now()) {
             _stopRow(fresh, state, reason || 'manual_cancel', price, holding ? 1 : 0, now);
         }
         _log('info', `stop REAL bot ${row.id} uid=${uid} ${row.symbol} ${mode} (${reason || mode})`);
+        if (reason) require('./gridNotify').stopped(fresh, reason, price, now); // kill switch etc. (nu oprirea din panou)
         return { ok: true };
     });
     if (r && r.busy) return _fail(409, 'The grid is busy with Binance right now — try again in a few seconds.');

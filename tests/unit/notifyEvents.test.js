@@ -26,7 +26,7 @@ beforeEach(() => {
 afterAll(() => { try { db.close(); } catch (_) {} try { fs.rmSync(DIR, { recursive: true, force: true }); } catch (_) {} });
 
 test('implicit totul pornit; alegerile se salveaza si se citesc', () => {
-    expect(NE.getPrefs(1)).toEqual({ support: true, price: true, atEntry: true, atExit: true, safety: true });
+    expect(NE.getPrefs(1)).toEqual({ support: true, price: true, atEntry: true, atExit: true, safety: true, grid: true }); // [b515] + Zeus Grid
     expect(NE.setPrefs(1, { atEntry: false, price: 'nu' })).toMatchObject({ atEntry: false, price: true });
     expect(NE.getPrefs(1).atEntry).toBe(false);
 });

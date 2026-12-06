@@ -11,6 +11,7 @@ import { _dslTrimAll, startDSLIntervals } from '../trading/dsl'
 import { calcGlobalExpectancy } from '../engine/perfStore'
 import { openPageView } from '../ui/pageview'
 import { initZeusDock } from '../ui/dock'
+import { startGridChartLines } from '../grid/gridChartLines'
 import { DEV } from '../utils/dev'
 import { runAutoTradeCheck , atLog } from '../trading/autotrade'
 import { useATStore } from '../stores/atStore'
@@ -113,6 +114,8 @@ export function _startExtras(): void {
   w.Intervals.set('multiscan', () => { if (AT.enabled && el('atMultiSym')?.checked !== false) w.runMultiSymbolScan() }, 60000)
   w.Intervals.set('bbSave', () => { if (typeof w._aubSaveBB === 'function') w._aubSaveBB() }, 30000)
   atLog('info', '[INIT] Extras module online')
+  // [b515] treptele lui Zeus Grid pe chart (doar cand un grid ruleaza pe moneda chartului)
+  try { startGridChartLines() } catch (_) { /* */ }
   // [MIGRATION-F5 C6] Polling retired from main path.
   // Previously 30s always-on. Now 120s fallback, skipped while /ws/sync
   // is OPEN — server's `positions.changed` broadcast + positionsRealtime

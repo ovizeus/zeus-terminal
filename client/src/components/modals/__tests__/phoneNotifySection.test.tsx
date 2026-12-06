@@ -6,10 +6,10 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { PhoneNotifySection } from '../PhoneNotifySection'
 
 afterEach(() => vi.unstubAllGlobals())
-const PREFS = { support: true, price: true, atEntry: true, atExit: true, safety: true }
+const PREFS = { support: true, price: true, atEntry: true, atExit: true, safety: true, grid: true }
 
 describe('Phone notifications', () => {
-  it('arata cele 5 casute cu starea de pe server; o bifa se salveaza imediat (POST cu CSRF)', async () => {
+  it('arata cele 6 casute cu starea de pe server (b515: + Zeus Grid); o bifa se salveaza imediat (POST cu CSRF)', async () => {
     const calls: any[] = []
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: any) => {
       calls.push({ url, init })
@@ -19,7 +19,8 @@ describe('Phone notifications', () => {
     const { container } = render(<PhoneNotifySection />)
     await act(async () => { await new Promise((r) => setTimeout(r, 0)) })
     const boxes = container.querySelectorAll('input[type="checkbox"]')
-    expect(boxes).toHaveLength(5)
+    expect(boxes).toHaveLength(6)
+    expect(screen.getByText(/Zeus Grid/)).toBeTruthy()
     expect(screen.getByText(/Auto-trade entries/)).toBeTruthy()
     expect(screen.getByText(/Big price moves/)).toBeTruthy()
     const entry = container.querySelector('input[data-notify-key="atEntry"]') as HTMLInputElement

@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.484',
-    build: 513,
+    version: '1.7.485',
+    build: 514,
     date: '2026-12-05',
     changelog: [
+        'b515 v1.7.485 - Zeus Grid: treptele botului pe chart (cumparari verde, vanzari rosu, interval, SL/TP) si notificari pe telefon (oprire, iesire din interval, revenire) — bifa Zeus Grid in Alerts.',
         'b514 v1.7.484 - Zeus Grid pe bursa: TESTNET gata (ordine reale pe Binance, STOP pe bursa, oprire cu inchidere sau cu pozitia pastrata, kill switch). LIVE construit si oprit pana il aprinde operatorul (GRID_LIVE_ENABLED). Manual Trade blocat pe moneda grid-ului pe bursa.',
         'b513 v1.7.483 - Lumina din dock, curcubeul BYOI si robotul de pe pagina de pornire se misca acum si pe telefoanele cu „reduce motion" pornit. Zeus Grid: lacat pe Start si cand ARES e pornit.',
         'b512 v1.7.482 - Zeus Grid: butonul (i) langa Simulator explica ce face simulatorul. Dock: toate pictogramele verzi si o lumina care trece pe sub taste.',

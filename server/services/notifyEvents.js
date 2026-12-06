@@ -14,10 +14,10 @@
 
 const _db = () => require('./database').db;
 
-const KINDS = ['support', 'price', 'atEntry', 'atExit', 'safety'];
+const KINDS = ['support', 'price', 'atEntry', 'atExit', 'safety', 'grid']; // [b515] grid = Zeus Grid
 // [2026-11-27] alertele Sentinel (doar adminilor): MEREU pornite, fara casuta — un atac nu se stinge din greseala
 const ALWAYS_ON = ['security'];
-const DEFAULT_PREFS = Object.freeze({ support: true, price: true, atEntry: true, atExit: true, safety: true });
+const DEFAULT_PREFS = Object.freeze({ support: true, price: true, atEntry: true, atExit: true, safety: true, grid: true });
 const BUCKET_MS = 15 * 60_000;
 const SHOW_FOR_MS = 60 * 60_000;      // un eveniment ramane pe telefon cel mult o ora
 const RETAIN_MS = 24 * 3600_000;
@@ -32,6 +32,7 @@ const TITLES = {
     safety: (n) => n > 1 ? `Safety: ${n} alerts` : 'Safety alert',
     price: (n) => n > 1 ? `Big price moves (${n})` : 'Big price move',
     security: (n) => n > 1 ? `Security: ${n} alerts` : 'Security alert',
+    grid: (n) => n > 1 ? `Zeus Grid: ${n} updates` : 'Zeus Grid',
 };
 
 // ── alegerile contului ─────────────────────────────────────────────────────

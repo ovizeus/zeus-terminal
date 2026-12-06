@@ -3,13 +3,14 @@
 // si cu aplicatia inchisa, deci alegerea trebuie sa fie acolo).
 import { useEffect, useState } from 'react'
 
-type Prefs = { support: boolean; price: boolean; atEntry: boolean; atExit: boolean; safety: boolean }
+type Prefs = { support: boolean; price: boolean; atEntry: boolean; atExit: boolean; safety: boolean; grid: boolean }
 const ROWS: Array<{ key: keyof Prefs; label: string; hint: string }> = [
   { key: 'support', label: 'Support & admin messages', hint: 'Replies from support; for admins, new messages and accounts to approve' },
   { key: 'atEntry', label: 'Auto-trade entries', hint: 'When auto-trade opens a position' },
   { key: 'atExit', label: 'Auto-trade exits', hint: 'When auto-trade closes a position, with the P&L' },
   { key: 'price', label: 'Big price moves', hint: 'BTC, ETH, SOL, BNB, XRP, DOGE, LINK move 3% or more within an hour (once per 3 h per coin)' },
   { key: 'safety', label: 'Safety alerts', hint: 'Kill switch, a position without stop loss, a failed emergency close' },
+  { key: 'grid', label: 'Zeus Grid', hint: 'When a grid bot stops (stop-loss, take-profit, liquidation, kill switch, position closed on Binance) or the price leaves / comes back into its range' },
 ]
 
 export function PhoneNotifySection() {
