@@ -16371,3 +16371,5 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - `TalkWithMe autoFocus`: cursorul intră în caseta chatului printr-un `useLayoutEffect`, încă în aceeași atingere, ca telefonul să lase tastatura deschisă.
 - Butonul rotund și rândul „OPEN CHAT” merg ca înainte.
 - Test `omegaAskOpens` (3). Revenire: tag `pre-b527`.
+
+- **b528 (2026-12-06):** bilele albe sacadau → `beadSpeed(i)` = 0,15–0,27 rad/s (era 0,7–1,2), iar rotirea inelelor e și ea mai lentă. Operatorul a confirmat b527: chatul se deschide la atingere.
