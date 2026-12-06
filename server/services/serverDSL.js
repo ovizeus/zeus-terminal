@@ -75,6 +75,19 @@ function _safePrice(val, fallback) {
 // Call immediately after shadow/live entry is created
 // position must have: { seq, symbol, side, price, sl, tp }
 // ══════════════════════════════════════════════════════════════════
+// [b521] pretul in MESAJE (log/card): 2 zecimale la preturi mari, 5 cifre semnificative la monede mici.
+// Inainte toFixed(2) → DOGE aparea „$0.05" in loc de $0.04655. Doar textul — valorile nu se ating.
+function _fp(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '0';
+    if (Math.abs(n) >= 100) return n.toFixed(2);
+    let t = String(Number(n.toPrecision(5)));
+    if (t.indexOf('e') >= 0) return t;
+    const dot = t.indexOf('.');
+    if (dot < 0) t += '.00'; else if (t.length - dot - 1 < 2) t += '0';
+    return t;
+}
+
 function attach(position, params, savedProgress) {
     const id = String(position.seq);
     const p = _sanitizeParams(params || DSL_DEFAULTS);
@@ -128,13 +141,13 @@ function attach(position, params, savedProgress) {
         state.ttpArmed = !!savedProgress.ttpArmed;
         state.ttpPeak = savedProgress.ttpPeak || null;
         state.phaseChanges = savedProgress.phaseChanges || 0;
-        state.log.push({ ts: Date.now(), msg: `Restored from DB — phase=${_getPhase(state)} PL=$${(state.pivotLeft || 0).toFixed(2)}` });
+        state.log.push({ ts: Date.now(), msg: `Restored from DB — phase=${_getPhase(state)} PL=$${_fp(state.pivotLeft || 0)}` });
     }
 
     _states.set(id, state);
     const restoredTag = (savedProgress && savedProgress.active) ? ' [RESTORED]' : '';
     var _slDisplay = state.currentSL || position.sl || 0;
-    logger.info('DSL', `[S${id}] Attached ${position.side} ${position.symbol} @ $${position.price.toFixed(2)} | Activation: $${activationPrice.toFixed(2)} | SL: $${_slDisplay.toFixed(2)}${restoredTag}`);
+    logger.info('DSL', `[S${id}] Attached ${position.side} ${position.symbol} @ $${_fp(position.price)} | Activation: $${_fp(activationPrice)} | SL: $${_fp(_slDisplay)}${restoredTag}`);
     return state;
 }
 
@@ -172,9 +185,9 @@ function attachActive(position, params, capPct) {
         impulseTriggered: false, ttpArmed: false, ttpPeak: null, log: [], phaseChanges: 0,
         mlCapPct: cap, mlActiveFromEntry: true,
     };
-    state.log.push({ ts: Date.now(), msg: `ACTIVE@entry cap=${cap.toFixed(2)}% PL=$${pivotLeft.toFixed(2)} PR=$${pivotRight.toFixed(2)}` });
+    state.log.push({ ts: Date.now(), msg: `ACTIVE@entry cap=${cap.toFixed(2)}% PL=$${_fp(pivotLeft)} PR=$${_fp(pivotRight)}` });
     _states.set(id, state);
-    logger.info('DSL', `[S${id}] ⚡ ACTIVE-from-entry ${position.side} ${position.symbol} @ $${position.price.toFixed(2)} | cap ${cap.toFixed(2)}% | PL $${pivotLeft.toFixed(2)} (hard SL $${(position.sl || 0).toFixed(2)})`);
+    logger.info('DSL', `[S${id}] ⚡ ACTIVE-from-entry ${position.side} ${position.symbol} @ $${_fp(position.price)} | cap ${cap.toFixed(2)}% | PL $${_fp(pivotLeft)} (hard SL $${_fp(position.sl || 0)})`);
     return state;
 }
 
@@ -272,7 +285,7 @@ function tick(posId, price) {
         s.currentSL = s.pivotLeft;
         changed = true;
 
-        const msg = `DSL activated @$${price.toFixed(2)} | PL=$${s.pivotLeft.toFixed(2)} PR=$${s.pivotRight.toFixed(2)} IV=$${s.impulseVal.toFixed(2)}`;
+        const msg = `DSL activated @$${_fp(price)} | PL=$${_fp(s.pivotLeft)} PR=$${_fp(s.pivotRight)} IV=$${_fp(s.impulseVal)}`;
         s.log.push({ ts: Date.now(), msg });
         s.phaseChanges++;
         logger.info('DSL', `[S${s.id}] 🎯 ${msg}`);
@@ -297,7 +310,7 @@ function tick(posId, price) {
             const plHit = isLong ? (price <= s.pivotLeft) : (price >= s.pivotLeft);
             if (plHit) {
                 plExit = true;
-                const msg = `PL Exit @$${price.toFixed(2)} (PL=$${s.pivotLeft.toFixed(2)})`;
+                const msg = `PL Exit @$${_fp(price)} (PL=$${_fp(s.pivotLeft)})`;
                 s.log.push({ ts: Date.now(), msg });
                 logger.info('DSL', `[S${s.id}] 🎯 ${msg}`);
                 // Don't detach here — let caller handle exit flow
@@ -355,7 +368,7 @@ function tick(posId, price) {
                 }
 
                 s.phaseChanges++;
-                const msg = `IMPULSE: PL $${oldPL.toFixed(2)}→$${s.pivotLeft.toFixed(2)} | IV $${oldIV.toFixed(2)}→$${s.impulseVal.toFixed(2)}`;
+                const msg = `IMPULSE: PL $${_fp(oldPL)}→$${_fp(s.pivotLeft)} | IV $${_fp(oldIV)}→$${_fp(s.impulseVal)}`;
                 s.log.push({ ts: Date.now(), msg });
                 logger.info('DSL', `[S${s.id}] ⚡ ${msg}`);
                 audit.record('DSL_IMPULSE', { userId: s.userId, posId: s.id, symbol: s.symbol, side: s.side, price, oldPL, newPL: s.pivotLeft, oldIV, newIV: s.impulseVal, phaseChanges: s.phaseChanges }, 'SERVER_AT');

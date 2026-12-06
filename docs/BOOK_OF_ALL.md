@@ -16281,3 +16281,16 @@ Operatorul (pleaca la cafea): „audit de buguri pe grid at dsl tot … dsl resp
 - Zgomot cunoscut: `[LIQ-FEED] BNB silent >2min` (306/zi) — Binance fstream mut pe VPS (lectia b439); lichidarile vin de pe Bybit/OKX/Gate.
 
 **De decis de el:** (1) reglajul DSL pe DEMO (PL sub intrare la activare); (2) repararea textului `$0.05` din mesajele DSL; (3) eticheta Zeus pe ordinele declansate Gate.
+
+## 🔤 2026-12-06 — b521: textul DSL la monede mici + masuratoarea pentru propunerea DSL
+
+Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere". Backup `/root/bak-b488/pre-b521/` (serverDSL.js, gateOps.js) + tag `pre-b521`.
+- **Reparat:** `serverDSL.js` — functia `_fp` pentru pretul din MESAJE (log + cardul DSL): 2 zecimale peste 100, altfel 5 cifre semnificative. DOGE: „Restored from DB — PL=$0.04655", nu „$0.05". Valorile si logica neatinse (doar 8 sabloane de text). Test `b521-dsl-price-text` (3). Suita server 11.527 verde.
+- **NEFACUT (Gate):** ordinele declansate Gate nu apar deloc in `getOpenOrders` (se listeaza doar `/orders`, nu `/price_orders`), deci orderSweeper nu le vede. Pentru reparare ar trebui text Zeus in `price_orders.initial` + listarea lor — dar Gate e neprobat pe bursa: daca respinge campul, TOATE SL-urile Gate ar pica. Se face doar cu o proba pe un cont Gate.
+
+**Masuratoare DSL (DEMO, 7 zile, 936 de inchideri):**
+- Net total **+13.649 $**: HIT_TP +18.622, DSL_PL −5.492, manual +530, ML cut −11.
+- DSL_PL: **861 din 862 cu DSL activ de la intrare** (`ML_DSL_FULL_CONTROL` din `.env`, `attachActive` cu plafonul ML). Calea clasica (activare pe profit) practic nu mai ruleaza. 353 pe plus (+14.584), 509 pe minus (−20.041).
+- Pierderile DSL_PL dupa cat au mers intai pe plus (MFE): <0,1% → 174 (−9.553); 0,1–0,3% → 120 (−5.640); 0,3–0,5% → 103 (−3.271); 0,5–1% → 94 (−1.565); ≥1% → 18 (−48). Plafonul ML ajuta deja: pierderea medie −55 $ fata de −84 $ la SL-ul tare.
+- **Breakeven din umbra (b419, tick cu tick):** mutarea stopului la intrare dupa +0,3% / +0,5% / +0,8% ar fi dat **−2.003 / −2.004 / −292 $** fata de real → ar scoate mai multi castigatori la zero decat ar salva. **Breakeven-ul NU e solutia.**
+- Concluzie: 294 de pierderi (−15.193 $) n-au mers niciodata peste +0,3% → problema e intrarea care merge imediat contra, nu felul in care DSL muta stopul.
