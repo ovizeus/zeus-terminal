@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.488',
-    build: 517,
+    version: '1.7.489',
+    build: 518,
     date: '2026-12-05',
     changelog: [
+        'b519 v1.7.489 - DSL: etichetele benzii (PL/ODSL/PR/IV) stau pe randuri si nu se mai calca sau ies din card; cardurile si butoanele DSL in 3D. Logica DSL neatinsa.',
         'b518 v1.7.488 - Pagina de pornire: sectiune noua ZEUS GRID cu o masina de grid animata (scara de ordine, umpleri, cicluri, profit), marcata ilustratie.',
         'b517 v1.7.487 - Pagina de pornire: robotul nu mai taie mana si lumina ei cand arata spre stanga (panza mai lata, camera cu setViewOffset).',
         'b516 v1.7.486 - Simulatorul grid nu mai arata procentul pe an (inducea in eroare), ci perioada testata; scripturile vechi de backup/rollback pe caile reale, copia bazei cu VACUUM INTO read-only, --no-db.',

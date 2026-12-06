@@ -3,6 +3,7 @@
 // Dynamic Stop Loss — brain logic, widget render, intervals
 // [8C-3A] DSL/TC/BM/BRAIN reads migrated to accessors
 
+import { layoutDslLevelLabels, LANE } from './dslLabels'
 import { getTCDslActivatePct, getTCDslTrailPct, getTCDslTrailSusPct, getTCDslExtendPct, getBrainMetrics, getBrainObject, getATMode, getPrice, getSymbol, getMagnets, getDemoPositions, getLivePositions } from '../services/stateAccessors'
 import { DSL } from '../core/config'
 import { useDslStore } from '../stores/dslStore'
@@ -1153,6 +1154,8 @@ export function renderDSLWidget(positions: any[]): void {
   }
 
   container.innerHTML = html
+  // [b519] etichetele benzii pe randuri (dupa randare, cand se pot masura)
+  try { layoutDslLevelLabels(container) } catch (_) { /* */ }
 
   // [BATCH3-O] Close buttons use attachConfirmClose (two-click confirm pattern
   // from PositionRows). innerHTML regenerates every DSL tick, so reattach
@@ -1195,6 +1198,16 @@ export function renderDSLWidget(positions: any[]): void {
 }
 
 // ── Render a single DSL position card ──────────────────────────
+// [b519] o eticheta a benzii DSL: nume (+%) si pret; locul final il da layoutDslLevelLabels (dslLabels.ts).
+// Fara masurare (jsdom/ascuns) ramane centrata pe linia ei — ca inainte.
+function _dslLbl(xPct: number, side: 'top' | 'bot', name: string, nameCol: string, price: string, priceCol: string): string {
+  const x = Math.max(0, Math.min(100, Number(xPct) || 0))
+  const top = side === 'top' ? 0 : LANE + 33
+  return `<div data-lbl data-x="${x.toFixed(2)}" data-side="${side}" style="position:absolute;left:${x}%;top:${top}px;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:13px;pointer-events:none;transition:left .3s ease">`
+    + (name ? `<div style="font-size:11px;font-weight:700;letter-spacing:.5px;color:${nameCol}">${name}</div>` : '')
+    + `<div style="font-size:11px;color:${priceCol}">${price}</div></div>`
+}
+
 export function _renderDslCard(pos: any): string {
   const dsl = DSL.positions[String(pos.id)]
   const cur = pos.sym === getSymbol() ? getPrice() : (w.allPrices[pos.sym] || w.wlPrices[pos.sym]?.price || pos.entry)
@@ -1371,32 +1384,27 @@ export function _renderDslCard(pos: any): string {
     <div class="dsl-yellow-line" style="position:absolute;left:${isActive ? priceProgress : yellowMarkerPct}%;top:-5px;width:8px;height:15px;background:#f0c040;border-radius:3px;box-shadow:0 0 6px #f0c04088;transition:left 0.3s ease;transform:translateX(-50%);cursor:${(_showReleaseControl || _showPaperControls) && !isActive ? 'grab' : 'default'}"></div>
   </div>
 
-  <!-- ROW 4: Visual SL/PR/IV bar -->
-  <div style="position:relative;height:30px;background:#0a1018;border-radius:4px;margin-top:18px;margin-bottom:28px;overflow:visible">
+  <!-- ROW 4: Visual SL/PR/IV bar — [b519] etichetele stau pe randuri (dslLabels.ts), nu se mai calca -->
+  <div data-dsl-lvl style="position:relative;padding-top:${LANE}px;padding-bottom:${LANE}px;margin:2px 0 8px">
+  <div class="dsl-lvl-bar" style="position:relative;height:30px;background:#0a1018;border-radius:4px">
     ${isActive && plPos !== null ? `<div style="position:absolute;left:${Math.min(plPos, curPos)}%;width:${Math.abs(curPos - plPos)}%;height:100%;background:#39ff1415;border-radius:2px"></div>` : ''}
     ${isActive && prPos !== null && ivPos !== null ? `<div style="position:absolute;left:${Math.min(prPos, ivPos)}%;width:${Math.abs(ivPos - prPos)}%;height:100%;background:#ff446610;border-radius:2px"></div>` : ''}
-    ${isActive ?
-      `<div style="position:absolute;left:${plPos}%;top:-1px;width:3px;height:calc(100%+2px);background:#39ff14;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 8px #39ff14cc">
-        <div style="position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:11px;color:#39ff14;white-space:nowrap;letter-spacing:0.5px;font-weight:700">PL -${pivotLeftPct}%</div>
-        <div style="position:absolute;bottom:-27px;left:50%;transform:translateX(-50%);font-size:11px;color:#39ff14bb;white-space:nowrap">$${fP(pivotLeft)}</div>
-      </div>` :
-      `<div style="position:absolute;left:${slPos}%;top:0;width:3px;height:100%;background:#ff4466;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px #ff466699">
-        <div style="position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font-size:13px;color:#ff4466;white-space:nowrap">SL</div>
-        <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:13px;color:#ff446699;white-space:nowrap">$${fP(currentSL)}</div>
-      </div>`
+    ${isActive
+      ? `<div style="position:absolute;left:${plPos}%;top:-1px;width:3px;height:calc(100%+2px);background:#39ff14;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 8px #39ff14cc"></div>`
+      : `<div style="position:absolute;left:${slPos}%;top:0;width:3px;height:100%;background:#ff4466;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px #ff466699"></div>`
     }
-    <div style="position:absolute;left:${curPos}%;top:-2px;width:3px;height:calc(100%+4px);background:#f0c040;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 8px #f0c040cc;transition:left 0.3s ease">
-      <div style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:11px;color:#f0c040;white-space:nowrap;font-weight:700">${isActive ? 'ODSL' : ''}</div>
-      <div style="position:absolute;top:-27px;left:50%;transform:translateX(-50%);font-size:11px;color:#f0c04099;white-space:nowrap">$${fP(cur)}</div>
-    </div>
-    ${isActive && prPos !== null ? `<div style="position:absolute;left:${prPos}%;top:-1px;width:2px;height:calc(100%+2px);background:#39ff14;border-radius:1px;transform:translateX(-50%);box-shadow:0 0 8px #39ff14cc;transition:left 0.3s ease">
-      <div style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:13px;color:#39ff14;white-space:nowrap">PR +${pivotRightPct}%</div>
-      <div style="position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:13px;color:#39ff1499;white-space:nowrap">$${fP(pivotRight ?? 0)}</div>
-    </div>` : ''}
-    ${isActive && ivPos !== null ? `<div style="position:absolute;left:${ivPos}%;top:-1px;width:2px;height:calc(100%+2px);background:#ff4466;border-radius:1px;transform:translateX(-50%);box-shadow:0 0 6px #ff4466aa">
-      <div style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:13px;color:#ff4466;white-space:nowrap;font-weight:700">IV +${impulseValPct}%</div>
-      <div style="position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:13px;color:#ff446699;white-space:nowrap">$${fP(impulseVal)}</div>
-    </div>` : ''}
+    <div style="position:absolute;left:${curPos}%;top:-2px;width:3px;height:calc(100%+4px);background:#f0c040;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 8px #f0c040cc;transition:left 0.3s ease"></div>
+    ${isActive && prPos !== null ? `<div style="position:absolute;left:${prPos}%;top:-1px;width:2px;height:calc(100%+2px);background:#39ff14;border-radius:1px;transform:translateX(-50%);box-shadow:0 0 8px #39ff14cc;transition:left 0.3s ease"></div>` : ''}
+    ${isActive && ivPos !== null ? `<div style="position:absolute;left:${ivPos}%;top:-1px;width:2px;height:calc(100%+2px);background:#ff4466;border-radius:1px;transform:translateX(-50%);box-shadow:0 0 6px #ff4466aa"></div>` : ''}
+  </div>
+    ${isActive
+      ? _dslLbl(plPos ?? 0, 'bot', 'PL -' + pivotLeftPct + '%', '#39ff14', '$' + fP(pivotLeft), '#39ff14bb')
+        + _dslLbl(curPos, 'top', 'ODSL', '#f0c040', '$' + fP(cur), '#f0c04099')
+        + (prPos !== null ? _dslLbl(prPos, 'top', 'PR +' + pivotRightPct + '%', '#39ff14', '$' + fP(pivotRight ?? 0), '#39ff1499') : '')
+        + (ivPos !== null ? _dslLbl(ivPos, 'top', 'IV +' + impulseValPct + '%', '#ff4466', '$' + fP(impulseVal), '#ff446699') : '')
+      : _dslLbl(slPos, 'bot', 'SL', '#ff4466', '$' + fP(currentSL), '#ff446699')
+        + _dslLbl(curPos, 'top', '', '#f0c040', '$' + fP(cur), '#f0c040bb')
+    }
   </div>
 
   <!-- ROW 5: Price levels -->

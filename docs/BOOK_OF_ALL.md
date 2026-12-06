@@ -16243,3 +16243,11 @@ Operatorul: „ceva wow pro … noul future grid … animat, backup inainte, dac
 - Usor pe telefon: ruleaza doar cand e pe ecran (IntersectionObserver) si cu tabul vizibil; DPR max 2; fara blur. **Nu se opreste la reduce-motion** (regula b513).
 - Capcana CSS gasita la captura: `.zl-ch:not(.zl-ch-moods) > .zl-txt:not(.zl-txt-wide)` (4 clase) facea textul grila si intindea eticheta NEW → selectorul sectiunii are aceeasi forma + `.zl-grid`.
 - Test `b518-landing-grid` (4). Capturi headless 412 px si 1280 px. Suita server 11.524 verde.
+
+## 🎚️ 2026-12-06 — b519: banda DSL lizibila + DSL in 3D (logica neatinsa)
+
+Operatorul (captura DSL pe telefon): „se imbina una cu alta … logica ramane neatinsa … pastram tot cam asa … propune intai". Propuse A/B/C, ales **A**; apoi „fa si cardurile … butoane 3d". Backup `/root/bak-b488/pre-b519/dsl.ts` + tag `pre-b519`.
+- **Cauza**: in banda de niveluri fiecare eticheta era centrata pe linia ei → PR si IV (la 0,2% una de alta) se calcau („+0.4%+0.2%”, „$0.04700$0.04707”), PL la margine iesea pe jumatate din card, iar pretul ODSL (2 randuri deasupra) intra in bara PROGRESS.
+- **A**: `client/src/trading/dslLabels.ts` — `layoutLabels` (pur) aseaza etichetele pe RANDURI: daca doua s-ar atinge, a doua urca/coboara un rand; la margini eticheta se tine in card. `layoutDslLevelLabels(container)` ruleaza dupa fiecare `innerHTML` din `renderDSLWidget` (cardul se regenereaza la fiecare tick). In `_renderDslCard` banda e `[data-dsl-lvl]` > `.dsl-lvl-bar` (doar zone + linii, NEATINSE) + etichete frati `[data-lbl][data-x][data-side]` (`_dslLbl`): PL jos; ODSL, PR, IV sus; in asteptare SL jos + pretul sus. Fara masurare (jsdom/ascuns) raman centrate ca inainte.
+- **3D**: `client/src/styles/dsl3d.css` (import in App dupa dockGlow) — totul sub `#dslZone`: cardurile placi cu volum (cel activ isi pastreaza aura), toate butoanele taste care coboara la apasare (CLOSE, TAKE CONTROL, MAG, DSL ENGINE, ASSIST), insigna DSL ON ridicata, benzile PROGRESS/niveluri adancite, campurile manuale adancite. Fara animatii. Revenire: scoate importul.
+- Proba: cardurile generate cu valorile din captura (DOGE 0.04655/0.04681/0.04700/0.04707) fotografiate la 412 px. Teste: `dslLabels` (7), `dslBandLabels` (2), `dsl3d` (3). Client 2604 verde; serverul neschimbat fata de suita verde de la b518.

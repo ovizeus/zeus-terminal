@@ -30,6 +30,7 @@ import './styles/panels3d.css'
 import './styles/buttons3d.css'
 import './styles/watchlist3d.css'
 import './styles/dockGlow.css'
+import './styles/dsl3d.css'
 
 export function App() {
   const theme = useUiStore((s) => s.theme)

@@ -1,0 +1,58 @@
+/* ══ b519: DSL in 3D — cardurile pozitiilor ca placi cu volum, butoanele ca taste ══
+   Aceeasi reteta ca b476/b498 (panels3d.css, buttons3d.css): DOAR forma. Culorile, textele, animatiile
+   si logica DSL raman neatinse. Multe stiluri vin direct in element → !important doar pe umbre si lumina.
+   Revenire: scoate importul din App.tsx (tag pre-b519). */
+
+/* ── cardurile: placi ─────────────────────────────── */
+#dslZone .dsl-pos-card {
+  border-radius: 12px;
+  border-top-color: rgba(200, 225, 255, .14);
+  border-bottom-color: rgba(0, 0, 0, .7);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .035) 0%, rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, .22) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    inset 0 -3px 8px rgba(0, 0, 0, .35),
+    0 3px 0 #04070d,
+    0 8px 16px rgba(0, 0, 0, .45) !important;
+}
+/* cardul cu DSL pornit isi pastreaza aura verde-cyan */
+#dslZone .dsl-pos-card.active,
+#dslZone .dsl-pos-card[style*="00ffcc18"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    inset 0 -3px 8px rgba(0, 0, 0, .35),
+    0 3px 0 #04070d,
+    0 8px 16px rgba(0, 0, 0, .45),
+    0 0 14px rgba(0, 255, 204, .10) !important;
+}
+
+/* ── butoanele: taste (CLOSE, TAKE CONTROL, MAG, DSL ENGINE, ASSIST ARMED, cele din control manual) ── */
+#dslZone button {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .085) 0%, rgba(255, 255, 255, .02) 52%, rgba(0, 0, 0, .28) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -2px 4px rgba(0, 0, 0, .35), 0 2px 0 #02050b, 0 4px 9px rgba(0, 0, 0, .45) !important;
+  transition: transform .08s, box-shadow .12s, filter .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { #dslZone button:hover:not(:disabled) { filter: brightness(1.15) } }
+#dslZone button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), 0 0 0 #02050b !important;
+}
+#dslZone button:disabled { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 1px 0 #02050b !important }
+
+/* ── insigna DSL ON / WAITING: mica placa ridicata ── */
+#dslZone .dsl-badge {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, .22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 #02050b, 0 3px 6px rgba(0, 0, 0, .4);
+}
+
+/* ── benzile (PROGRESS si nivelurile): sant adancit ── */
+#dslZone .dsl-prog-bar,
+#dslZone .dsl-lvl-bar {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), inset 0 -1px 0 rgba(255, 255, 255, .05);
+}
+
+/* ── campurile de scris din controlul manual: adancite ── */
+#dslZone input[type="number"], #dslZone select {
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5), inset 0 -1px 0 rgba(255, 255, 255, .05);
+}
