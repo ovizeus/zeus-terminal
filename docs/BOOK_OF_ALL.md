@@ -16373,3 +16373,5 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - Test `omegaAskOpens` (3). Revenire: tag `pre-b527`.
 
 - **b528 (2026-12-06):** bilele albe sacadau → `beadSpeed(i)` = 0,15–0,27 rad/s (era 0,7–1,2), iar rotirea inelelor e și ea mai lentă. Operatorul a confirmat b527: chatul se deschide la atingere.
+
+- **Google Play — verificare (2026-12-06, nimic schimbat):** cont personal nou → test închis obligatoriu 12 testeri × 14 zile; aplicațiile noi trebuie să țintească API 36 de la 31 aug 2026 (noi avem targetSdk 35 în `android/variables.gradle`, coborât intenționat la MOB-5b pentru butonul Back → de probat pe telefon). **Blocant:** `ZeusUpdaterPlugin` + `REQUEST_INSTALL_PACKAGES` — Play interzice actualizarea în afara magazinului → varianta Play trebuie construită FĂRĂ updater. Ștergerea contului există (`/close-account/request|confirm`), trebuie și un link web public. Regula crypto (licență MiCA/FinCEN) privește burse și portofele custodiale — Zeus nu ține bani, doar declarația „Financial features”. Risc: „webview spam” (aplicația încarcă zeus-terminal.com) → punem în față notificări, biometric, widget, share.
