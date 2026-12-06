@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.489',
-    build: 518,
+    version: '1.7.490',
+    build: 519,
     date: '2026-12-05',
     changelog: [
+        'b520 v1.7.490 - DSL: etichetele benzii nu mai sar spre dreapta la fiecare schimbare de pret (scoasa tranzitia de pe etichete).',
         'b519 v1.7.489 - DSL: etichetele benzii (PL/ODSL/PR/IV) stau pe randuri si nu se mai calca sau ies din card; cardurile si butoanele DSL in 3D. Logica DSL neatinsa.',
         'b518 v1.7.488 - Pagina de pornire: sectiune noua ZEUS GRID cu o masina de grid animata (scara de ordine, umpleri, cicluri, profit), marcata ilustratie.',
         'b517 v1.7.487 - Pagina de pornire: robotul nu mai taie mana si lumina ei cand arata spre stanga (panza mai lata, camera cu setViewOffset).',

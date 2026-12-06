@@ -1203,7 +1203,7 @@ export function renderDSLWidget(positions: any[]): void {
 function _dslLbl(xPct: number, side: 'top' | 'bot', name: string, nameCol: string, price: string, priceCol: string): string {
   const x = Math.max(0, Math.min(100, Number(xPct) || 0))
   const top = side === 'top' ? 0 : LANE + 33
-  return `<div data-lbl data-x="${x.toFixed(2)}" data-side="${side}" style="position:absolute;left:${x}%;top:${top}px;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:13px;pointer-events:none;transition:left .3s ease">`
+  return `<div data-lbl data-x="${x.toFixed(2)}" data-side="${side}" style="position:absolute;left:${x}%;top:${top}px;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:13px;pointer-events:none">`
     + (name ? `<div style="font-size:11px;font-weight:700;letter-spacing:.5px;color:${nameCol}">${name}</div>` : '')
     + `<div style="font-size:11px;color:${priceCol}">${price}</div></div>`
 }

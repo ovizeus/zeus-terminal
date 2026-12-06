@@ -28,6 +28,8 @@ describe('banda DSL — etichetele', () => {
     expect(by('PR').textContent).toMatch(/\$0\.047/)
     expect(Number(by('IV').dataset.x)).toBeGreaterThan(Number(by('PR').dataset.x))
     expect(wrap.querySelector('.dsl-lvl-bar')!.textContent!.trim()).toBe('')
+    // [b520] fara tranzitie pe eticheta: cardul se reface la fiecare tick si eticheta aluneca din dreapta
+    for (const l of L) expect(l.getAttribute('style')).not.toMatch(/transition/)
   })
 
   it('DSL in asteptare: SL jos si pretul sus', () => {
