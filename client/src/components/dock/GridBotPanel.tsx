@@ -87,7 +87,7 @@ function Chart({ r }: { r: SimResult }) {
   )
 }
 
-function Results({ r }: { r: SimResult }) {
+function Results({ r, onClose }: { r: SimResult; onClose: () => void }) {
   const tone = r.netPnl >= 0 ? 'up' : 'dn'
   const liq = r.liquidation
   const cells: [string, string, string?][] = [
@@ -122,6 +122,8 @@ function Results({ r }: { r: SimResult }) {
         {r.candles.toLocaleString('en-US')} candles of {r.interval} up to the last full hour · fees maker {(r.makerFee * 100).toFixed(2)}% / taker {(r.takerFee * 100).toFixed(2)}%.
         Price moves inside a candle are not seen, so real bots usually complete more cycles than this.
       </p>
+      {/* [b530] cerut de operator: rezultatul simularii se inchide de aici */}
+      <button type="button" className="zg-btn zg-btn-sec zg-close-sim" onClick={onClose}>Close simulation</button>
     </section>
   )
 }
@@ -446,7 +448,7 @@ export function GridBotPanel() {
         {err && <div className="zg-err" role="alert">{err}</div>}
       </div>
 
-      {res && <Results r={res} />}
+      {res && <Results r={res} onClose={() => setRes(null)} />}
 
       <BotSection form={formOf} formOk={d.lower.trim() !== '' && d.upper.trim() !== ''} />
 
