@@ -16307,3 +16307,21 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - Caseta apare doar pe moneda chartului. Pe altă monedă, sau fără bot, dispare.
 - Test: `gridChartBadge` (4). Clientul: 2608/2608 teste trec.
 - Revenire: `git checkout pre-b522 -- client/src`, apoi build.
+
+---
+
+## b523 — Umbra time-stop și marcajul „SL nemutat” (2026-12-06, aprobat de operator)
+
+**De ce:** auditul din 6 dec a găsit 294 de pierderi pe DEMO (−15.193 $ în 7 zile) care n-au trecut niciodată de +0,3%. Breakeven-ul din umbră PIERDE bani (−2k), deci nu e soluția. Întrebarea nouă: dacă o poziție n-a ajuns la +0,1% în primele 10/20/30 de minute și am fi închis-o atunci, cât am fi câștigat sau pierdut?
+
+- `server/services/timeStopShadow.js`:
+  - `track(pos, price, now)` rulează în tick, după MAE/MFE, la fel ca `breakevenShadow.track`.
+  - La primul tick după 10, 20 și 30 de minute scrie `pos._tsShadow[N] = { at, price, mfePct, pnlPct, pnl, cut }`.
+  - `cut` = MFE < +0,1%. `pnl` e brut, cu aceeași formulă ca la DSL_PL (fără comision).
+  - Pragurile se scriu o singură dată. Dacă primul tick vine după 31 de minute (de exemplu după un restart), se scriu toate trei, cu prețul de atunci.
+- `dslMark(stareDSL)` → `dslSlMoved` (true/false/null) și `dslPhaseChanges`. Se pune pe poziție în `_closePosition`, ÎNAINTE de `serverDSL.detach`, și ajunge în at_closed. `closeReason` rămâne neschimbat.
+- **Nu închide, nu mută stopul, nu atinge niciun ordin.** E doar măsurătoare, la toate conturile.
+- Raport: `scripts/timestop-shadow-report.sh [zile]` (DB doar citire). `delta_usd` = umbra minus real; plus înseamnă că time-stop-ul ar fi câștigat. Arată și câți câștigători s-ar fi pierdut.
+- **De raportat operatorului în $ după 5–7 zile (~11–13 dec).** Nu propune aprinderea unui time-stop real până nu vede cifrele.
+- Test: `b523-timestop-shadow` (8). Serverul: 4 shards verzi.
+- Notă: ieșirile pe bursă care nu trec prin `_closePosition` (închideri externe) nu primesc marcajul. Acum toate pozițiile sunt DEMO, deci trec toate.
