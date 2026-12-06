@@ -339,7 +339,7 @@ export function OmegaPage() {
                 apara nici gol, nici gand taiat. */}
             <div className="omega-page-grid omega-page-grid-cards">
                 <div className="omega-page-orb-zone">
-                    <TheOrb mood={mood} intensity={intensity} />
+                    <TheOrb mood={mood} intensity={intensity} pulseKey={utterances.length > 0 ? utterances[0].id : null} />
                 </div>
                 <div className="omega-page-entry">
                     <OmegaVoiceCard
