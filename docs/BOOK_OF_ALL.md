@@ -16255,3 +16255,29 @@ Operatorul (captura DSL pe telefon): „se imbina una cu alta … logica ramane 
 ## 〰️ 2026-12-06 — b520: etichetele benzii DSL nu mai „sacadeaza"
 
 Operatorul: „cand se schimba pretul sacadeaza … zac in dreapta tot si dupa revine pe fractiune de secunda". **Cauza (a mea, b519)**: cardul DSL se reface din `innerHTML` la FIECARE tick; eticheta noua se nastea centrata (`left:x%` + `translateX(-50%)`), `layoutDslLevelLabels` o masura (asta fixeaza starea de pornire) si apoi punea `left` in px + `transform:none`. Transform-ul se schimba pe loc → salt la dreapta cu o jumatate de eticheta, iar `left` aluneca inapoi in 0,3 s prin `transition:left .3s` de pe eticheta. **Reparat**: scoasa tranzitia de pe etichete (pe elemente recreate la fiecare tick nu are ce anima). Test in `dslBandLabels`: nicio eticheta cu `transition`. **Lectie**: pe HTML regenerat la fiecare tick nu pune tranzitii pe ce muti dupa masurare.
+
+## 🔍 2026-12-06 — Audit de buguri: Grid, AT, DSL, ARES, burse noi (FARA modificari de cod)
+
+Operatorul (pleaca la cafea): „audit de buguri pe grid at dsl tot … dsl respecta si muta tot ce trebuie daca e real si isi pastreaza starea pivotilor … uita-te si la ares si la noile exchange-uri". Doar citire: jurnalul pm2 (4.500 randuri erori + 17.000 out), baza cu `-readonly`, codul. **Nimic schimbat.**
+
+**Stare generala:** zeus online, 0 erori neprinse / TypeError / call stack in tot `pm2-error.log`; cele 81 de reporniri sunt reload-urile noastre. **Toate conturile de bursa sunt `disconnected`** si toate cele 24 de pozitii deschise sunt DEMO → nimic real nu poate fi verificat pe viu azi; real = cod + teste.
+
+**DSL — ✅ corect.**
+- Pivotii: PL doar se strange (garda monotona la impuls; la activare nu poate fi mai larg decat SL-ul initial); PR urmareste pretul; IV = PR × (1+iv%).
+- **Pastrarea starii: dovedit pe date.** La fiecare reload `[RESTORED]` pe toate pozitiile; am comparat 128 de perechi „inainte/dupa repornire” pe aceleasi pozitii (reload-urile 10:06 → 11:23): **SL-ul n-a slabit niciodata**, diferentele sunt doar strangeri facute de DSL intre reporniri. 0 `SL move REJECTED`, 0 `SL update failed`.
+- **Pe real (cod):** la orice strangere `_updateLiveSL`: pune INTAI SL-ul nou (3 reincercari 1/3/8 s), abia apoi anuleaza vechiul; daca nu reuseste, ramane cel vechi + Telegram; actualizarile simultane se pun la coada (ultima castiga). Rutat pe bursa pozitiei: Binance (algoOrder), Bybit si Gate (bybitOps/gateOps). `orderSweeper` nu sterge SL-ul mutat la repornire: anuleaza doar ordine Zeus care NU sunt in baza, iar noul `slOrderId` se salveaza imediat.
+- ⚠️ **Observatie de REGLAJ, nu bug (decizia lui):** in 24 h, 220 de inchideri DSL_PL pe DEMO: 102 pe plus (+1.240,84 $), **118 pe minus (−1.528,11 $)**. Presetul 0,35/0,5 pune PL la activare la ≈ −0,15% fata de intrare (0,8/1,1 → ≈ −0,31%, −499 $ pe 32 de inchideri). Adica „protectia" DSL poate inchide sub intrare prin constructie. Logica muta corect; reglajul e de discutat cu el.
+- Cosmetic: mesajele DSL de pe server folosesc `toFixed(2)` → la monede mici cardul arata „Restored from DB — PL=$0.05" (DOGE). De reparat doar textul, cu acordul lui (fisier pe drumul banilor).
+
+**AT — ✅.** 7 zile: DSL_PL 862, HIT_TP 67, MANUAL_CLIENT 5, DSL_ML_CUT 2; **0 intrari esuate**. Blocajele `MIXED_DIRECTION_SAME_MODE` sunt regula lui (fara directii amestecate pe acelasi mod).
+
+**Grid — ✅ nimic de verificat pe viu:** `grid_bots` si `grid_fills` goale (niciun bot pornit inca, nici DEMO). Buclele pornesc corect („LIVE OFF"). Ordinele grid au prefixul `zg_` (nu le atinge orderSweeper/recon). Acoperit de testele b510–b515.
+
+**ARES — ✅ dormant, cum e gandit:** `ares_journal` gol, `aresActive` oprit la toti → doar „watching" si calculeaza confidence din piata (b499). Nicio eroare.
+
+**Burse noi:**
+- **Bybit:** `BYBIT_LIVE_ENABLED=true`, `BYBIT_DRY_RUN_ONLY=false` = setul aprobat de el la b481 („full live"). Feed-ul Bybit e sanatos.
+- **Gate (b483):** conectat la feed-ul de lichidari (1.038 contracte); ca bursa de tranzactionare **inca neprobata pe bursa**. In cod: SL/TP = `price_orders` pe mark price, inchiderea intregii pozitii, conversie monede⇄contracte cu epsilon. Observatie mica: ordinele declansate Gate nu poarta text „Zeus”, deci `orderSweeper` nu le recunoaste ca orfane daca raman dupa o inchidere de mana.
+- Zgomot cunoscut: `[LIQ-FEED] BNB silent >2min` (306/zi) — Binance fstream mut pe VPS (lectia b439); lichidarile vin de pe Bybit/OKX/Gate.
+
+**De decis de el:** (1) reglajul DSL pe DEMO (PL sub intrare la activare); (2) repararea textului `$0.05` din mesajele DSL; (3) eticheta Zeus pe ordinele declansate Gate.
