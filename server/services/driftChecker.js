@@ -39,6 +39,13 @@ function _normSide(s) { return String(s || '').toUpperCase(); }
 function _normSym(s) { return String(s || '').toUpperCase(); }
 function _key(sym, side) { return _normSym(sym) + ':' + _normSide(side); }
 
+// [b514] Scoate pozitiile detinute de Zeus Grid (TESTNET/LIVE): le administreaza grid-ul, nu serverAT.
+function _gridFilter(userId, exchPos) {
+    let gr = null;
+    try { gr = require('./grid/gridReal'); } catch (_) { return exchPos; }
+    return exchPos.filter(p => !gr.ownsSymbol(userId, p && p.symbol));
+}
+
 async function _compare(userId) {
     const serverAT = require('./serverAT');
     const exchangeOps = require('./exchangeOps');
@@ -94,6 +101,7 @@ async function _compare(userId) {
         anySignal = true;
         // Filter zero-qty exchange positions (closed/empty)
         exchPos = exchPos.filter(p => Math.abs(Number(p.qty || 0)) > 0);
+        exchPos = _gridFilter(userId, exchPos); // [b514] pozitiile lui Zeus Grid nu sunt drift
         const dbList = dbByExchange.get(exchange) || [];
         const dbMap = new Map(dbList.map(p => [_key(p.symbol, p.side), p]));
         const exchMap = new Map(exchPos.map(p => [_key(p.symbol, p.side), p]));
@@ -283,6 +291,7 @@ function _reset() {
 }
 
 module.exports = {
+    _gridFilter,
     start, stop, checkUser, checkAllUsers, resumeAccount, _reset,
     DEFAULT_INTERVAL_MS, SIZE_TOLERANCE_PCT, CLEAN_CHECKS_TO_DISARM,
 };

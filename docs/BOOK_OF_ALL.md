@@ -16184,3 +16184,23 @@ Operatorul: lumina din dock nu se vede, „nici la byoi nu se vede, e fixa", „
 - `public/login.html`: `const reduce = false`; scos CSS-ul `animation:none` pentru robot/etichete.
 - **Lacat ARES pe Start grid:** sincronizarea AT NU trimite starea ARES (`state.ares` nu exista in getFullState) → `GridBotPanel` o ia din `aresStore` (serverul refuza oricum, b511).
 - Teste: `GridSimInfo` (+1 BYOI, lumina modificata), `GridBotLive` (+1 ARES), server `b513-landing-motion` (2). Backup `/root/bak-b488/pre-b513/`, tag `pre-b513`.
+
+## 🟩 2026-12-06 — b514: ZEUS GRID pe BURSA — TESTNET gata, LIVE construit si OPRIT (GRID_LIVE_ENABLED)
+
+Operatorul: „fa 2 si dupa 1" (2 = grid TESTNET apoi LIVE; 1 = treptele pe chart + notificari). Backup `/root/bak-b488/pre-b514/` + tag `pre-b514`.
+**Starea conturilor la livrare:** toate cele 4 `exchange_accounts` sunt `disconnected`; nimeni n-are cheie Binance TESTNET → proba reala cere cheie de pe testnet.binancefuture.com.
+
+**Cum merge (server/services/grid/gridReal.js + gridBinance.js, acelasi motor gridEngine):**
+- Doar **Binance USDⓈ-M** (Bybit = DRY_RUN, Gate neprobat). Mediul = modul cheii active: TESTNET cere cheie `testnet`, LIVE cheie `live`.
+- **Start:** verifica cheia, *nicio pozitie si niciun ordin* pe moneda, USDT disponibil ≥ investitia, minimul Binance pe ordin (mesaj cu „at most N grids"), treptele rotunjite la tickSize (refuz daca se suprapun) → **Cross + levier** → pozitia initiala **la piata** (grilele deschise la start, intrare = pretul REAL) → **STOP-uri pe bursa** (`/fapi/v1/algoOrder`, `closePosition`, `MARK_PRICE`) → ordine **LIMIT GTC** pe trepte, cate 40 pe trecere. Esec la STOP → se inchide tot (nimic ramas).
+- **STOP-uri:** pentru fiecare SL/TP: partea pozitiei la acel pret (long → SELL, short → BUY; neutral: long sub start, short deasupra) si tipul STOP_MARKET (impotriva pozitiei) / TAKE_PROFIT_MARKET. Minim 0,2 % de pret. **Pe LIVE obligatoriu:** long → stop sub pret; short → stop deasupra; neutral → cate unul pe ambele parti.
+- **Tick 10 s:** `openOrders` APOI `positionRisk` (ordinea conteaza); ordinele lipsa → `GET order` una cate una: FILLED → motorul primeste umplerea la `avgPrice` → ordinul opus (reduceOnly cand inchide); CANCELED/EXPIRED → se repun. Pozitia 0 pe bursa desi motorul are pozitie, **2 treceri la rand** → `closed_on_exchange` (STOP/TP/lichidare/de mana): anuleaza tot + Telegram. Ordine `zg_<bot>_<grila>_n` nesalvate (cadere) → **adoptate dupa cid**, dublurile anulate.
+- **Stop:** citeste INTAI pozitia (fara raspuns → nu atinge nimic, „try again"); `close` → anuleaza + inchide la piata reduceOnly + scoate STOP-urile; `cancel` → anuleaza ordinele, pozitia RAMANE cu STOP-ul ei → `holding=1` (migrare **443_grid_bots_real**) pana pozitia ajunge 0 pe bursa (tick o vede, scoate STOP-urile, elibereaza moneda).
+- **Kill switch:** `haltAll` → botii de pe bursa: anuleaza ordinele, pozitia ramane cu STOP-ul (holding).
+- **Toate ordinele au prefixul `zg_`**: orderSweeper (sl_/tp_/resl_/AT_) nu le anuleaza la boot; reconcilierea AT (SAT_) nu le ia drept ale ei. **De aceea grid-ul NU foloseste `placeStopLoss`** (pune `resl_` → orderSweeper l-ar fi anulat la fiecare reload).
+- **Nimeni nu-i ia pozitia — `gridReal.ownsSymbol(uid, symbol)`** (bot pornit SAU holding): reconcilierea serverAT (bucla de orfani: fara alerta/adoptie/inchidere), `_syncExternalPosition` (`reason:'zeus_grid'`), `driftChecker` (`_gridFilter` — altfel ACCOUNT_HALT), `recoveryBoot` (fara auto-SL la repornire).
+- **Lacate:** AT 'live' ⇄ grid TESTNET/LIVE (si bot holding), ARES; **Manual Trade pe moneda grid-ului pe bursa e BLOCAT pe server** (`/order/place` → 423 `code:GRID_SYMBOL`, mesaj in `error`); pe DEMO doar avertisment.
+- **LIVE: `GRID_LIVE_ENABLED`** in migrationFlags, default **false**, **PROTEJAT** (PROTECTED_FLAGS: se aprinde DOAR prin edit `data/migration_flags.json` + restart, de operator, dupa proba pe TESTNET). Plafon 50 boti reali pe server.
+- **Client:** DEMO / TESTNET / LIVE ca butoane; indisponibil → lacat + motivul serverului (`envs` din GET /bots); inactive cat se incarca (altfel „locked" fara motiv — gasit de test). TESTNET: confirmarea spune „real orders on Binance TESTNET"; LIVE: bifa „I understand this trades my real money" obligatorie. Cardul: mediul, „N orders on Binance", STOP-urile, „Cancel orders, keep position" pe bursa. Motive noi: `closed_on_exchange`, `start_failed`.
+- Teste: server `b514-grid-real` (22, pe o bursa FALSA in memorie: umpleri, STOP declansat, keep/close, cadere, kill, Manual 423, drift, adoptie); client `GridBotEnvs` (6), `gridLock` (+1).
+- Suita completa inainte de publicare: server 11.509 trecute / 0 picate; client 2587.

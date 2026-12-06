@@ -138,3 +138,9 @@
     font: italic 700 12px/1 Georgia, serif; color: var(--zg-c); background: rgba(0, 217, 255, .08);
     border: 1px solid rgba(0, 217, 255, .35); display: inline-flex; align-items: center; justify-content: center; }
 #zeus-grid .zg-info:focus-visible { outline: 2px solid var(--zg-c); outline-offset: 2px; }
+/* [b514] mediile ca butoane (cel indisponibil: lacat, apasat explica) + detaliile de pe Binance */
+#zeus-grid button.zg-env { cursor: pointer; font: inherit; display: inline-flex; align-items: center; }
+#zeus-grid button.zg-env:focus-visible { outline: 2px solid var(--zg-c); outline-offset: 2px; }
+#zeus-grid .zg-bot-exch { margin: 6px 0; font-size: 11px; color: #9fe8c4; }
+#zeus-grid .zg-check { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: 12px; color: #ffd36b; }
+#zeus-grid .zg-warn { color: #ffb4a8; }

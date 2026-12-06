@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   defaultsFor, stepRange, runSimulation, fetchSuggestion, chartPaths, stoppedLabel,
   fmtUsdt, fmtPrice, fmtPct, MAKER_FEE, HISTORY_DAYS,
-  fetchBots, startBot, stopBot, stopReasonLabel, fmtRuntime,
+  fetchBots, startBot, stopBot, stopReasonLabel, fmtRuntime, ENV_NAME,
+  type GridEnv, type EnvAvail,
   type GridForm, type SimResult, type Direction, type Spacing, type BotSummary, type BotFill,
 } from '../../grid/gridSim'
 import '../../styles/gridBot.css'
@@ -129,6 +130,7 @@ function Results({ r }: { r: SimResult }) {
 function BotCard({ b, fills, onStop, busy }: { b: BotSummary; fills: BotFill[]; onStop: (mode: 'cancel' | 'close') => void; busy: boolean }) {
   const [asking, setAsking] = useState(false)
   const live = b.status === 'running'
+  const real = b.env === 'testnet' || b.env === 'live'
   const tone = b.netPnl >= 0 ? 'up' : 'dn'
   const dir = b.params.direction[0].toUpperCase() + b.params.direction.slice(1)
   const cells: [string, string, string?][] = [
@@ -140,7 +142,7 @@ function BotCard({ b, fills, onStop, busy }: { b: BotSummary; fills: BotFill[]; 
   return (
     <section className={'zg-bot ' + (live ? 'zg-bot-live' : 'zg-bot-done')}>
       <div className="zg-bot-top">
-        <span className={'zg-bot-state' + (live ? ' on' : '')}><i />{live ? 'RUNNING' : 'STOPPED'} · DEMO</span>
+        <span className={'zg-bot-state' + (live ? ' on' : '')}><i />{live ? 'RUNNING' : 'STOPPED'} · {ENV_NAME[b.env] || 'DEMO'}</span>
         <span className="zg-bot-age">{live ? fmtRuntime(Date.now() - b.createdAt) : stopReasonLabel(b.stopReason)}</span>
       </div>
       <div className="zg-bot-cfg">{b.symbol} · {dir} · {fmtPrice(b.params.lower)} – {fmtPrice(b.params.upper)} · {b.params.grids} grids · {b.params.investment} USDT × {b.params.leverage}x</div>
@@ -157,6 +159,13 @@ function BotCard({ b, fills, onStop, busy }: { b: BotSummary; fills: BotFill[]; 
       <div className="zg-cells">
         {cells.map(([k, v, t]) => <div key={k} className="zg-cell"><span>{k}</span><b className={t || ''}>{v}</b></div>)}
       </div>
+      {real && (live || b.holding) && (
+        <div className="zg-bot-exch">
+          {live && <>{b.placedOrders ?? 0} orders on Binance</>}
+          {!live && b.holding && <>Position still open on Binance</>}
+          {(b.protections || []).map((t) => <span key={t.key}> · {t.key === 'stopLoss' ? 'stop-loss' : 'take-profit'} {fmtPrice(t.price)} on Binance</span>)}
+        </div>
+      )}
       {live && (
         <div className="zg-bot-orders">
           Waiting orders: {b.buyOrders.length} buy · {b.sellOrders.length} sell
@@ -183,14 +192,16 @@ function BotCard({ b, fills, onStop, busy }: { b: BotSummary; fills: BotFill[]; 
       {live && asking && (
         <div className="zg-confirm" role="dialog" aria-label="Stop the bot">
           <p>How do you want to stop it?</p>
-          <button type="button" className="zg-btn" onClick={() => { setAsking(false); onStop('cancel') }} disabled={busy}>Cancel orders only</button>
-          <small>The position stays open (virtual) at the stop price.</small>
+          <button type="button" className="zg-btn" onClick={() => { setAsking(false); onStop('cancel') }} disabled={busy}>{real ? 'Cancel orders, keep position' : 'Cancel orders only'}</button>
+          <small>{real ? `The position stays open on Binance with its stop-loss. Manual orders on ${b.symbol} stay locked until it is closed.` : 'The position stays open (virtual) at the stop price.'}</small>
           <button type="button" className="zg-btn zg-btn-stop" onClick={() => { setAsking(false); onStop('close') }} disabled={busy}>Cancel orders &amp; close position</button>
-          <small>Closes everything at market price.</small>
+          <small>{real ? 'Closes the position at market price on Binance.' : 'Closes everything at market price.'}</small>
           <button type="button" className="zg-link" onClick={() => setAsking(false)}>Keep it running</button>
         </div>
       )}
-      {live && <p className="zg-foot">The bot runs on the server — you can close the app. It reads closed 1-minute candles, so fills show up about a minute after they happen.</p>}
+      {live && <p className="zg-foot">{real
+        ? 'The bot runs on the server and checks Binance every 10 seconds — you can close the app.'
+        : 'The bot runs on the server — you can close the app. It reads closed 1-minute candles, so fills show up about a minute after they happen.'}</p>}
     </section>
   )
 }
@@ -201,14 +212,26 @@ function BotSection({ form, formOk }: { form: () => GridForm | null; formOk: boo
   const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  // [b514] unde ruleaza botul: DEMO / TESTNET / LIVE (cele indisponibile au lacat si motiv)
+  const [env, setEnv] = useState<GridEnv>('demo')
+  const [envs, setEnvs] = useState<EnvAvail>({ demo: { ok: true }, testnet: { ok: false }, live: { ok: false } })
+  const [realOk, setRealOk] = useState(false)
+  const picked = useRef(false)
   const ref = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
     const r = await fetchBots()
     if (r) {
-      setBots(r.bots); setFills(r.fills)
+      setBots(r.bots); setFills(r.fills); setEnvs(r.envs)
+      // prima incarcare: daca un bot ruleaza deja, arata mediul lui
+      if (!picked.current) {
+        picked.current = true
+        const run = r.bots.find((b) => b.status === 'running')
+        if (run) setEnv(run.env)
+      }
       // [b511] lacatele AT/ARES se actualizeaza imediat, nu la urmatoarea sincronizare AT
-      patchGridLock({ running: r.bots.filter((b) => b.status === 'running').map((b) => ({ id: b.id, env: b.env, symbol: b.symbol })) })
+      // [b514] si botii opriti care inca tin pozitia pe bursa
+      patchGridLock({ running: r.bots.filter((b) => b.status === 'running' || b.holding).map((b) => ({ id: b.id, env: b.env, symbol: b.symbol })) })
     }
   }, [])
 
@@ -223,19 +246,20 @@ function BotSection({ form, formOk }: { form: () => GridForm | null; formOk: boo
     return () => clearInterval(iv)
   }, [load])
 
-  const running = bots?.find((b) => b.status === 'running' && b.env === 'demo') || null
+  const running = bots?.find((b) => b.status === 'running' && b.env === env) || null
   const lockState = useGridLock()
   // [b513] ARES nu vine prin sincronizarea AT → il luam din aresStore (sursa lui reala)
   const aresOn = useAresStore((st) => st.aresActive === true)
-  const startLock = gridStartLock('demo', { ...lockState, aresActive: lockState.aresActive || aresOn })
-  const last = running || bots?.[0] || null
+  const startLock = gridStartLock(env, { ...lockState, aresActive: lockState.aresActive || aresOn })
+  const last = running || bots?.find((b) => b.env === env) || null
+  const E = ENV_NAME[env]
   const f = form()
 
   async function doStart() {
     const fm = form()
     if (!fm) return
     setBusy(true); setErr('')
-    const r = await startBot(fm)
+    const r = await startBot(fm, env)
     setBusy(false); setAsking(false)
     if (!r.ok) { setErr(r.error); return }
     await load()
@@ -252,28 +276,43 @@ function BotSection({ form, formOk }: { form: () => GridForm | null; formOk: boo
   return (
     <div className="zg-botsec" ref={ref}>
       <div className="zg-envs" role="group" aria-label="Where the bot runs">
-        <span className="zg-env on">DEMO</span>
-        <span className="zg-env off" title="Comes after DEMO">TESTNET · soon</span>
-        <span className="zg-env off" title="Comes after TESTNET">LIVE · soon</span>
+        {(['demo', 'testnet', 'live'] as GridEnv[]).map((e) => {
+          const a = envs[e]
+          const loading = bots === null && e !== 'demo' // pana raspunde serverul nu stim daca e liber
+          return (
+            <button key={e} type="button" className={'zg-env' + (env === e ? ' on' : '') + (a.ok ? '' : ' off')} aria-pressed={env === e} disabled={loading}
+              onClick={() => {
+                if (!a.ok) { void appConfirm({ title: `${ENV_NAME[e]} is locked`, body: a.reason || 'Not available yet.', tone: 'info', confirmLabel: 'OK', cancelLabel: 'Close' }); return }
+                setEnv(e); setAsking(false); setErr(''); setRealOk(false)
+              }}>
+              {!a.ok && !loading && <LockGlyph testId="env-lock" />}{ENV_NAME[e]}
+            </button>
+          )
+        })}
       </div>
-      {last && <BotCard b={last} fills={last === running || last === bots?.[0] ? fills : []} onStop={doStop} busy={busy} />}
+      {last && <BotCard b={last} fills={last.id === bots?.[0]?.id ? fills : []} onStop={doStop} busy={busy} />}
       {!running && bots !== null && !asking && (
         <button type="button" className={'zg-btn zg-btn-go zg-start' + (startLock ? ' zg-locked' : '')} onClick={() => {
           setErr('')
           if (startLock) { void appConfirm({ title: startLock.title, body: startLock.body, tone: 'info', confirmLabel: 'OK', cancelLabel: 'Close' }); return }
           if (!formOk) { setErr('Set the price range first, or tap Suggest range'); return }
           setAsking(true)
-        }} disabled={busy}>{startLock && <LockGlyph testId="grid-start-lock" />}Start on DEMO</button>
+        }} disabled={busy}>{startLock && <LockGlyph testId="grid-start-lock" />}Start on {E}</button>
       )}
       {!running && asking && f && (
         <div className="zg-confirm" role="dialog" aria-label="Start the bot">
-          <p><b>Start Zeus Grid on DEMO?</b></p>
+          <p><b>Start Zeus Grid on {E}?</b></p>
           <ul>
             <li>{f.symbol} · {f.direction} · {fmtPrice(f.lower)} – {fmtPrice(f.upper)} · {f.grids} grids ({f.spacing === 'geometric' ? 'equal %' : 'equal $'})</li>
             <li>{f.investment} USDT × {f.leverage}x{f.stopLoss ? ' · stop-loss ' + fmtPrice(f.stopLoss) : ''}{f.takeProfit ? ' · take-profit ' + fmtPrice(f.takeProfit) : ''}</li>
-            <li>Virtual money — no orders reach Binance. It keeps running on the server when you close the app.</li>
+            {env === 'demo' && <li>Virtual money — no orders reach Binance. It keeps running on the server when you close the app.</li>}
+            {env === 'testnet' && <li>Places real orders on Binance TESTNET (test money) with your connected key: an opening trade, a stop on Binance, then one order per grid. It keeps running on the server when you close the app.</li>}
+            {env === 'live' && <li className="zg-warn">Places REAL orders on Binance LIVE with your real money: an opening trade, a stop on Binance, then one order per grid. Losses are real. It keeps running on the server when you close the app.</li>}
           </ul>
-          <button type="button" className="zg-btn zg-btn-go" onClick={doStart} disabled={busy}>{busy ? 'Starting…' : 'Start bot'}</button>
+          {env === 'live' && (
+            <label className="zg-check"><input type="checkbox" checked={realOk} onChange={(e) => setRealOk(e.target.checked)} /> I understand this trades my real money</label>
+          )}
+          <button type="button" className="zg-btn zg-btn-go" onClick={doStart} disabled={busy || (env === 'live' && !realOk)}>{busy ? 'Starting…' : 'Start bot'}</button>
           <button type="button" className="zg-link" onClick={() => setAsking(false)}>Not now</button>
         </div>
       )}
@@ -363,7 +402,7 @@ export function GridBotPanel() {
           <button type="button" className="zg-info" aria-label="What the simulator does" onClick={showSimInfo}>i</button>
         </span>
       </header>
-      <p className="zg-lead">Test a grid on real past prices, then run it as a bot on DEMO. The simulator places no orders.</p>
+      <p className="zg-lead">Test a grid on real past prices, then run it as a bot on DEMO, TESTNET or LIVE. The simulator places no orders.</p>
 
       <div className="zg-form">
         <div className="zg-row">
@@ -413,7 +452,7 @@ export function GridBotPanel() {
       <BotSection form={formOf} formOk={d.lower.trim() !== '' && d.upper.trim() !== ''} />
 
       <footer className="zg-next">
-        <b>One engine at a time:</b> while a grid runs, AutoTrade (on that mode) and ARES are locked, and the grid is locked while AutoTrade or ARES runs. The kill switch stops the grid too. TESTNET and LIVE come next.
+        <b>One engine at a time:</b> while a grid runs, AutoTrade (on that mode) and ARES are locked, and the grid is locked while AutoTrade or ARES runs. On TESTNET/LIVE, manual orders on the grid's symbol are locked too. The kill switch cancels the grid's orders.
       </footer>
     </div>
   )

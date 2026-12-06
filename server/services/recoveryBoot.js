@@ -306,6 +306,13 @@ async function _reconcileUser(uid, exchange) {
     // existing RECOVERY_EXCHANGE_ONLY_POSITION detection audit for forensics.
     // exchangeBySymbol still contains unmatched exchange positions after step 3a deletions.
     for (const [symbol, exchPos] of exchangeBySymbol.entries()) {
+        // [b514] pozitia lui Zeus Grid: are STOP-ul ei pe bursa si grid-ul o administreaza — fara auto-SL
+        try {
+            if (require('./grid/gridReal').ownsSymbol(uid, symbol)) {
+                _logInfo('RECOVERY_BOOT', `uid=${uid}: ${symbol} on ${exchange} belongs to Zeus Grid — left to the grid`);
+                continue;
+            }
+        } catch (_) { /* */ }
         // 3c.1 Forensic detection audit (preserved from pre-Task E behavior)
         try {
             db.prepare(

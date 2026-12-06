@@ -29,7 +29,7 @@ const FLAGS_FILE = _UNDER_TEST
 // via any runtime/admin route — only the formal operator procedure (JSON edit +
 // restart). Shared so every caller (set() guard + both admin routes) uses one
 // source of truth and cannot drift.
-const PROTECTED_FLAGS = new Set(['_SRV_POS_REAL_ENABLED', '_USERDATA_STREAM_REAL_ENABLED']);
+const PROTECTED_FLAGS = new Set(['_SRV_POS_REAL_ENABLED', '_USERDATA_STREAM_REAL_ENABLED', 'GRID_LIVE_ENABLED']);
 
 // ── Defaults: current safe behavior (client does everything) ──
 // Adding a REAL-path flag? Add a coherence rule in services/realGateCoherence.js.
@@ -71,6 +71,9 @@ const DEFAULTS = {
     // behaviour identical to every day until today. Flipping it ON changes
     // entry confidence, so it is the operator's call, not a deploy decision.
     TILT_GUARD_ENABLED: false,
+    // [b514] GRID_LIVE_ENABLED — Zeus Grid pune ordine pe Binance LIVE (bani reali). Default OFF;
+    // PROTEJAT: se aprinde doar prin procedura operatorului (edit JSON + restart), dupa proba pe TESTNET.
+    GRID_LIVE_ENABLED: false,
     // [2026-06-19] CHART_BACKFILL_ENABLED — lazy historical backfill on left-edge
     // scroll (up to 5000 bars/symbol×tf). Default ON (operator-requested feature).
     // Flip OFF for instant rollback: client stops backfilling, _capKlines reverts
@@ -519,6 +522,7 @@ module.exports = {
     get R1_ENFORCEMENT_MODE() { return _R1_ENFORCEMENT_MODE; },   // 'advisory' | 'blocking'
     get ALT_WS_FEEDS() { return flags.ALT_WS_FEEDS; },
     get TILT_GUARD_ENABLED() { return flags.TILT_GUARD_ENABLED; },
+    get GRID_LIVE_ENABLED() { return flags.GRID_LIVE_ENABLED; },
     get CHART_BACKFILL_ENABLED() { return flags.CHART_BACKFILL_ENABLED; },
     // [Phase 2 S4-B0] Bybit safety flags — inert until S4-B1+ ship.
     get BYBIT_TESTNET_ENABLED() { return flags.BYBIT_TESTNET_ENABLED; },

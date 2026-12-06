@@ -84,7 +84,9 @@ export function GridManualWarning({ symbol, mode }: { symbol: string; mode: 'dem
       margin: '6px 12px', padding: '7px 9px', borderRadius: 8, fontSize: 11, lineHeight: 1.4,
       color: '#ffd36b', background: 'rgba(255,211,107,.07)', border: '1px solid rgba(255,211,107,.3)',
     }}>
-      Zeus Grid is running on {b.symbol} ({envName(b.env)}). A manual trade on {b.symbol} mixes with the grid&apos;s position — one position per symbol on the exchange.
+      {b.env === 'demo'
+        ? <>Zeus Grid is running on {b.symbol} ({envName(b.env)}). A manual trade on {b.symbol} mixes with the grid&apos;s position — one position per symbol on the exchange.</>
+        : <>Zeus Grid holds {b.symbol} on Binance ({envName(b.env)}). Manual orders on {b.symbol} are locked while the grid runs or keeps its position — stop the grid in Zeus Grid to trade it by hand.</>}
     </div>
   )
 }

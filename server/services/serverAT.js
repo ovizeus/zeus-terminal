@@ -5388,6 +5388,11 @@ function _buildExternalEntry(data, seq, adoptedSL) {
     };
 }
 
+// [b514] Pozitia de pe bursa e a lui Zeus Grid (TESTNET/LIVE)? Atunci reconcilierea n-o adopta, n-o inchide.
+function _gridOwns(userId, symbol) {
+    try { return require('./grid/gridReal').ownsSymbol(userId, symbol); } catch (_) { return false; }
+}
+
 function _syncExternalPosition(data) {
     if (!data || typeof data !== 'object') {
         return { ok: false, error: 'Missing data object' };
@@ -5396,6 +5401,11 @@ function _syncExternalPosition(data) {
         return { ok: false, error: 'Missing required fields (userId, symbol, side, entryPrice, qty)' };
     }
     const userId = data.userId;
+    // [b514] pozitia lui Zeus Grid: grid-ul o administreaza (ordinele zg_ + STOP-ul de pe bursa)
+    if (_gridOwns(userId, data.symbol)) {
+        logger.info('AT_RECON', `External adopt SKIPPED uid=${userId} sym=${data.symbol} — Zeus Grid owns this position`);
+        return { ok: false, skipped: true, reason: 'zeus_grid' };
+    }
     // [DUAL-WRITE DUP FIX 2026-06-15] Refuse to adopt a same-side duplicate. If
     // serverAT already holds an OPEN non-demo position for this (user, symbol,
     // side), the exchange position recon "found" IS that same physical position
@@ -6491,6 +6501,8 @@ async function _runReconciliation(isStartup) {
                         logger.warn(label, `ORPHAN-ROOT-DIAG uid=${userId} ${bpos.side} ${symbol}: groupExch=${exchange} ulpCount=${userLivePositions.length} globalMatches=${_gm.length} :: ${_gm.map(pp => `seq=${pp.seq} live=${pp.live && pp.live.status} mode=${pp.mode} exch=${pp.exchange} status=${pp.status} pending=${pp._livePending} recon=${_isReconcilablePosition(pp)}`).join(' || ') || '<NONE in _positions>'}`);
                     } catch (_) { }
                     const _orphanKey = `${userId}:${heldKey}`;
+                    // [b514] pozitia lui Zeus Grid nu e orfana: nici alerta, nici adoptie, nici inchidere
+                    if (_gridOwns(userId, symbol)) { _orphanPending.delete(_orphanKey); continue; }
 
                     // [DEDUP-GUARD 2026-06-18 / Stage 1] One-way account → ONE net position
                     // per (symbol,side). If the engine ALREADY tracks any non-demo record for

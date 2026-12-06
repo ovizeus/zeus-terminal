@@ -12509,6 +12509,15 @@ migrate('442_grid_bots', () => {
     `);
 });
 
+// [b514] ZEUS GRID pe bursa (TESTNET/LIVE): `holding` = botul s-a oprit cu pozitia LASATA deschisa
+// (Stop → keep) — grid-ul o „detine" in continuare (reconcilierea AT, drift, recovery o lasa in pace)
+// pana cand pozitia de pe bursa ajunge la zero.
+migrate('443_grid_bots_real', () => {
+    const cols = db.prepare('PRAGMA table_info(grid_bots)').all().map((c) => c.name);
+    if (!cols.includes('holding')) db.exec('ALTER TABLE grid_bots ADD COLUMN holding INTEGER NOT NULL DEFAULT 0');
+    db.exec('CREATE INDEX IF NOT EXISTS idx_grid_bots_owner ON grid_bots(user_id, symbol, env)');
+});
+
 module.exports = {
     db,
     byoiInsertDraft, byoiUpdateDraft, byoiGetOwned, byoiListForUser, byoiDeleteDraft,

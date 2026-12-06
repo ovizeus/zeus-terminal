@@ -19,7 +19,7 @@ const TICK_MS = 20000;
 const MAX_CATCHUP = 1000;
 const MAX_RUNNING = 500;            // plafon pe tot serverul (greutate Binance, memorie)
 const START_THROTTLE_MS = 5000;
-const ENVS_READY = new Set(['demo']);
+const ENVS_READY = new Set(['demo', 'testnet', 'live']); // [b514] TESTNET/LIVE → gridReal (ordine pe Binance)
 const SYMBOL_RE = /^[A-Z0-9]{2,20}USDT$/;
 const MAKER_FEE = 0.0002, TAKER_FEE = 0.0005;
 
@@ -35,7 +35,7 @@ function _s() {
     _st = {
         insert: db.prepare('INSERT INTO grid_bots (user_id, env, symbol, status, params_json, state_json, start_price, last_ts, last_price, created_at, updated_at)'
             + " VALUES (?, ?, ?, 'running', ?, ?, ?, ?, ?, ?, ?)"),
-        running: db.prepare("SELECT * FROM grid_bots WHERE status = 'running' ORDER BY id"),
+        running: db.prepare("SELECT * FROM grid_bots WHERE status = 'running' AND env = 'demo' ORDER BY id"), // [b514] doar DEMO; TESTNET/LIVE au bucla lor (gridReal)
         runningFor: db.prepare("SELECT id FROM grid_bots WHERE user_id = ? AND env = ? AND status = 'running'"),
         countRunning: db.prepare("SELECT COUNT(*) AS n FROM grid_bots WHERE status = 'running'"),
         byId: db.prepare('SELECT * FROM grid_bots WHERE id = ?'),
@@ -44,8 +44,9 @@ function _s() {
         mine: db.prepare("SELECT * FROM grid_bots WHERE user_id = ? ORDER BY (status = 'running') DESC, id DESC LIMIT 10"),
         fill: db.prepare('INSERT INTO grid_fills (bot_id, user_id, ts, kind, grid, action, price, qty, pnl, fee) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'),
         fills: db.prepare('SELECT ts, kind, grid, action, price, qty, pnl, fee FROM grid_fills WHERE bot_id = ? ORDER BY id DESC LIMIT 40'),
-        runningOf: db.prepare("SELECT id, env, symbol FROM grid_bots WHERE user_id = ? AND status = 'running' ORDER BY id"),
-        runningRowsOf: db.prepare("SELECT * FROM grid_bots WHERE user_id = ? AND status = 'running'"),
+        // [b514] si botii opriti care inca TIN pozitia pe bursa (holding) tin lacatele AT/ARES
+        runningOf: db.prepare("SELECT id, env, symbol FROM grid_bots WHERE user_id = ? AND (status = 'running' OR holding = 1) ORDER BY id"),
+        runningRowsOf: db.prepare("SELECT * FROM grid_bots WHERE user_id = ? AND status = 'running' AND env = 'demo'"),
     };
     return _st;
 }
@@ -116,6 +117,8 @@ function haltAll(uid, reason = 'kill_switch', now = Date.now()) {
             n++;
         } catch (err) { _log('error', `halt bot ${row.id}: ${err && err.message}`); }
     }
+    // [b514] botii de pe bursa: anularea ordinelor merge asincron (pozitia ramane cu STOP-ul ei)
+    try { n += require('./gridReal').haltAll(uid, reason); } catch (err) { _log('error', `halt real uid=${uid}: ${err && err.message}`); }
     if (n) _log('warn', `halted ${n} bot(s) uid=${uid}: ${reason}`);
     return n;
 }
@@ -142,7 +145,7 @@ function _startBlock(uid, env) {
 async function start(uid, body, now = Date.now()) {
     const b = body || {};
     const env = String(b.env || '').toLowerCase();
-    if (!ENVS_READY.has(env)) return { ok: false, status: 400, error: 'Zeus Grid runs on DEMO for now — TESTNET and LIVE come next' };
+    if (!ENVS_READY.has(env)) return { ok: false, status: 400, error: 'Pick DEMO, TESTNET or LIVE' };
     const symbol = String(b.symbol || '').toUpperCase();
     if (!SYMBOL_RE.test(symbol)) return { ok: false, status: 400, error: 'Pick a USDT futures symbol' };
     const p = parseParams(b);
@@ -159,6 +162,12 @@ async function start(uid, body, now = Date.now()) {
 
     const cur = await _latest(symbol);
     if (!cur || !(cur.price > 0)) return { ok: false, status: 502, error: 'No live price for ' + symbol + ' right now' };
+    if (env !== 'demo') {
+        // [b514] ordine reale pe Binance (TESTNET/LIVE)
+        const r = await require('./gridReal').start(uid, env, symbol, p, cur.price, now);
+        if (!r.ok) return r;
+        return { ok: true, bot: summarize(S.byId.get(r.id)) };
+    }
     const state = engine.init(p, cur.price);
     const info = S.insert.run(uid, env, symbol, JSON.stringify(p), JSON.stringify(state), cur.price, cur.formingOpen, cur.price, now, now);
     _log('info', `start uid=${uid} env=${env} ${symbol} ${p.direction} ${p.lower}-${p.upper} x${p.grids} @${cur.price}`);
@@ -231,6 +240,12 @@ async function stop(uid, botId, mode, now = Date.now()) {
     let row = S.byId.get(Number(botId));
     if (!row || row.user_id !== uid) return { ok: false, status: 404, error: 'Bot not found' };
     if (row.status !== 'running') return { ok: false, status: 409, error: 'This bot is already stopped' };
+    if (row.env !== 'demo') {
+        // [b514] pe bursa: anuleaza ordinele; 'close' inchide si pozitia la piata
+        const r = await require('./gridReal').stop(uid, row, mode === 'close' ? 'close' : 'cancel', null, now);
+        if (!r.ok) return r;
+        return { ok: true, bot: summarize(S.byId.get(row.id)) };
+    }
     // intai lumanarile inchise ramase, ca oprirea sa porneasca din starea la zi
     const closedUpTo = Math.floor(now / MIN) * MIN - MIN;
     try {
@@ -282,6 +297,9 @@ function summarize(row) {
         buyOrders: pend.filter((o) => o.action === 'buy').map((o) => o.price),
         sellOrders: pend.filter((o) => o.action === 'sell').map((o) => o.price),
         createdAt: row.created_at, stoppedAt: row.stopped_at, lastCandleTs: row.last_ts,
+        holding: row.holding === 1, // [b514] oprit cu pozitia lasata deschisa pe bursa (cu STOP-ul ei)
+        placedOrders: s.exch ? Object.keys(s.exch.orders || {}).length : null,
+        protections: s.exch ? (s.exch.triggers || []).map((t) => ({ key: t.key, price: t.price })) : [],
     };
 }
 
@@ -291,7 +309,9 @@ function list(uid) {
     const bots = rows.map(summarize);
     const focus = rows[0];
     const fills = focus ? S.fills.all(focus.id) : [];
-    return { ok: true, bots, fills, focusId: focus ? focus.id : null };
+    let envs = { demo: { ok: true } };
+    try { envs = require('./gridReal').availability(uid); } catch (_) { /* */ }
+    return { ok: true, bots, fills, focusId: focus ? focus.id : null, envs };
 }
 
 function startLoop() {
@@ -299,8 +319,9 @@ function startLoop() {
     _timer = setInterval(() => { tick().catch((e) => _log('error', 'tick: ' + (e && e.message))); }, TICK_MS);
     if (_timer.unref) _timer.unref();
     _log('info', 'started — DEMO bots every 20s');
+    try { require('./gridReal').startLoop(); } catch (err) { _log('error', 'real loop: ' + (err && err.message)); }
 }
-function stopLoop() { if (_timer) clearInterval(_timer); _timer = null; }
+function stopLoop() { if (_timer) clearInterval(_timer); _timer = null; try { require('./gridReal').stopLoop(); } catch (_) { /* */ } }
 
 module.exports = {
     start, stop, tick, list, summarize, parseParams, startLoop, stopLoop,

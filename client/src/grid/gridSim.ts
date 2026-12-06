@@ -144,14 +144,23 @@ export async function fetchSuggestion(symbol: string, days: number): Promise<Sug
 // ── [b510] botul pe DEMO (pe server) ─────────────────────────────────────────
 export interface BotSummary {
   id: number; env: 'demo' | 'testnet' | 'live'; symbol: string; status: 'running' | 'stopped'
-  stopReason: null | 'stop_loss' | 'take_profit' | 'liquidated' | 'manual_close' | 'manual_cancel' | 'kill_switch'
+  stopReason: null | 'stop_loss' | 'take_profit' | 'liquidated' | 'manual_close' | 'manual_cancel' | 'kill_switch' | 'closed_on_exchange' | 'start_failed'
   params: { lower: number; upper: number; grids: number; spacing: Spacing; direction: Direction; investment: number; leverage: number; stopLoss: number | null; takeProfit: number | null }
   startPrice: number; markPrice: number; levels: number[]; qtyPerGrid: number
   gridProfit: number; closePnl: number; fees: number; unrealized: number; netPnl: number; netPct: number
   cycles: number; buys: number; sells: number; position: number
   buyOrders: number[]; sellOrders: number[]
   createdAt: number; stoppedAt: number | null; lastCandleTs: number
+  /** [b514] pe bursa: oprit cu pozitia lasata deschisa (cu STOP-ul ei) */
+  holding?: boolean
+  /** [b514] cate ordine are acum pe Binance */
+  placedOrders?: number | null
+  /** [b514] STOP-urile de pe Binance */
+  protections?: { key: 'stopLoss' | 'takeProfit'; price: number }[]
 }
+export type GridEnv = 'demo' | 'testnet' | 'live'
+export type EnvAvail = Record<GridEnv, { ok: boolean; reason?: string }>
+export const ENV_NAME: Record<GridEnv, string> = { demo: 'DEMO', testnet: 'TESTNET', live: 'LIVE' }
 export interface BotFill { ts: number; kind: string; grid: number | null; action: 'buy' | 'sell' | null; price: number; qty: number | null; pnl: number | null; fee: number | null }
 
 async function post(url: string, body: unknown): Promise<any> {
@@ -167,18 +176,21 @@ async function post(url: string, body: unknown): Promise<any> {
   }
 }
 
-export async function fetchBots(): Promise<{ bots: BotSummary[]; fills: BotFill[] } | null> {
+export async function fetchBots(): Promise<{ bots: BotSummary[]; fills: BotFill[]; envs: EnvAvail } | null> {
   try {
     const r = await fetch('/api/grid/bots', { credentials: 'same-origin' })
     const j = await readJson(r)
     if (!j || j.ok !== true) return null
-    return { bots: Array.isArray(j.bots) ? j.bots : [], fills: Array.isArray(j.fills) ? j.fills : [] }
+    const envs: EnvAvail = j.envs && typeof j.envs === 'object'
+      ? { demo: { ok: true }, testnet: j.envs.testnet || { ok: false }, live: j.envs.live || { ok: false } }
+      : { demo: { ok: true }, testnet: { ok: false }, live: { ok: false } }
+    return { bots: Array.isArray(j.bots) ? j.bots : [], fills: Array.isArray(j.fills) ? j.fills : [], envs }
   } catch {
     return null
   }
 }
-export async function startBot(form: GridForm): Promise<{ ok: true } | { ok: false; error: string }> {
-  const j = await post('/api/grid/bots/start', { env: 'demo', ...form })
+export async function startBot(form: GridForm, env: GridEnv = 'demo'): Promise<{ ok: true } | { ok: false; error: string }> {
+  const j = await post('/api/grid/bots/start', { env, ...form })
   return j && j.ok === true ? { ok: true } : { ok: false, error: (j && j.error) || 'Could not start the bot' }
 }
 export async function stopBot(id: number, mode: 'cancel' | 'close'): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -194,6 +206,8 @@ export function stopReasonLabel(r: BotSummary['stopReason']): string {
     case 'manual_close': return 'Stopped by you — position closed'
     case 'manual_cancel': return 'Stopped by you — orders cancelled, position left open'
     case 'kill_switch': return 'Stopped by the kill switch — orders cancelled'
+    case 'closed_on_exchange': return 'Position closed on Binance (stop, take-profit, liquidation or by hand) — grid stopped'
+    case 'start_failed': return 'The grid did not start — Binance refused an order, nothing was left open'
     default: return 'Stopped'
   }
 }

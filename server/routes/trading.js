@@ -255,6 +255,14 @@ router.post('/order/place', validateOrderBody, async (req, res) => {
       return res.status(500).json({ ok: false, error: e.message });
     }
   }
+  // [b514] LACAT Zeus Grid: pe bursa (TESTNET/LIVE) moneda grid-ului e a grid-ului. Un ordin manual
+  // s-ar amesteca in pozitia lui (One-way = o pozitie pe moneda) si i-ar strica socotelile.
+  try {
+    const _sym = String(req.body.symbol || '').toUpperCase();
+    if (_sym && require('../services/grid/gridReal').ownsSymbol(req.user.id, _sym)) {
+      return res.status(423).json({ ok: false, code: 'GRID_SYMBOL', error: `Zeus Grid holds ${_sym} on Binance. Manual orders on ${_sym} are locked while the grid runs (or keeps its position), so they never mix with the grid's position. Use another symbol, or stop the grid and close its position in Zeus Grid.` });
+    }
+  } catch (_) { /* */ }
   // [SP2-b 2026-06-07] Defense-in-depth: when the server FULLY owns entries
   // for this user (SERVER_AT_FULL_OWNERSHIP + cutover, testnet-only), reject
   // client-originated AUTO opens. A fresh client whose serverActive lockout
