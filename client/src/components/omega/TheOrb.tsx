@@ -3,11 +3,10 @@ import type { Mood } from './omegaApi'
 import { MOOD_COLOR } from './omegaApi'
 import { TheOrbFluid } from './TheOrbFluid'
 import { loadThree, startReactor, type ReactorHandle } from './omegaReactor'
-import { useMarketStore } from '../../stores'
 
 /**
- * [b525] The Orb = Reactorul Ω (omegaReactor.ts): Ω auriu 3D, 5 inele in culoarea starii,
- * BTC/ETH pe orbita (verde/rosu dupa 24h), val de lumina la fiecare gand nou.
+ * [b525/b526] The Orb = Reactorul Ω (fara BTC/ETH din b526) (omegaReactor.ts): Ω auriu 3D, 5 inele in culoarea starii,
+ * val de lumina la fiecare gand nou.
  * Daca three.js sau WebGL nu merg → orbul vechi (TheOrbFluid). Revenire completa: tag pre-b525.
  * Se opreste cand nu e pe ecran sau aplicatia e in fundal. Merge si cu „reduce motion"
  * pornit — operatorul il are pornit (b513).
@@ -25,8 +24,6 @@ export function TheOrb({ mood, intensity, pulseKey }: Props) {
     const rootRef = useRef<HTMLDivElement | null>(null)
     const hRef = useRef<ReactorHandle | null>(null)
     const moodColor = MOOD_COLOR[mood] || '#00d4ff'
-    const btcChg = useMarketStore((s) => (s.wlPrices && s.wlPrices.BTCUSDT ? s.wlPrices.BTCUSDT.chg : null))
-    const ethChg = useMarketStore((s) => (s.wlPrices && s.wlPrices.ETHUSDT ? s.wlPrices.ETHUSDT.chg : null))
 
     // incarcare three.js → reactor; altfel orbul vechi
     useEffect(() => {
@@ -65,7 +62,6 @@ export function TheOrb({ mood, intensity, pulseKey }: Props) {
 
     useEffect(() => { hRef.current?.setMood(moodColor) }, [moodColor, mode])
     useEffect(() => { hRef.current?.setIntensity(intensity) }, [intensity, mode])
-    useEffect(() => { hRef.current?.setSats(btcChg, ethChg) }, [btcChg, ethChg, mode])
     const firstPulse = useRef(true)
     useEffect(() => {
         if (firstPulse.current) { firstPulse.current = false; return }

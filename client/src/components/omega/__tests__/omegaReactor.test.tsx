@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { omegaOutline, satColor, ringOpacity, THREE_SRC } from '../omegaReactor'
+import { omegaOutline, ringOpacity, THREE_SRC } from '../omegaReactor'
 
 describe('reactor — partile pure', () => {
   it('conturul Ω e inchis, fara NaN si simetric fata de axa verticala', () => {
@@ -19,12 +19,12 @@ describe('reactor — partile pure', () => {
     expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(2)   // picioarele ies in afara arcului
     expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(2)
   })
-  it('satelitii: verde pe plus, rosu pe minus, gri fara date', () => {
-    expect(satColor(1.2)).toBe('#19e08a')
-    expect(satColor(0)).toBe('#19e08a')
-    expect(satColor(-0.4)).toBe('#ff4d6d')
-    expect(satColor(null)).toBe('#8a96a8')
-    expect(satColor(NaN)).toBe('#8a96a8')
+  it('[b526] fara BTC/ETH pe orbita (cerut de operator) si mai usor pe telefon', () => {
+    const src = readFileSync(join(__dirname, '../omegaReactor.ts'), 'utf8')
+    expect(src).not.toMatch(/_coinTexture|mkSat|setSats/)
+    expect(src).toMatch(/Math\.min\(window\.devicePixelRatio \|\| 1, 1\.5\)/)
+    const orb = readFileSync(join(__dirname, '../TheOrb.tsx'), 'utf8')
+    expect(orb).not.toMatch(/BTCUSDT|ETHUSDT|useMarketStore/)
   })
   it('inelele: mai aprinse cu intensitate mai mare, mereu intre 0,12 si 0,95', () => {
     for (let i = 0; i < 5; i++) for (const t of [0, 1.3, 7.9]) {
@@ -52,7 +52,7 @@ describe('TheOrb — cadru', () => {
     vi.doMock('../omegaReactor', async (orig) => ({
       ...(await orig<object>()),
       loadThree: () => Promise.resolve({}),
-      startReactor: () => ({ setMood() {}, setIntensity() {}, pulse() {}, setSats() {}, setActive() {}, resize() {}, stop() {} }),
+      startReactor: () => ({ setMood() {}, setIntensity() {}, pulse() {}, setActive() {}, resize() {}, stop() {} }),
     }))
     const { TheOrb } = await import('../TheOrb')
     const { container } = render(<TheOrb mood="FOCUSED" intensity={0.5} pulseKey={1} />)

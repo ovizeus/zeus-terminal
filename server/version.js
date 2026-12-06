@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.495',
-    build: 524,
+    version: '1.7.496',
+    build: 525,
     date: '2026-12-06',
     changelog: [
+        'b526 v1.7.496 - OMEGA: Reactorul Ω fara BTC/ETH pe orbita (doar Ω si inelele) si mai usor pe telefon.',
         'b525 v1.7.495 - OMEGA: orbul nou = Reactorul Ω 3D (Ω auriu, 5 inele in culoarea starii, BTC/ETH pe orbita verde/rosu, val de lumina la fiecare gand). Orbul vechi ramane rezerva.',
         'b524 v1.7.494 - OMEGA → Ring 5: tabelul time-stop din umbra (10/20/30 min) si iesirile cu stopul nemutat de DSL, in dolari.',
         'b523 v1.7.493 - Umbra time-stop (10/20/30 min, sub +0,1%) si marcajul dslSlMoved in jurnal. Doar masuratori: nu inchide si nu muta nimic.',

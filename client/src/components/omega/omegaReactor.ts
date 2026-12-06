@@ -2,7 +2,7 @@
 // [b525] Reactorul Ω — orbul OMEGA in 3D (cerut de operator 6 dec, varianta A).
 //   • Ω auriu extrudat, care se leagana incet (nu se intoarce pe muchie)
 //   • 5 inele de lumina pe orbite inclinate — culoarea starii (mood), aprinse dupa intensitate
-//   • BTC si ETH = sateliti pe orbita; lumina din spate verde/rosu dupa schimbarea pe 24h
+//   • [b526] fara BTC/ETH pe orbita (cerut de operator: „lasa doar pe el”)
 //   • un gand nou al lui OMEGA → un val de lumina din miez
 // three.js e cel deja servit pentru robotul de pe pagina de pornire (r128) — se incarca
 // doar cand se deschide OMEGA. Fara blur/ceata. Daca WebGL nu merge, TheOrb pune orbul vechi.
@@ -10,14 +10,6 @@
 // ════════════════════════════════════════════════════════════════════════════
 
 export const THREE_SRC = '/assets/landing/three-r128.min.js'
-
-const GREEN = '#19e08a', RED = '#ff4d6d', GREY = '#8a96a8'
-
-/** Lumina satelitului dupa schimbarea pe 24h (%). */
-export function satColor(chg: number | null | undefined): string {
-  if (chg == null || !Number.isFinite(chg)) return GREY
-  return chg >= 0 ? GREEN : RED
-}
 
 /** Opacitatea inelului i la timpul t (s): baza din intensitate + o respiratie lenta, defazata pe inel. */
 export function ringOpacity(intensity: number, i: number, t: number): number {
@@ -70,31 +62,9 @@ export interface ReactorHandle {
   setMood(color: string): void
   setIntensity(k: number): void
   pulse(): void
-  setSats(btcChg: number | null, ethChg: number | null): void
   setActive(on: boolean): void
   resize(): void
   stop(): void
-}
-
-function _coinTexture(T: any, kind: 'btc' | 'eth'): any {
-  const c = document.createElement('canvas'); c.width = c.height = 256
-  const g = c.getContext('2d')!
-  const grd = g.createRadialGradient(98, 82, 10, 128, 128, 124)
-  if (kind === 'btc') { grd.addColorStop(0, '#ffe88a'); grd.addColorStop(0.55, '#f7931a'); grd.addColorStop(1, '#9c5a08') }
-  else { grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.55, '#cfd3dd'); grd.addColorStop(1, '#7e8493') }
-  g.fillStyle = grd; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill()
-  g.lineWidth = 5; g.strokeStyle = kind === 'btc' ? '#7a4708' : '#565c6b'; g.stroke()
-  g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.arc(128, 128, 100, 0, Math.PI * 2); g.stroke()
-  if (kind === 'btc') {
-    g.fillStyle = '#fff'; g.font = '900 140px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('₿', 128, 136)
-  } else {
-    g.save(); g.translate(128, 125); g.scale(2.55, 2.55)
-    const poly = (p: number[], col: string) => { g.fillStyle = col; g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fill() }
-    poly([0, -30, -17, 4, 0, -9, 17, 4], '#3a3f4c'); poly([0, -7, -17, 5, 0, 8, 17, 5], '#565c6b'); poly([0, 33, -17, 9, 0, 14, 17, 9], '#3a3f4c')
-    g.restore()
-  }
-  const tex = new T.CanvasTexture(c)
-  return tex
 }
 
 function _glowTexture(T: any): any {
@@ -111,7 +81,7 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
   let renderer: any
   try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' }) } catch (_) { return null }
   if (!renderer || !renderer.getContext || !renderer.getContext()) return null
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)) // [b526] mai usor pe telefon
   renderer.setClearColor(0x000000, 0)
 
   const scene = new T.Scene()
@@ -132,7 +102,7 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
   const shape = new T.Shape()
   const pts = omegaOutline()
   shape.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1]); shape.closePath()
-  const geo = new T.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 3, curveSegments: 12 })
+  const geo = new T.ExtrudeGeometry(shape, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 2, curveSegments: 8 })
   geo.center()
   const gold = new T.MeshPhongMaterial({ color: 0xb8801f, specular: 0xffe7a0, shininess: 120, emissive: 0x140900 })
   const omega = new T.Mesh(geo, gold)
@@ -146,9 +116,9 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
   for (let i = 0; i < 5; i++) {
     const r = 1.95 + i * 0.24
     const m = new T.MeshBasicMaterial({ color: moodCol.clone(), transparent: true, opacity: 0.4, blending: T.AdditiveBlending, depthWrite: false })
-    const ring = new T.Mesh(new T.TorusGeometry(r, 0.014 + (i % 2) * 0.006, 6, 180), m)
+    const ring = new T.Mesh(new T.TorusGeometry(r, 0.014 + (i % 2) * 0.006, 5, 120), m)
     const g = new T.Group(); g.rotation.set(TILTS[i][0], TILTS[i][1], 0); g.add(ring)
-    const bead = new T.Mesh(new T.SphereGeometry(0.055, 12, 12), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }))
+    const bead = new T.Mesh(new T.SphereGeometry(0.055, 8, 8), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false }))
     g.add(bead)
     scene.add(g)
     rings.push({ g, ring, m, r, speed: (i % 2 ? -1 : 1) * (0.18 + i * 0.05), phase: i * 1.7 })
@@ -162,17 +132,7 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
   const stars = new T.Points(starGeo, new T.PointsMaterial({ color: 0x9fdcff, size: 0.035, transparent: true, opacity: 0.55, depthWrite: false }))
   scene.add(stars)
 
-  // ── sateliti BTC / ETH
   const glowTex = _glowTexture(T)
-  const mkSat = (kind: 'btc' | 'eth') => {
-    const coin = new T.Sprite(new T.SpriteMaterial({ map: _coinTexture(T, kind), transparent: true, depthWrite: false }))
-    coin.scale.set(0.95, 0.95, 1); coin.renderOrder = 3
-    const glow = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: new T.Color(GREY), transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false, depthTest: false }))
-    glow.scale.set(1.75, 1.75, 1); glow.renderOrder = 2
-    const g = new T.Group(); g.add(glow); g.add(coin); scene.add(g)
-    return { g, glow }
-  }
-  const btc = mkSat('btc'), eth = mkSat('eth')
 
   // ── valul de lumina (gand nou)
   const waveMat = new T.MeshBasicMaterial({ color: moodCol.clone(), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })
@@ -199,15 +159,6 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
       beads[i].position.set(Math.cos(a) * R.r, Math.sin(a) * R.r, 0)
     }
     stars.rotation.y += dt * 0.02
-    // sateliti pe o elipsa in jurul lui Ω, in opozitie
-    const orbit = (s: any, ph: number) => {
-      const a = t * 0.32 + ph
-      const x = Math.cos(a) * 2.75, z = Math.sin(a) * 1.6, y = Math.sin(a) * 0.35
-      s.g.position.set(x, y, z)
-      const sc = 0.85 + (z + 1.6) / 3.2 * 0.35
-      s.g.scale.setScalar(sc)
-    }
-    orbit(btc, 0); orbit(eth, Math.PI)
     core.material.opacity = 0.22 + intensity * 0.22 + 0.06 * Math.sin(t * 1.6)
     if (waveT >= 0) {
       waveT += dt / 1.6
@@ -226,8 +177,8 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     // la z=10 se vad ~6,1 unitati pe verticala; pe ecran ingust latimea scade → dam camera
-    // inapoi cat sa incapa satelitii (±2,75 + moneda) pe orizontala
-    camera.position.z = 10 / Math.min(1, (w / h) * 0.85)
+    // inapoi cat sa incapa inelele (raza ~2,9) pe orizontala
+    camera.position.z = 10 / Math.min(1, (w / h) * 1.05)
     camera.updateProjectionMatrix()
   }
   resize()
@@ -242,7 +193,6 @@ export function startReactor(canvas: HTMLCanvasElement, T: any): ReactorHandle |
     },
     setIntensity(k: number) { intensity = Math.max(0, Math.min(1, Number.isFinite(k) ? k : 0.5)) },
     pulse() { waveT = 0 },
-    setSats(b: number | null, e: number | null) { btc.glow.material.color.set(satColor(b)); eth.glow.material.color.set(satColor(e)) },
     setActive(on: boolean) {
       if (on === active) return
       active = on
