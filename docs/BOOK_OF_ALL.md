@@ -16326,3 +16326,13 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - Test: `b523-timestop-shadow` (8). Serverul: 4 shards verzi.
 - Notă: ieșirile pe bursă care nu trec prin `_closePosition` (închideri externe) nu primesc marcajul. Acum toate pozițiile sunt DEMO, deci trec toate.
 - Verificat live (6 dec, 13:08): primele 8 închideri după reload au `_tsShadow["10"]` și `dslSlMoved`. Exemplu: BTC DSL_PL, real −125,59 $; la 10 min, cu MFE 0%, umbra ar fi închis la −55,34 $. Atenție: în at_positions umbra apare doar la următoarea salvare a poziției, iar în at_closed apare mereu, la închidere.
+
+---
+
+## b524 — Time-stop din umbră vizibil în OMEGA → Ring 5 (2026-12-06)
+
+**Cerut de operator:** „il vad si eu undeva?”. Acum se vede în **OMEGA → RINGS → Ring 5 → Shadow results**, sub tabelul de breakeven. Butoanele 1/7/14/30 de zile sunt aceleași.
+- `shadowReport.build(trades, audits, praguriBE, praguriTS)` → `timeStop[N] = { n, cut, winnersCut, realCut, shadowCut, effect }` și `dslMark = { moved, notMoved, unknown }`, fiecare cu `{ n, pnl }`. Ruta `/api/ring5/shadow-report` trimite `timeStopShadow.CHECKPOINTS_MIN`.
+- Efectul se calculează doar pe pozițiile care s-ar fi tăiat: umbră minus real. Plus (verde) înseamnă că time-stop-ul ar fi câștigat.
+- Prima citire (6 dec, ultimele 24 h, după reload): la 10 min, 7 tăiate din 23, niciun câștigător pierdut, **+144,84 $**. Eșantionul e prea mic; așteptăm 5–7 zile.
+- Teste: `b524-timestop-report` (4) și `ring5TimeStop` (2). Serverul: 4 shards verzi; clientul: 2610 teste.
