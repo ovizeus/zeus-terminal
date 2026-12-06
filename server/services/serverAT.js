@@ -64,6 +64,7 @@ const _dslRrSim = require('./dslRrSim');
 const dslSafety = require('./dslSafety');
 const mlDslShadow = require('./mlDslShadow');
 const breakevenShadow = require('./breakevenShadow'); // [2026-11-22] umbra breakeven
+const timeStopShadow = require('./timeStopShadow'); // [b523] umbra time-stop + marcaj SL nemutat
 // [2026-11-22] Notificari pe telefon (Alerts › Phone notifications). Doar adauga un eveniment;
 // orice eroare e inghitita — nu are voie sa atinga tranzactionarea.
 function _phone(userId, kind, line) { try { require('./notifyEvents').push(userId, kind, line); } catch (_) { /* */ } }
@@ -3201,6 +3202,8 @@ function _closePosition(idx, pos, exitType, price, pnl) {
         });
     }
 
+    // [b523] Marcaj in jurnal: DSL-ul a mutat stopul vreodata? (camp nou; closeReason neatins)
+    try { Object.assign(pos, timeStopShadow.dslMark(serverDSL.getState(pos.seq))); } catch (_) { /* masuratoare */ }
     serverDSL.detach(pos.seq);
     _trackLiveClose(pos); // [P5b] release feed hold (grace-stop if last position on that exchange)
     us.dailyPnL = +(us.dailyPnL + pnl).toFixed(2);
@@ -3716,6 +3719,8 @@ function onPriceUpdate(symbol, price, exchange) {
         if (!pos._maxPrice || price > pos._maxPrice) pos._maxPrice = price;
         // [2026-11-22] UMBRA breakeven: doar noteaza, nu muta stopul (breakevenShadow.js)
         try { breakevenShadow.track(pos, price, Date.now()); } catch (_) { /* masuratoare */ }
+        // [b523] UMBRA time-stop 10/20/30 min: doar noteaza, nu inchide nimic (timeStopShadow.js)
+        try { timeStopShadow.track(pos, price, Date.now()); } catch (_) { /* masuratoare */ }
 
         // [F3] Safety timeout — an EXPLICIT take-control reverts to 'auto' after
         // 30min so the server resumes management. (Only take-control sets
