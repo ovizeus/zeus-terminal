@@ -16294,3 +16294,16 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - Pierderile DSL_PL dupa cat au mers intai pe plus (MFE): <0,1% → 174 (−9.553); 0,1–0,3% → 120 (−5.640); 0,3–0,5% → 103 (−3.271); 0,5–1% → 94 (−1.565); ≥1% → 18 (−48). Plafonul ML ajuta deja: pierderea medie −55 $ fata de −84 $ la SL-ul tare.
 - **Breakeven din umbra (b419, tick cu tick):** mutarea stopului la intrare dupa +0,3% / +0,5% / +0,8% ar fi dat **−2.003 / −2.004 / −292 $** fata de real → ar scoate mai multi castigatori la zero decat ar salva. **Breakeven-ul NU e solutia.**
 - Concluzie: 294 de pierderi (−15.193 $) n-au mers niciodata peste +0,3% → problema e intrarea care merge imediat contra, nu felul in care DSL muta stopul.
+
+---
+
+## b522 — Caseta „GRID BOT RUNNING” pe chart (2026-12-06)
+
+**Cerut de operator:** când gridul e activ, să apară pe chart, sus în dreapta (deasupra lui INVALID), o casetă mică cu un bec verde care pâlpâie.
+
+- `client/src/grid/gridChartLines.ts` → `syncGridBadge(bot, latimeAxa)`. Caseta `#zgChartBadge` stă în `#mc`, sus, la 8 px în stânga axei de prețuri, și nu acoperă axa. E pornită de aceeași buclă ca treptele de la b515: o verificare la 4 s, iar datele de la server se cer cel mult o dată la 15 s.
+- Textul: `GRID BOT RUNNING · DEMO/TESTNET/LIVE`. Când botul e oprit dar ține poziția: `GRID HOLDING`, cu bec galben fix. Pe LIVE rama e aurie.
+- Stilul e în `client/src/styles/gridBadge.css`. Becul pâlpâie și cu „reduce motion” (operatorul îl are pornit, b513). Caseta are `pointer-events:none`, deci nu fură atingerile de pe chart.
+- Caseta apare doar pe moneda chartului. Pe altă monedă, sau fără bot, dispare.
+- Test: `gridChartBadge` (4). Clientul: 2608/2608 teste trec.
+- Revenire: `git checkout pre-b522 -- client/src`, apoi build.
