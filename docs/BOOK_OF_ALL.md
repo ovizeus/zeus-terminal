@@ -16336,3 +16336,19 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - Efectul se calculează doar pe pozițiile care s-ar fi tăiat: umbră minus real. Plus (verde) înseamnă că time-stop-ul ar fi câștigat.
 - Prima citire (6 dec, ultimele 24 h, după reload): la 10 min, 7 tăiate din 23, niciun câștigător pierdut, **+144,84 $**. Eșantionul e prea mic; așteptăm 5–7 zile.
 - Teste: `b524-timestop-report` (4) și `ring5TimeStop` (2). Serverul: 4 shards verzi; clientul: 2610 teste.
+
+---
+
+## b525 — Orbul OMEGA nou: Reactorul Ω (2026-12-06)
+
+**Cerut de operator:** orbul vechi („cam kkwow”) → am propus A/B/C, iar el a ales **A, cu backup**.
+- `client/src/components/omega/omegaReactor.ts`: scenă three.js. Folosește același `three-r128.min.js` ca robotul de pe pagina de pornire și se încarcă doar când deschizi OMEGA.
+  - **Ω auriu 3D**, extrudat după un contur desenat de noi (`omegaOutline`). Se leagănă ±30°.
+  - **5 inele de lumină** pe orbite înclinate, în culoarea stării (MOOD_COLOR). Lumina lor vine din `intensity`. Atenție: nu există date de activitate pe fiecare inel, deci inelele NU arată ce face fiecare inel în parte.
+  - **BTC/ETH = sateliți** pe orbită. Lumina din spate e verde pe plus și roșie pe minus, după schimbarea pe 24h din `marketStore.wlPrices`.
+  - **Val de lumină** din miez la fiecare gând nou (`pulseKey` = id-ul ultimului gând).
+  - Stele rare pentru adâncime. Fără blur și fără ceață.
+- `TheOrb.tsx` încarcă three.js și pornește reactorul. Se oprește când orbul nu e pe ecran (IntersectionObserver) sau când aplicația e în fundal. Merge și cu „reduce motion”.
+- Dacă three.js sau WebGL nu merg, apare orbul vechi (`TheOrbFluid.tsx`, neschimbat).
+- **Revenire:** `git checkout pre-b525 -- client/src/components/omega/`, apoi build (sau doar `TheOrb` → `TheOrbFluid` în OmegaPage). Backup: `/root/bak-b488/pre-b525/TheOrb.tsx`.
+- Teste: `omegaReactor` (7). Clientul: 2617 teste.
