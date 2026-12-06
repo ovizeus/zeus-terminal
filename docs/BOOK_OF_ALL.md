@@ -16361,3 +16361,13 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - Am scos sateliții, adică texturile de monede, lumina verde/roșie și abonarea la prețuri din `TheOrb`.
 - Ca să fie mai ușor pe telefon: rezoluția e limitată la 1,5× (era 2×), inelele au 120 de segmente (erau 180), iar teșitura lui Ω e mai simplă.
 - Revenire: tag `pre-b526` (cu sateliți) sau `pre-b525` (orbul vechi).
+
+---
+
+## b527 — „Ask OMEGA...” deschide chatul la atingere (2026-12-06)
+
+**Operatorul:** „cand apas pe ask omega sa se deschida chatul”. Înainte scria în bară și chatul se deschidea abia după trimitere.
+- `OmegaChatCard` primește `onTypeOpen`: când atingi bara (focus), pagina deschide chatul.
+- `TalkWithMe autoFocus`: cursorul intră în caseta chatului printr-un `useLayoutEffect`, încă în aceeași atingere, ca telefonul să lase tastatura deschisă.
+- Butonul rotund și rândul „OPEN CHAT” merg ca înainte.
+- Test `omegaAskOpens` (3). Revenire: tag `pre-b527`.
