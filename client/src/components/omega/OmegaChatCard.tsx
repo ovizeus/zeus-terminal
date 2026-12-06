@@ -22,9 +22,11 @@ interface Props {
     onOpen: () => void
     /** O intrebare scrisa in bara: pagina deschide chatul si o trimite. */
     onAsk?: (text: string) => void
+    /** [b527] Atingerea barii deschide chatul imediat (cerut de operator), cu cursorul in caseta lui. */
+    onTypeOpen?: () => void
 }
 
-export function OmegaChatCard({ count, onOpen, onAsk }: Props) {
+export function OmegaChatCard({ count, onOpen, onAsk, onTypeOpen }: Props) {
     const [q, setQ] = useState('')
     const has = q.trim().length > 0
 
@@ -48,6 +50,7 @@ export function OmegaChatCard({ count, onOpen, onAsk }: Props) {
                     autoComplete="off"
                     aria-label="Ask OMEGA"
                     onChange={(e) => setQ(e.target.value)}
+                    onFocus={() => { if (onTypeOpen) onTypeOpen() }}
                 />
                 <button type="submit" className={'omega-ask-send' + (has ? ' ready' : '')} aria-label="Send to OMEGA">
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">

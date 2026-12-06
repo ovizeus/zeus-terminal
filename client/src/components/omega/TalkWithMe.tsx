@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { sendChatStream, MOOD_COLOR } from './omegaApi'
 import { useOmegaChatStore, type ChatRow } from '../../stores/omegaChatStore'
 import { keyboardInset, readViewport } from './chatViewport'
@@ -28,9 +28,11 @@ interface Props {
     /** [b480] Intrebarea scrisa in bara Ask OMEGA de pe pagina: se trimite o singura data, la deschidere. */
     initialQuestion?: string | null
     onInitialSent?: () => void
+    /** [b527] deschis din bara „Ask OMEGA...” → cursorul direct in caseta, tastatura ramane deschisa */
+    autoFocus?: boolean
 }
 
-export function TalkWithMe({ voiceOn, onUtteranceLogged, fullPage = false, initialQuestion = null, onInitialSent }: Props) {
+export function TalkWithMe({ voiceOn, onUtteranceLogged, fullPage = false, initialQuestion = null, onInitialSent, autoFocus = false }: Props) {
     // [Sub-A 2026-05-19] consume Zustand store instead of local state — enables
     // cross-component sync with Settings Clear button + persistence on refresh
     const history = useOmegaChatStore((s) => s.history)
@@ -42,6 +44,13 @@ export function TalkWithMe({ voiceOn, onUtteranceLogged, fullPage = false, initi
     // On a full page there is nothing to expand into — it is already the page.
     const isOpen = fullPage || expanded
     const inputRef = useRef<HTMLTextAreaElement | null>(null)
+    // [b527] Focus in useLayoutEffect: ruleaza in aceeasi atingere a operatorului (React aplica
+    // sincron schimbarea din focus), deci telefonul lasa tastatura deschisa pe caseta noua.
+    useLayoutEffect(() => {
+        if (autoFocus && fullPage) inputRef.current?.focus()
+        // doar la deschidere: altfel focusul ar sari inapoi in caseta la fiecare schimbare
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
     const scrollRef = useRef<HTMLDivElement | null>(null)
     const sectionRef = useRef<HTMLElement | null>(null)
 
