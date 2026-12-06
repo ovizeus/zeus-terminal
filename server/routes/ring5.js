@@ -264,6 +264,7 @@ router.post('/influence/seed', _requireAdmin, (req, res) => {
 // intrari) si mutarea stopului la intrare (breakeven), in dolari, pe toate conturile.
 const shadowReport = require('../services/ml/_ring5/shadowReport');
 const breakevenShadow = require('../services/breakevenShadow');
+const timeStopShadow = require('../services/timeStopShadow'); // [b524]
 router.get('/shadow-report', _requireAdmin, (req, res) => {
     try {
         const days = Math.max(1, Math.min(30, parseInt(req.query.days, 10) || 7));
@@ -275,7 +276,7 @@ router.get('/shadow-report', _requireAdmin, (req, res) => {
         const audits = db.prepare(`SELECT user_id, symbol, phase2_dir, phase2_confidence, proposed_confidence,
                 gate_status, gate_reason, rationale_json, created_at FROM ml_influence_audit
             WHERE created_at >= ? AND (gate_status IN ('accepted','rejected') OR gate_reason = 'shadow_accepted')`).all(sinceMs);
-        const rep = shadowReport.build(trades, audits, breakevenShadow.THRESHOLDS);
+        const rep = shadowReport.build(trades, audits, breakevenShadow.THRESHOLDS, timeStopShadow.CHECKPOINTS_MIN);
         res.status(200).json({ ok: true, days, applyOn: !!MF.RING5_INFLUENCE_APPLY, thresholds: breakevenShadow.THRESHOLDS, ...rep });
     } catch (err) {
         res.status(500).json({ ok: false, error: err.message });

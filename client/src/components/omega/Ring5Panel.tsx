@@ -22,7 +22,7 @@ import {
     type Ring5AggregateBucket,
     type Ring5Cell,
     type Ring5TimeseriesBucket,
-    type Ring5BanditPosteriorResponse, fetchRing5ShadowReport, type Ring5ShadowReport, type Ring5ShadowBEThreshold } from './ring5Api'
+    type Ring5BanditPosteriorResponse, fetchRing5ShadowReport, type Ring5ShadowReport, type Ring5ShadowBEThreshold, type Ring5ShadowTSCheckpoint } from './ring5Api'
 
 // SVG sparkline — minimal, no chart lib. Renders a polyline through n values
 // normalized to height. Width scales to fit container; height fixed.
@@ -342,6 +342,37 @@ export function Ring5Panel({ forceExpanded = false }: Ring5PanelProps = {}) {
                             Effect = money the change would have added (+) or cost (−) on the same trades. Real P&L: {shadow.total.breakeven.realPnl.toFixed(2)}$.
                             Breakeven is measured from the moment positions start reporting, so older trades show no data.
                         </div>
+                        {/* [b524] time-stop din umbra (b523) + marcajul „SL never moved" */}
+                        {shadow.total.timeStop && shadow.total.timeStop.checkpoints.length > 0 && (
+                            <table className="omega-ring5-audit-table" data-testid="r5-timestop">
+                                <thead><tr><th>Time-stop if under +0.1% after</th><th>Tracked</th><th>Would close</th><th>Winners cut</th><th>Real</th><th>Shadow</th><th>Effect</th></tr></thead>
+                                <tbody>
+                                    {shadow.total.timeStop.checkpoints.map((m) => {
+                                        const x = shadow.total.timeStop![String(m)] as Ring5ShadowTSCheckpoint | undefined
+                                        if (!x) return null
+                                        return (
+                                            <tr key={m}>
+                                                <td>{m} min</td><td>{x.n}</td><td>{x.cut}</td><td>{x.winnersCut}</td>
+                                                <td>{x.realCut.toFixed(2)}$</td><td>{x.shadowCut.toFixed(2)}$</td>
+                                                <td className={x.effect >= 0 ? 'omega-ring5-status-accepted' : 'omega-ring5-status-rejected'}>{x.effect >= 0 ? '+' : ''}{x.effect.toFixed(2)}$</td>
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+                            </table>
+                        )}
+                        {shadow.total.dslMark && (
+                            <div data-testid="r5-slmark">
+                                Exits where DSL never moved the stop: <strong>{shadow.total.dslMark.notMoved.n}</strong> ({shadow.total.dslMark.notMoved.pnl >= 0 ? '+' : ''}{shadow.total.dslMark.notMoved.pnl.toFixed(2)}$)
+                                {' · '}stop moved: <strong>{shadow.total.dslMark.moved.n}</strong> ({shadow.total.dslMark.moved.pnl >= 0 ? '+' : ''}{shadow.total.dslMark.moved.pnl.toFixed(2)}$)
+                            </div>
+                        )}
+                        {shadow.total.timeStop && shadow.total.timeStop.checkpoints.length > 0 && (
+                            <div className="omega-ring5-loading">
+                                Time-stop: a trade that never reached +0.1% by that minute would have been closed at that minute's price (fees not included).
+                                Recorded since 6 Dec; nothing is closed for real.
+                            </div>
+                        )}
                     </div>
                 )}
             </section>

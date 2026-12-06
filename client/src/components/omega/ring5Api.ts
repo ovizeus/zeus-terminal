@@ -263,7 +263,13 @@ export interface Ring5ShadowR5 {
     boost: { n: number; pnl: number }
 }
 export interface Ring5ShadowBEThreshold { armed: number; hit: number; hitWinners: number; hitLosers: number; shadowPnl: number; effect: number }
+// [b524] time-stop din umbra (b523): pe fiecare prag in minute, cele care s-ar fi taiat
+export interface Ring5ShadowTSCheckpoint { n: number; cut: number; winnersCut: number; realCut: number; shadowCut: number; effect: number }
+export type Ring5ShadowTS = { checkpoints: number[] } & Record<string, Ring5ShadowTSCheckpoint | number[]>
+export interface Ring5ShadowMarkRow { n: number; pnl: number }
 export interface Ring5ShadowBucket {
+    timeStop?: Ring5ShadowTS
+    dslMark?: { moved: Ring5ShadowMarkRow; notMoved: Ring5ShadowMarkRow; unknown: Ring5ShadowMarkRow }
     ring5: Ring5ShadowR5
     breakeven: { trades: number; realPnl: number } & Record<string, Ring5ShadowBEThreshold | number>
 }

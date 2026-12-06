@@ -9,6 +9,8 @@
 //      - taiere care doar cobora treapta → tranzactie mai mica (raportata separat)
 //      - crestere → treapta nu urca niciodata (regula serverBrain); se numara doar
 // 2) Breakeven: din `_beShadow` (breakevenShadow.js), pe fiecare prag.
+// 3) [b524] Time-stop: din `_tsShadow` (timeStopShadow.js, b523), la 10/20/30 min; si marcajul
+//    `dslSlMoved` (a mutat DSL-ul stopul vreodata?) cu PnL-ul real pe fiecare grup.
 'use strict';
 
 const MATCH_WINDOW_MS = 90_000;
@@ -25,13 +27,22 @@ function _emptyBE(thresholds) {
     return o;
 }
 
+function _emptyTS(cps) {
+    const o = { checkpoints: cps.slice() };
+    for (const m of cps) o[m] = { n: 0, cut: 0, winnersCut: 0, realCut: 0, shadowCut: 0, effect: 0 };
+    return o;
+}
+function _emptyMark() { return { moved: { n: 0, pnl: 0 }, notMoved: { n: 0, pnl: 0 }, unknown: { n: 0, pnl: 0 } }; }
+
 /**
  * @param {Array} trades  pozitii inchise (obiectele din at_closed.data, cu userId)
  * @param {Array} audits  randuri ml_influence_audit {user_id, symbol, phase2_dir, phase2_confidence,
  *                        proposed_confidence, gate_status, gate_reason, rationale_json, created_at}
  * @param {Array<number>} thresholds pragurile de breakeven
+ * @param {Array<number>} [tsCheckpoints] [b524] pragurile time-stop in minute (lipsa → fara time-stop)
  */
-function build(trades, audits, thresholds) {
+function build(trades, audits, thresholds, tsCheckpoints) {
+    const cps = Array.isArray(tsCheckpoints) ? tsCheckpoints : [];
     const byKey = new Map();
     for (const a of audits || []) {
         // decizia din umbra e scrisa gate_status='skipped', gate_reason='shadow_accepted'
@@ -42,9 +53,10 @@ function build(trades, audits, thresholds) {
     }
     for (const arr of byKey.values()) arr.sort((x, y) => x.created_at - y.created_at);
 
-    const total = { ring5: _emptyR5(), breakeven: _emptyBE(thresholds) };
+    const _mk = () => ({ ring5: _emptyR5(), breakeven: _emptyBE(thresholds), timeStop: _emptyTS(cps), dslMark: _emptyMark() });
+    const total = _mk();
     const perUser = {};
-    const bucket = (uid) => perUser[uid] || (perUser[uid] = { ring5: _emptyR5(), breakeven: _emptyBE(thresholds) });
+    const bucket = (uid) => perUser[uid] || (perUser[uid] = _mk());
 
     for (const t of trades || []) {
         if (!t || !Number.isFinite(t.closePnl) || !t.autoTrade) continue;
@@ -90,6 +102,24 @@ function build(trades, audits, thresholds) {
                 x.shadowPnl += beHit ? 0 : pnl;
             }
         }
+
+        // ── [b524] Time-stop (umbra b523): la fiecare prag, cele care s-ar fi taiat
+        const tss = t._tsShadow || {};
+        for (const m of cps) {
+            const c = tss[String(m)];
+            if (!c) continue;
+            for (const b of [total, bucket(t.userId)]) {
+                const x = b.timeStop[m];
+                x.n++;
+                if (c.cut && Number.isFinite(c.pnl)) {
+                    x.cut++; x.realCut += pnl; x.shadowCut += c.pnl;
+                    if (pnl > 0) x.winnersCut++;
+                }
+            }
+        }
+        // ── [b524] marcajul dslSlMoved
+        const mk = t.dslSlMoved === true ? 'moved' : t.dslSlMoved === false ? 'notMoved' : 'unknown';
+        for (const b of [total, bucket(t.userId)]) { b.dslMark[mk].n++; b.dslMark[mk].pnl += pnl; }
     }
 
     const fin = (b) => {
@@ -104,6 +134,12 @@ function build(trades, audits, thresholds) {
             x.shadowPnl = _r2(x.shadowPnl);
             x.effect = _r2(x.shadowPnl - b.breakeven.realPnl);
         }
+        for (const m of cps) {
+            const x = b.timeStop[m];
+            x.realCut = _r2(x.realCut); x.shadowCut = _r2(x.shadowCut);
+            x.effect = _r2(x.shadowCut - x.realCut);
+        }
+        for (const k of Object.keys(b.dslMark)) b.dslMark[k].pnl = _r2(b.dslMark[k].pnl);
     };
     fin(total);
     for (const u of Object.keys(perUser)) fin(perUser[u]);
