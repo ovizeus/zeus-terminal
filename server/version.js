@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.491',
-    build: 520,
-    date: '2026-12-05',
+    version: '1.7.492',
+    build: 521,
+    date: '2026-12-06',
     changelog: [
+        'b522 v1.7.492 - Zeus Grid: pe chart, sus in dreapta, caseta GRID BOT RUNNING cu bec verde care palpaie cat ruleaza un grid pe moneda chartului (HOLDING galben cand tine pozitia).',
         'b521 v1.7.491 - DSL: mesajele de pe server arata pretul intreg la monede mici (DOGE $0.04655, nu $0.05). Doar textul, valorile neatinse.',
         'b520 v1.7.490 - DSL: etichetele benzii nu mai sar spre dreapta la fiecare schimbare de pret (scoasa tranzitia de pe etichete).',
         'b519 v1.7.489 - DSL: etichetele benzii (PL/ODSL/PR/IV) stau pe randuri si nu se mai calca sau ies din card; cardurile si butoanele DSL in 3D. Logica DSL neatinsa.',

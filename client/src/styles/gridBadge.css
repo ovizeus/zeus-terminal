@@ -1,0 +1,25 @@
+/* [b522] Caseta „GRID BOT RUNNING" de pe chart (gridChartLines.ts → #zgChartBadge in #mc).
+   Animatia bate stilul de telefon care opreste animatiile (`*` !important in app/main.css) si
+   ruleaza si cu „reduce motion" — operatorul il are pornit si altfel n-ar vedea becul (b513). */
+#zgChartBadge {
+  position: absolute; top: 8px; z-index: 4; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 10px 5px 8px; border-radius: 8px;
+  font: 700 10px/1 'Orbitron', 'Rajdhani', sans-serif; letter-spacing: 1.2px; color: #c9ffe6; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(10, 34, 26, .92), rgba(5, 18, 14, .92));
+  border: 1px solid rgba(25, 224, 138, .45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 0 #02050b, 0 4px 10px rgba(0, 0, 0, .45), 0 0 12px rgba(25, 224, 138, .14);
+}
+#zgChartBadge .zgcb-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 30%, #eafff4 0, #19e08a 45%, #0b8f55 100%);
+  box-shadow: 0 0 6px #19e08a, 0 0 12px rgba(25, 224, 138, .6);
+  animation: zgcb-pulse 1.3s ease-in-out infinite !important;
+  animation-duration: 1.3s !important; animation-iteration-count: infinite !important;
+}
+@keyframes zgcb-pulse { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .28; transform: scale(.72) } }
+/* pe LIVE (bani reali) rama e aurie, ca sa nu se confunde cu DEMO */
+#zgChartBadge.live { border-color: rgba(255, 196, 61, .55); color: #fff3d6 }
+/* oprit dar pozitia ramasa pe bursa: bec galben, fara puls */
+#zgChartBadge.hold { border-color: rgba(255, 196, 61, .45); color: #ffe9b0 }
+#zgChartBadge.hold .zgcb-dot { background: #ffc43d; box-shadow: 0 0 6px #ffc43d; animation: none !important }

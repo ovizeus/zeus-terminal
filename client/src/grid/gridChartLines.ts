@@ -67,6 +67,36 @@ export function syncGridLines(st: GLineState, series: any, lines: GLine[]): void
   }
 }
 
+// ── [b522] caseta „GRID BOT RUNNING" sus in dreapta pe chart (cerut de operator) ──
+// Bec verde care pulseaza (CSS in styles/gridBadge.css, merge si cu „reduce motion" — b513).
+// Sta in #mc, la stanga axei de preturi (axW = latimea ei), deasupra etichetelor de pe axa.
+const ENV_TXT: Record<string, string> = { demo: 'DEMO', testnet: 'TESTNET', live: 'LIVE' }
+export function syncGridBadge(b: { status: string; env?: string; holding?: boolean } | null, axW: number): void {
+  const host = document.getElementById('mc')
+  const old = document.getElementById('zgChartBadge')
+  if (!host || !b || !(b.status === 'running' || b.holding)) { if (old) old.remove(); return }
+  const hold = b.status !== 'running'
+  const txt = (hold ? 'GRID HOLDING' : 'GRID BOT RUNNING') + ' · ' + (ENV_TXT[String(b.env)] || 'DEMO')
+  let el = old
+  if (!el) {
+    el = document.createElement('div')
+    el.id = 'zgChartBadge'
+    el.setAttribute('role', 'status')
+    el.innerHTML = '<i class="zgcb-dot" aria-hidden="true"></i><span class="zgcb-txt"></span>'
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative'
+    host.appendChild(el)
+  }
+  const t = el.querySelector('.zgcb-txt') as HTMLElement
+  if (t.textContent !== txt) t.textContent = txt
+  el.classList.toggle('hold', hold)
+  el.classList.toggle('live', b.env === 'live')
+  el.style.right = (Math.max(0, Math.round(axW)) + 8) + 'px'
+}
+
+function _axisW(): number {
+  try { return Number(w.mainChart && w.mainChart.priceScale('right').width()) || 64 } catch (_) { return 64 }
+}
+
 // ── bucla de pe chart ──────────────────────────────────────────────────────
 let _timer: ReturnType<typeof setInterval> | null = null
 const _st: GLineState = { series: null, map: new Map() }
@@ -80,13 +110,14 @@ async function _pass(): Promise<void> {
     const series = w.cSeries
     const sym = String((w.S && w.S.symbol) || '').toUpperCase()
     const on = useGridLock.getState().running.some((r) => r.symbol === sym)
-    if (!series || !on) { syncGridLines(_st, series || null, []); return }
+    if (!series || !on) { syncGridLines(_st, series || null, []); syncGridBadge(null, 0); return }
     if (Date.now() - _cache.at > 15000) {
       const r = await fetchBots()
       if (r) _cache = { at: Date.now(), bots: r.bots }
     }
     const b = _cache.bots.find((x) => x.symbol === sym && (x.status === 'running' || x.holding))
     syncGridLines(_st, w.cSeries, b ? gridLinesFor(b) : [])
+    syncGridBadge(b || null, _axisW())
   } finally { _busy = false }
 }
 
