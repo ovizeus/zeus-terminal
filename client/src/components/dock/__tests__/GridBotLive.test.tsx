@@ -49,7 +49,7 @@ describe('botul pe DEMO', () => {
     expect(container.textContent).toMatch(/9\s*cycles/i)
     expect(container.textContent).toMatch(/2 buy · 1 sell/)
     expect(container.querySelectorAll('.zg-fill').length).toBe(1)
-    expect(container.textContent).toMatch(/runs on the server/i)
+    expect(container.textContent).not.toMatch(/runs on the server/i) // [b529] nota scoasa
   })
   it('Stop: alegi „cancel" sau „close"; „close" trimite mode=close', async () => {
     const f = mockServer({ bots: [running] })

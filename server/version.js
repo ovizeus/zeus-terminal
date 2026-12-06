@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.498',
-    build: 527,
+    version: '1.7.499',
+    build: 528,
     date: '2026-12-06',
     changelog: [
+        'b529 v1.7.499 - ZEUS GRID: scos textul de sub Stop bot („The bot runs on the server…"), la cererea operatorului.',
         'b528 v1.7.498 - OMEGA: bilele albe de pe inelele Reactorului merg de ~3 ori mai incet, ca sa nu mai sacadeze.',
         'b527 v1.7.497 - OMEGA: cand atingi bara Ask OMEGA se deschide chatul imediat, cu cursorul deja in caseta de scris.',
         'b526 v1.7.496 - OMEGA: Reactorul Ω fara BTC/ETH pe orbita (doar Ω si inelele) si mai usor pe telefon.',

@@ -200,9 +200,7 @@ function BotCard({ b, fills, onStop, busy }: { b: BotSummary; fills: BotFill[]; 
           <button type="button" className="zg-link" onClick={() => setAsking(false)}>Keep it running</button>
         </div>
       )}
-      {live && <p className="zg-foot">{real
-        ? 'The bot runs on the server and checks Binance every 10 seconds — you can close the app.'
-        : 'The bot runs on the server — you can close the app. It reads closed 1-minute candles, so fills show up about a minute after they happen.'}</p>}
+      {/* [b529] nota „The bot runs on the server…" de sub Stop scoasa — cerut de operator (e de la sine inteles) */}
     </section>
   )
 }
