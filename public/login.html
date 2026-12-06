@@ -1246,7 +1246,8 @@
 /* robot: 3D canvas, with a drawn fallback when WebGL is not available */
 .zh-robot { position: absolute; left: 66%; top: 2%; width: 33%; aspect-ratio: 3 / 4; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y }
 .zh-robot:focus-visible { outline: 2px solid var(--zh-cyan); outline-offset: 4px; border-radius: 20px }
-.zh-robot canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block }
+/* [b517] panza mai lata spre stanga: mana intinsa si lumina ei nu mai sunt taiate la marginea cutiei */
+.zh-robot canvas { position: absolute; top: 0; bottom: 0; left: -45%; width: 145% !important; height: 100% !important; display: block; pointer-events: none }
 .zh-robot-svg { position: absolute; left: 12%; bottom: 8%; width: 76%; animation: zhk-float 4.6s ease-in-out infinite }
 .zh-robot-svg svg { width: 100%; height: auto; display: block; overflow: visible }
 .zh-robot-svg .zh-eye { transform-box: fill-box; transform-origin: center; animation: zhk-blink 5.2s infinite }
@@ -2896,10 +2897,12 @@
     window.addEventListener('pointerdown', onPointer, { passive: true });
 
     function render() { renderer.render(scene, camera) }
+    // [b517] panza are in plus 45% spre stanga (CSS); camera vede tot acel cadru, robotul ramane pe loc
+    const ROBOT_PAD_L = 0.45;
     function resize() {
       const r = host.getBoundingClientRect(); if (!r.width) return;
-      renderer.setSize(r.width, r.height, false);
-      camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+      renderer.setSize(r.width * (1 + ROBOT_PAD_L), r.height, false);
+      camera.setViewOffset(r.width, r.height, -ROBOT_PAD_L * r.width, 0, r.width * (1 + ROBOT_PAD_L), r.height);
       if (reduce) render();
     }
     try { new ResizeObserver(resize).observe(host) } catch (_) { window.addEventListener('resize', resize) }

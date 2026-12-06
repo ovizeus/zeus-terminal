@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.486',
-    build: 515,
+    version: '1.7.487',
+    build: 516,
     date: '2026-12-05',
     changelog: [
+        'b517 v1.7.487 - Pagina de pornire: robotul nu mai taie mana si lumina ei cand arata spre stanga (panza mai lata, camera cu setViewOffset).',
         'b516 v1.7.486 - Simulatorul grid nu mai arata procentul pe an (inducea in eroare), ci perioada testata; scripturile vechi de backup/rollback pe caile reale, copia bazei cu VACUUM INTO read-only, --no-db.',
         'b515 v1.7.485 - Zeus Grid: treptele botului pe chart (cumparari verde, vanzari rosu, interval, SL/TP) si notificari pe telefon (oprire, iesire din interval, revenire) — bifa Zeus Grid in Alerts.',
         'b514 v1.7.484 - Zeus Grid pe bursa: TESTNET gata (ordine reale pe Binance, STOP pe bursa, oprire cu inchidere sau cu pozitia pastrata, kill switch). LIVE construit si oprit pana il aprinde operatorul (GRID_LIVE_ENABLED). Manual Trade blocat pe moneda grid-ului pe bursa.',

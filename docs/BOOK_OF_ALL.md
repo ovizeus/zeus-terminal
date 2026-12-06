@@ -16227,3 +16227,10 @@ Operatorul: „dupa ce trec toate publici faci si 3". Backup `/root/bak-b488/pre
 - `scripts/rollback-to-phase.sh`: aceleasi cai (repo real, `ZEUS_BACKUP_ROOT`); logica neatinsa.
 - Pe drum: jurnalul cron `offsite-backup-cron.log` cu „malformed / Permission denied" e din **10 oct** (incidentul cunoscut), NU de azi. Backup-ul offsite de noapte merge: 6 dec 03:44 urcat (1,4 GB), dupa o reincercare pe cota Drive.
 - Suita client 2592 verde; codul serverului neschimbat fata de suita verde de la b515.
+
+## 🤖 2026-12-06 — b517: robotul de pe pagina de pornire nu mai „rupe" lumina mainii
+
+Operatorul (cu 2 poze de pe telefon): „cand sta cu mana in jos rupe din lumina aia". Cauza: robotul 3D se desena intr-o panza CAT CUTIA lui; cand intinde bratul spre stanga, mana si lumina rotunda din varf ieseau din panza si erau taiate drept. Backup `/root/bak-b488/pre-b517/login.html` + tag `pre-b517`.
+- `.zh-robot canvas`: `left:-45%; width:145%`, `pointer-events:none` (apasarea pentru „wave" ramane pe cutia robotului, iar telefonul de alaturi ramane apasabil).
+- `resize()`: `renderer.setSize(latime × 1,45)` + `camera.setViewOffset(...)` cu acelasi 45% → robotul ramane exact in acelasi loc si la aceeasi marime; doar se vede mai mult spre stanga.
+- Proba: captura Chrome headless la 412 px cu robotul in poza „arata cu mana" — mana si lumina intregi. Test `b517-robot-hand-clip`. Suita server 11.520 verde.
