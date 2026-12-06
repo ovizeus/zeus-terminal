@@ -283,7 +283,7 @@ describe('⛔ inventarul rutelor — nimic nu devine vizibil viewerilor din gres
             'GET /api/passkeys', 'POST /api/passkeys/register/options', 'POST /api/passkeys/register/verify', 'POST /api/passkeys/remove',
             'GET /api/support/thread', 'GET /api/support/unread',
             // [2026-12-04] b471 plicul de mesaje (citire + marcare ca citit; anunturile NU)
-            'GET /api/inbox', 'POST /api/inbox/read',
+            'GET /api/inbox', 'POST /api/inbox/read', 'POST /api/inbox/delete', // [b531]
             'GET /api/sync/state', 'GET /api/sync/user-context', 'GET /api/user/settings',
             'GET /api/version', 'GET /api/ws/health',
             'POST /api/app/version', 'POST /api/client-error', 'POST /api/indicators/active',
@@ -306,7 +306,7 @@ describe('⛔ inventarul rutelor — nimic nu devine vizibil viewerilor din gres
             'POST /api/notify/register', 'POST /api/notify/prefs',   // [2026-11-22] cheia de notificari a telefonului PROPRIU
             'POST /api/2fa/setup', 'POST /api/2fa/confirm', 'POST /api/2fa/disable',   // [2026-11-27] 2FA pe contul PROPRIU
             'POST /api/passkeys/register/options', 'POST /api/passkeys/register/verify', 'POST /api/passkeys/remove',   // [2026-11-28] passkey PROPRIU
-            'POST /api/inbox/read'].sort());   // [2026-12-04] b471: doar „citit" pe mesajele PROPRII
+            'POST /api/inbox/read', 'POST /api/inbox/delete'].sort());   // [b531] stergere pe mesajele PROPRII   // [2026-12-04] b471: doar „citit" pe mesajele PROPRII
     });
 });
 

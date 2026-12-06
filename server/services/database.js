@@ -12518,6 +12518,12 @@ migrate('443_grid_bots_real', () => {
     db.exec('CREATE INDEX IF NOT EXISTS idx_grid_bots_owner ON grid_bots(user_id, symbol, env)');
 });
 
+// [b531] plicul: stergere PE CONT (un mesaj global ramane pentru ceilalti) — deleted_at pe randul de citire.
+migrate('444_inbox_deleted', () => {
+    const cols = db.prepare('PRAGMA table_info(inbox_reads)').all().map((c) => c.name);
+    if (!cols.includes('deleted_at')) db.exec('ALTER TABLE inbox_reads ADD COLUMN deleted_at INTEGER DEFAULT NULL');
+});
+
 module.exports = {
     db,
     byoiInsertDraft, byoiUpdateDraft, byoiGetOwned, byoiListForUser, byoiDeleteDraft,
@@ -12874,8 +12880,17 @@ module.exports = {
     _bdPruneNoTradeSql: _BD_NOTRADE_SQL,
     // [b471] casuta de mesaje
     inboxInsert: (userId, kind, title, body, link, at, by) => Number(db.prepare('INSERT INTO inbox_messages (user_id, kind, title, body, link, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)').run(userId, kind, title, body, link, at, by).lastInsertRowid),
-    inboxList: (userId, limit) => db.prepare('SELECT m.*, r.read_at FROM inbox_messages m LEFT JOIN inbox_reads r ON r.message_id = m.id AND r.user_id = ? WHERE (m.user_id = ? OR m.user_id IS NULL) ORDER BY m.created_at DESC, m.id DESC LIMIT ?').all(userId, userId, limit),
+    inboxList: (userId, limit) => db.prepare('SELECT m.*, r.read_at FROM inbox_messages m LEFT JOIN inbox_reads r ON r.message_id = m.id AND r.user_id = ? WHERE (m.user_id = ? OR m.user_id IS NULL) AND r.deleted_at IS NULL ORDER BY m.created_at DESC, m.id DESC LIMIT ?').all(userId, userId, limit),
     inboxUnreadCount: (userId) => db.prepare('SELECT COUNT(*) AS n FROM inbox_messages m LEFT JOIN inbox_reads r ON r.message_id = m.id AND r.user_id = ? WHERE (m.user_id = ? OR m.user_id IS NULL) AND r.read_at IS NULL').get(userId, userId).n,
+    // [b531] stergere pe cont: randul de citire primeste deleted_at (si read_at, daca nu era citit)
+    inboxDelete: (userId, ids, at) => {
+        const up = db.prepare('INSERT INTO inbox_reads (user_id, message_id, read_at, deleted_at) SELECT ?, id, ?, ? FROM inbox_messages WHERE id = ? AND (user_id = ? OR user_id IS NULL) ON CONFLICT(user_id, message_id) DO UPDATE SET deleted_at = excluded.deleted_at WHERE inbox_reads.deleted_at IS NULL');
+        let n = 0;
+        db.transaction(() => { for (const id of ids) n += up.run(userId, at, at, id, userId).changes; })();
+        return n;
+    },
+    inboxDeleteRead: (userId, at) => db.prepare('UPDATE inbox_reads SET deleted_at = ? WHERE user_id = ? AND deleted_at IS NULL').run(at, userId).changes,
+    inboxHasPersonalTitle: (userId, title) => !!db.prepare('SELECT 1 FROM inbox_messages WHERE user_id = ? AND title = ? LIMIT 1').get(userId, title),
     inboxMarkRead: (userId, ids, at) => {
         const ins = db.prepare('INSERT OR IGNORE INTO inbox_reads (user_id, message_id, read_at) SELECT ?, id, ? FROM inbox_messages WHERE id = ? AND (user_id = ? OR user_id IS NULL)');
         let n = 0;

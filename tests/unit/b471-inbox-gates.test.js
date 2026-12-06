@@ -6,6 +6,7 @@ const { createAdminHostGate } = require('../../server/middleware/adminHostGate')
 test('view-only accounts can read and mark the inbox, not broadcast', () => {
     expect(classify('GET', '/api/inbox').allowed).toBe(true);
     expect(classify('POST', '/api/inbox/read').allowed).toBe(true);
+    expect(classify('POST', '/api/inbox/delete').allowed).toBe(true); // [b531]
     expect(classify('POST', '/api/inbox/broadcast').allowed).toBe(false);
 });
 

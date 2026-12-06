@@ -41,7 +41,7 @@ const VIEWER_ALLOW = [
     'GET /api/user/settings', 'POST /api/user/settings',
     'POST /api/support/send', 'GET /api/support/thread', 'GET /api/support/unread',
     // [b471] plicul de mesaje: citire + marcare ca citit
-    'GET /api/inbox', 'POST /api/inbox/read',
+    'GET /api/inbox', 'POST /api/inbox/read', 'POST /api/inbox/delete', // [b531] stergere pe contul propriu
     // [2026-11-22] notificari pe telefon pentru raspunsurile suportului — aplicatia o CERE la pornire
     'POST /api/notify/register', 'GET /api/notify/prefs', 'POST /api/notify/prefs',
     // [2026-11-27] 2FA — siguranta contului, nu trading: si un cont nou trebuie sa se poata proteja

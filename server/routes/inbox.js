@@ -2,6 +2,7 @@
 // [2026-12-04] b471 — căsuța de mesaje (plicul din antet).
 //   GET  /api/inbox            mesajele contului + numărul de necitite
 //   POST /api/inbox/read       { ids: [..] } sau { all: true }
+//   POST /api/inbox/delete     { ids: [..] } sau { read: true }   [b531] doar pentru contul tau
 //   POST /api/inbox/broadcast  (admin, doar pe domeniul de admin) { title, body, kind?, link?, userId? }
 const express = require('express');
 const inbox = require('../services/inbox');
@@ -18,6 +19,8 @@ function _requireAdmin(req, res, next) {
 }
 
 router.get('/', _requireAuth, (req, res) => {
+    // [b531] bun venit la prima intrare (conturile noi); o eroare aici nu strica lista
+    try { inbox.ensureWelcome(require('../services/database').findUserById(req.user.id)); } catch (_) { /* */ }
     try { res.json({ ok: true, ...inbox.list(req.user.id, req.query.limit) }); }
     catch (_) { res.status(500).json({ ok: false, error: 'inbox unavailable' }); }
 });
@@ -27,6 +30,15 @@ router.post('/read', _requireAuth, (req, res) => {
     try {
         const n = inbox.markRead(req.user.id, b.all === true ? 'all' : b.ids);
         res.json({ ok: true, marked: n, unread: inbox.list(req.user.id, 1).unread });
+    } catch (_) { res.status(500).json({ ok: false, error: 'inbox unavailable' }); }
+});
+
+// [b531] stergere — ascunde mesajele doar pentru acest cont
+router.post('/delete', _requireAuth, (req, res) => {
+    const b = req.body || {};
+    try {
+        const n = inbox.remove(req.user.id, b.read === true ? 'read' : b.ids);
+        res.json({ ok: true, deleted: n, unread: inbox.list(req.user.id, 1).unread });
     } catch (_) { res.status(500).json({ ok: false, error: 'inbox unavailable' }); }
 });
 

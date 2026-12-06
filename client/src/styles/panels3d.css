@@ -360,3 +360,14 @@ html .zb7 .zb7-chip[aria-pressed="true"] { background-image: linear-gradient(180
 }
 .zx-input3d:focus { outline: none; border-color: #00d4ff88 !important; box-shadow: inset 0 2px 5px rgba(0,0,0,.65), 0 0 0 2px #00d4ff33 !important; }
 @media (prefers-reduced-motion: reduce) { .zx-btn3d, .zx-btn3d:active, .zx-btn3d[data-active="true"] { transform: none; transition: none; } }
+
+/* [b531] plicul: bifa „citit" + cosul de gunoi pe fiecare mesaj, „Delete read" langa „Mark all read" */
+.zt-inbox-actions { align-items: center }
+.zt-inbox-own { margin-left: auto; display: inline-flex; gap: 6px }
+.zt-inbox-tick, .zt-inbox-del { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 7px;
+  border: 1px solid #1d2e45; background: #0a1322; color: #7fdcff; font: 700 10.5px/1 var(--ff); letter-spacing: .4px; cursor: pointer }
+.zt-inbox-del { color: #ff7a8a; padding: 0 7px }
+.zt-inbox-tick:active, .zt-inbox-del:active { transform: translateY(1px) }
+.zt-inbox-bulk { display: inline-flex; gap: 12px; align-items: center }
+.zt-inbox-delread { color: #ff7a8a }
+.zt-inbox-delread:disabled { color: #3c4e62 }

@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.500',
-    build: 529,
+    version: '1.7.501',
+    build: 530,
     date: '2026-12-06',
     changelog: [
+        'b531 v1.7.501 - Messages: mesaj de bun venit pentru conturile noi la prima intrare; fiecare mesaj se bifeaza ca citit sau se sterge, plus Delete read.',
         'b530 v1.7.500 - ZEUS GRID: buton Close simulation sub rezultatul simularii, ca sa-l poti inchide.',
         'b529 v1.7.499 - ZEUS GRID: scos textul de sub Stop bot („The bot runs on the server…"), la cererea operatorului.',
         'b528 v1.7.498 - OMEGA: bilele albe de pe inelele Reactorului merg de ~3 ori mai incet, ca sa nu mai sacadeze.',

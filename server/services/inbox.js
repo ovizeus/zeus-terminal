@@ -52,4 +52,56 @@ function markRead(userId, ids, now = Date.now()) {
     return clean.length ? _db().inboxMarkRead(uid, clean, now) : 0;
 }
 
-module.exports = { post, list, markRead, KINDS, LINKS, MAX_TITLE, MAX_BODY };
+/** [b531] Șterge mesaje doar pentru acest cont: o listă de id-uri sau 'read' (toate cele citite). */
+function remove(userId, ids, now = Date.now()) {
+    const uid = Number(userId);
+    if (!Number.isInteger(uid) || uid < 1) return 0;
+    if (ids === 'read') return _db().inboxDeleteRead(uid, now);
+    const clean = (Array.isArray(ids) ? ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 200);
+    return clean.length ? _db().inboxDelete(uid, clean, now) : 0;
+}
+
+// [b531] Mesajul de bun venit (cerut de operator, textul aprobat de el pe 6 dec): o singură dată,
+// la prima intrare, DOAR pentru conturile făcute din ziua lansării încoace (cele vechi nu-l primesc).
+// Dacă omul îl șterge, nu mai revine (căutăm mesajul, nu randul de citire).
+const WELCOME_SINCE = '2026-12-06 00:00:00';
+const WELCOME_TITLE = 'Welcome to Zeus Terminal';
+const WELCOME_BODY = [
+    'Zeus is a crypto futures trading terminal. It reads the market for you, opens and protects trades automatically, and shows you why it does what it does.',
+    '',
+    'WHAT YOU CAN SEE',
+    '• Chart: live candles, order book, your own drawings, and Zeus indicators (ARACHNE trendlines, PULSAR, flow indicators).',
+    '• Signals, MTF, Quant, Metrics: the market read across timeframes, in plain numbers.',
+    '• LIQ MAP, Liquidations, PREDICT: where liquidations happened and where they are likely to come next.',
+    "• OMEGA: Zeus's brain. It tells you what it sees in the market and you can ask it questions.",
+    '• Markets & News: top coins, stocks, gold and oil, plus the news that moved the price.',
+    '',
+    'WHAT YOU CAN TRADE (with full access)',
+    '• AutoTrade: the engine runs on our server and keeps trading even when your phone is off. Every trade gets a Stop-Loss and a Take-Profit.',
+    '• DSL: a stop that follows the price and locks in profit.',
+    '• ARES: a separate engine with its own rules.',
+    '• Zeus Grid: buys low and sells high inside a price range. Try it first with Run simulation.',
+    '• Manual Trade: your own orders, with the same protection.',
+    '• Journal, PnL Lab, Post-Mortem: every trade explained afterwards.',
+    '',
+    'DEMO, TESTNET, LIVE',
+    'Start on DEMO: virtual money and real prices, nothing to lose. LIVE trades your real money on Binance, Bybit or Gate.io with your own API keys. Zeus never holds your money and never asks for withdrawal permission.',
+    '',
+    'YOUR ACCOUNT',
+    "New accounts start with view access, so you can explore everything. Trading tools are enabled by the team. You'll get a message here when that happens.",
+    'Protect your account in Settings: PIN, passkey, 2FA, Telegram alerts.',
+    '',
+    'Questions? Ask OMEGA or write to Support.',
+].join('\n');
+
+/** Pune mesajul de bun venit dacă acest cont e nou și nu l-a primit. Întoarce true doar când l-a pus acum. */
+function ensureWelcome(user) {
+    const uid = Number(user && user.id);
+    if (!Number.isInteger(uid) || uid < 1) return false;
+    const created = String((user && user.created_at) || '');
+    if (!created || created < WELCOME_SINCE) return false;
+    if (_db().inboxHasPersonalTitle(uid, WELCOME_TITLE)) return false;
+    return !!post({ userId: uid, kind: 'account', title: WELCOME_TITLE, body: WELCOME_BODY, link: 'support' });
+}
+
+module.exports = { post, list, markRead, remove, ensureWelcome, WELCOME_TITLE, WELCOME_SINCE, KINDS, LINKS, MAX_TITLE, MAX_BODY };

@@ -19,6 +19,10 @@ interface InboxStore {
   loaded: boolean
   load: () => Promise<void>
   markAllRead: () => Promise<void>
+  /** [b531] bifeaza un mesaj ca citit */
+  markRead: (id: number) => Promise<void>
+  /** [b531] sterge mesaje doar pentru contul tau: o lista de id-uri sau 'read' (toate cele citite) */
+  remove: (what: number[] | 'read') => Promise<void>
 }
 
 const HDR = { 'Content-Type': 'application/json', 'X-Zeus-Request': '1' }
@@ -44,6 +48,30 @@ export const useInboxStore = create<InboxStore>((set, get) => ({
       const j = await r.json().catch(() => null)
       if (j && j.ok && typeof j.unread === 'number') set({ unread: j.unread })
     } catch (_) { /* la urmatoarea incarcare se reface */ }
+  },
+  markRead: async (id) => {
+    const m = get().items.find((x) => x.id === id)
+    if (!m || m.read) return
+    set((s) => ({ unread: Math.max(0, s.unread - 1), items: s.items.map((x) => (x.id === id ? { ...x, read: true } : x)) }))
+    try {
+      const r = await fetch('/api/inbox/read', { method: 'POST', credentials: 'include', headers: HDR, body: JSON.stringify({ ids: [id] }) })
+      const j = await r.json().catch(() => null)
+      if (j && j.ok && typeof j.unread === 'number') set({ unread: j.unread })
+    } catch (_) { /* */ }
+  },
+  remove: async (what) => {
+    // optimist: dispare imediat din lista; serverul confirma numarul de necitite
+    set((s) => {
+      const gone = (x: InboxItem) => (what === 'read' ? x.read : what.includes(x.id))
+      const lostUnread = s.items.filter((x) => gone(x) && !x.read).length
+      return { items: s.items.filter((x) => !gone(x)), unread: Math.max(0, s.unread - lostUnread) }
+    })
+    try {
+      const body = what === 'read' ? { read: true } : { ids: what }
+      const r = await fetch('/api/inbox/delete', { method: 'POST', credentials: 'include', headers: HDR, body: JSON.stringify(body) })
+      const j = await r.json().catch(() => null)
+      if (j && j.ok && typeof j.unread === 'number') set({ unread: j.unread })
+    } catch (_) { /* */ }
   },
 }))
 

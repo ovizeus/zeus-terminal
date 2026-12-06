@@ -16379,3 +16379,9 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - **b529 (2026-12-06):** ZEUS GRID — textul de sub „Stop bot” („The bot runs on the server…”) scos, la cererea operatorului (e de la sine înțeles). Clasa `zg-foot` rămâne pentru nota simulatorului. Revenire: tag `pre-b529`.
 
 - **b530 (2026-12-06):** ZEUS GRID — buton „Close simulation” sub rezultatul simulării (`Results` primește `onClose` → `setRes(null)`). Operatorul nu putea închide simularea după ce o rula cu botul DEMO pornit. Test `GridSimClose` (1). Revenire: tag `pre-b530`.
+
+- **b531 (2026-12-06):** Messages (plicul) — cerut de operator:
+  - **Bun venit:** conturile făcute din 6 dec încoace primesc o singură dată „Welcome to Zeus Terminal” (ce e Zeus, ce vezi, ce tranzacționezi, DEMO/TESTNET/LIVE, contul). Textul a fost aprobat de el. Se pune la primul `GET /api/inbox` (`inbox.ensureWelcome`, `WELCOME_SINCE='2026-12-06 00:00:00'`). Șters o dată, nu mai revine. Conturile vechi nu-l primesc.
+  - **Bifat/șters:** fiecare mesaj are „Read” (bifă) și coș de gunoi; sus „Delete read”. Ștergerea e **pe cont** (`inbox_reads.deleted_at`, migrarea `444_inbox_deleted`): un mesaj global rămâne la ceilalți. Ruta nouă `POST /api/inbox/delete` {ids}|{read:true}, permisă și conturilor view (în inventarul viewerGate.test).
+  - **Schimbare de comportament:** închiderea ferestrei NU mai marchează tot ca citit — altfel bifa n-avea rost.
+  - Teste: `b531-inbox-delete-welcome` (10), `inboxActions` (4). Revenire: tag `pre-b531` (coloana deleted_at rămâne, e inofensivă).
