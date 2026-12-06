@@ -16352,3 +16352,12 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - Dacă three.js sau WebGL nu merg, apare orbul vechi (`TheOrbFluid.tsx`, neschimbat).
 - **Revenire:** `git checkout pre-b525 -- client/src/components/omega/`, apoi build (sau doar `TheOrb` → `TheOrbFluid` în OmegaPage). Backup: `/root/bak-b488/pre-b525/TheOrb.tsx`.
 - Teste: `omegaReactor` (7). Clientul: 2617 teste.
+
+---
+
+## b526 — Reactorul Ω fără BTC/ETH (2026-12-06)
+
+**Operatorul:** „e bine dar sacadeaza un pic scoate btc si eth de acolo lasa doar pe el”.
+- Am scos sateliții, adică texturile de monede, lumina verde/roșie și abonarea la prețuri din `TheOrb`.
+- Ca să fie mai ușor pe telefon: rezoluția e limitată la 1,5× (era 2×), inelele au 120 de segmente (erau 180), iar teșitura lui Ω e mai simplă.
+- Revenire: tag `pre-b526` (cu sateliți) sau `pre-b525` (orbul vechi).
