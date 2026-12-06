@@ -16212,3 +16212,18 @@ Operatorul: „fa 2 si dupa 1" — dupa b514 (bursa), punctul 1. Backup = tag gi
 - **Telefon** (`server/services/grid/gridNotify.js`): fel nou **`grid`** in `notifyEvents` (KINDS, DEFAULT_PREFS `grid:true`, titlu „Zeus Grid" / „Zeus Grid: N updates"), bifa **„Zeus Grid"** in Settings › Alerts › Phone notifications. Se anunta: oprire din stop-loss / take-profit / lichidare / pozitie inchisa pe Binance / kill switch; **iesirea din interval** (o data pe iesire, `state.oor` = above/below) si **revenirea** („back in range"). **Umplerile NU** (prea multe). Oprirea ceruta de user din panou NU (e deja in fata lui). Se aduna pe sfert de ora, ca restul.
 - Teste: server `b515-grid-notify` (6, cu DB temporar + telefon inregistrat), `notifyEvents` (lista de preferinte + grid); client `gridChartLines` (4), `phoneNotifySection` (6 casute). Bursa falsa mutata in `tests/helpers/gridFakeExchange.js` (in `tests/unit` ar fi fost luata drept test).
 - Suita completa inainte de publicare: server 11.515 / 0 picate; client 2591.
+
+## 🧹 2026-12-06 — b516: punctul 3 — fara „/ year" in simulator + scriptul vechi de backup reparat
+
+Operatorul: „dupa ce trec toate publici faci si 3". Backup `/root/bak-b488/pre-b516/` (cele 2 scripturi + GridBotPanel.tsx).
+- **Simulatorul Zeus Grid** nu mai arata „X% / year": extrapola pe un an rezultatul a cateva zile (ex. „−1373% / year") si inducea in eroare. Acum, sub procentul net: „in 7 days" (perioada reala). Test `GridSimNoApr`.
+- **`scripts/backup-pre-phase.sh`** (backup inainte de o faza mare) era mort, gasit in b510:
+  1. se oprea din prima: directorul `/root/zeus-terminal-backups` nu mai exista si cerea „setup" → acum il creeaza (`ZEUS_BACKUP_ROOT` il poate muta);
+  2. copia bazei cu `.backup` NU se termina pe baza vie de 12,8 GB (lectia b277) → `VACUUM INTO` pe conexiune **read-only**, `nice`+`ionice`, plafon 45 min, apoi `quick_check` (nu `integrity_check`, care dureaza ore);
+  3. verifica spatiul pe disc inainte (copia + 20% + 5 GB rezerva);
+  4. calea repo-ului = calea reala a scriptului (nu link-ul vechi `/root/zeus-terminal`); git cu `safe.directory` (rulat ca root pe repo-ul lui zeus) si `.git` dat inapoi lui zeus dupa tag;
+  5. optiuni noi: `--no-db` (doar cod/config/build, rapid), `ZEUS_BACKUP_NO_TAG=1`.
+  Proba: rulat cu `--no-db` intr-un director temporar → 0 erori, arhiva 7,4 MB, `.git` ramas al lui zeus, niciun tag. `VACUUM INTO` read-only probat pe o baza mica. **Copia reala a bazei de 12,8 GB NU s-a rulat** (aprox. 20 GB de disc, 40 GB liberi) — se ruleaza cand chiar e nevoie.
+- `scripts/rollback-to-phase.sh`: aceleasi cai (repo real, `ZEUS_BACKUP_ROOT`); logica neatinsa.
+- Pe drum: jurnalul cron `offsite-backup-cron.log` cu „malformed / Permission denied" e din **10 oct** (incidentul cunoscut), NU de azi. Backup-ul offsite de noapte merge: 6 dec 03:44 urcat (1,4 GB), dupa o reincercare pe cota Drive.
+- Suita client 2592 verde; codul serverului neschimbat fata de suita verde de la b515.

@@ -2,8 +2,18 @@
 # Zeus migration — pre-phase backup (idempotent, safe-to-rerun)
 #
 # Usage:
-#   bash scripts/backup-pre-phase.sh <phase-name>
+#   bash scripts/backup-pre-phase.sh <phase-name> [--no-db]
 #     phase-name: alphanumeric + hyphens, e.g. "00" or "03-at-store"
+#     --no-db:    skip the database snapshot (code/config/build only — fast)
+#   env ZEUS_BACKUP_ROOT   destination (default /root/zeus-terminal-backups, created if missing)
+#   env ZEUS_BACKUP_NO_TAG=1  do not create the git tag
+#
+# [b516 2026-12-06] Reparat: (1) se oprea din prima — directorul de backup nu mai exista si scriptul
+# cerea „setup"; acum il creeaza. (2) copia bazei cu `.backup` NU se termina pe baza vie de 12,8 GB
+# (dovedit la b277: SQLite reia copia de la pagina 0 la fiecare scriere) → `VACUUM INTO` pe o conexiune
+# READ-ONLY, cu nice/ionice si plafon de timp, ca backup-ul de noapte. (3) verifica spatiul pe disc
+# inainte. (4) rulat ca root pe repo-ul lui `zeus`, git refuza („dubious ownership") → safe.directory,
+# iar .git se da inapoi lui zeus. (5) `quick_check` in loc de `integrity_check` (minute, nu ore).
 #
 # Produces:
 #   /root/zeus-terminal-backups/git/<phase>-<ts>.info
@@ -20,9 +30,10 @@
 set -euo pipefail
 
 # ─── Config ───
-REPO_ROOT="/root/zeus-terminal"
-BACKUP_ROOT="/root/zeus-terminal-backups"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+BACKUP_ROOT="${ZEUS_BACKUP_ROOT:-/root/zeus-terminal-backups}"
 DB_PATH="${REPO_ROOT}/data/zeus.db"
+GIT=(git -c "safe.directory=${REPO_ROOT}")
 
 # ─── Args ───
 if [[ $# -lt 1 ]]; then
@@ -33,6 +44,14 @@ if [[ $# -lt 1 ]]; then
 fi
 
 PHASE="$1"
+shift
+NO_DB=0
+for a in "$@"; do
+    case "$a" in
+        --no-db) NO_DB=1 ;;
+        *) echo "ERROR: unknown option: $a" >&2; exit 1 ;;
+    esac
+done
 if [[ ! "$PHASE" =~ ^[a-zA-Z0-9._-]+$ ]]; then
     echo "ERROR: phase name must be alphanumeric + ._- only, got: $PHASE" >&2
     exit 1
@@ -43,7 +62,7 @@ STAMP="${PHASE}-${TS}"
 
 # ─── Pre-checks ───
 [[ -d "$REPO_ROOT/.git" ]] || { echo "ERROR: $REPO_ROOT is not a git repo" >&2; exit 2; }
-[[ -d "$BACKUP_ROOT" ]] || { echo "ERROR: $BACKUP_ROOT missing; run setup first" >&2; exit 2; }
+mkdir -p "$BACKUP_ROOT"/{git,db,userdata,build,archive,reports} || { echo "ERROR: cannot create $BACKUP_ROOT" >&2; exit 2; }
 [[ -f "$DB_PATH" ]] || { echo "ERROR: DB not found at $DB_PATH" >&2; exit 2; }
 command -v sqlite3 >/dev/null || { echo "ERROR: sqlite3 not installed" >&2; exit 2; }
 command -v tar >/dev/null || { echo "ERROR: tar not installed" >&2; exit 2; }
@@ -55,19 +74,27 @@ echo "  Zeus pre-phase backup — phase=${PHASE} ts=${TS}"
 echo "════════════════════════════════════════════════════════════"
 
 # ─── 1. Git info + tag ───
-GIT_HEAD="$(git rev-parse HEAD)"
-GIT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+GIT_HEAD="$("${GIT[@]}" rev-parse HEAD)"
+GIT_BRANCH="$("${GIT[@]}" rev-parse --abbrev-ref HEAD)"
 GIT_DIRTY="clean"
-if ! git diff-index --quiet HEAD -- 2>/dev/null; then
+if ! "${GIT[@]}" diff-index --quiet HEAD -- 2>/dev/null; then
     GIT_DIRTY="dirty"
 fi
 
 GIT_TAG="migration/phase-${PHASE}-pre"
-if git rev-parse --verify "refs/tags/${GIT_TAG}" >/dev/null 2>&1; then
+if [[ "${ZEUS_BACKUP_NO_TAG:-0}" == "1" ]]; then
+    GIT_TAG="(none — ZEUS_BACKUP_NO_TAG=1)"
+    echo "[git] tag skipped (ZEUS_BACKUP_NO_TAG=1)"
+elif "${GIT[@]}" rev-parse --verify "refs/tags/${GIT_TAG}" >/dev/null 2>&1; then
     echo "[git] Tag ${GIT_TAG} already exists; skipping (re-run detected)"
 else
-    git tag "${GIT_TAG}" -m "Pre-phase ${PHASE} snapshot @ ${TS} | HEAD=${GIT_HEAD} branch=${GIT_BRANCH} wt=${GIT_DIRTY}" HEAD
+    "${GIT[@]}" tag "${GIT_TAG}" -m "Pre-phase ${PHASE} snapshot @ ${TS} | HEAD=${GIT_HEAD} branch=${GIT_BRANCH} wt=${GIT_DIRTY}" HEAD
     echo "[git] ✓ tag ${GIT_TAG} created on ${GIT_HEAD}"
+fi
+
+# rulat ca root: tag-ul nou e al lui root → .git inapoi la zeus (altfel commit/push-urile lui zeus pica)
+if [[ "$(id -u)" == "0" ]] && id zeus >/dev/null 2>&1 && [[ "$(stat -c %U "${REPO_ROOT}/.git")" == "zeus" ]]; then
+    chown -R zeus:zeus "${REPO_ROOT}/.git"
 fi
 
 GIT_INFO="${BACKUP_ROOT}/git/${STAMP}.info"
@@ -79,24 +106,39 @@ GIT_INFO="${BACKUP_ROOT}/git/${STAMP}.info"
     echo "working_tree=${GIT_DIRTY}"
     echo "tag=${GIT_TAG}"
     echo "---"
-    git status --short
+    "${GIT[@]}" status --short
     echo "---"
-    git log --oneline -5
+    "${GIT[@]}" log --oneline -5
 } > "${GIT_INFO}"
 echo "[git] ✓ info → ${GIT_INFO}"
 
-# ─── 2. DB snapshot via SQLite .backup (hot-safe) ───
+# ─── 2. DB snapshot: VACUUM INTO pe conexiune READ-ONLY (ca backup-ul de noapte) ───
 DB_DST="${BACKUP_ROOT}/db/zeus-${STAMP}.db"
-echo "[db] snapshotting ${DB_PATH} → ${DB_DST}"
-sqlite3 "${DB_PATH}" ".backup '${DB_DST}'" || { echo "ERROR: sqlite .backup failed" >&2; exit 4; }
-INTEGRITY="$(sqlite3 "${DB_DST}" "PRAGMA integrity_check;" | head -1)"
-if [[ "${INTEGRITY}" != "ok" ]]; then
-    echo "ERROR: DB integrity check failed: ${INTEGRITY}" >&2
-    exit 4
+if [[ "${NO_DB}" == "1" ]]; then
+    DB_DST="(skipped — --no-db)"
+    INTEGRITY="skipped"
+    DB_SIZE="-"
+    echo "[db] skipped (--no-db)"
+else
+    DB_BYTES="$(stat -c %s "${DB_PATH}")"
+    AVAIL_BYTES="$(df -B1 --output=avail "${BACKUP_ROOT}" | tail -1 | tr -d ' ')"
+    NEED_BYTES=$(( DB_BYTES + DB_BYTES / 5 + 5 * 1024 * 1024 * 1024 ))   # copia + 20 % + 5 GB rezerva
+    if (( AVAIL_BYTES < NEED_BYTES )); then
+        echo "ERROR: not enough disk space for the DB snapshot: need ~$(( NEED_BYTES / 1073741824 )) GB, free $(( AVAIL_BYTES / 1073741824 )) GB. Use --no-db or free space." >&2
+        exit 4
+    fi
+    echo "[db] snapshotting ${DB_PATH} → ${DB_DST} (read-only VACUUM INTO, low priority)"
+    timeout 45m nice -n 19 ionice -c3 sqlite3 -readonly "${DB_PATH}" "VACUUM INTO '${DB_DST}';" \
+        || { echo "ERROR: VACUUM INTO failed or timed out" >&2; rm -f "${DB_DST}"; exit 4; }
+    INTEGRITY="$(timeout 30m nice -n 19 sqlite3 -readonly "${DB_DST}" "PRAGMA quick_check;" | head -1)"
+    if [[ "${INTEGRITY}" != "ok" ]]; then
+        echo "ERROR: DB quick_check failed: ${INTEGRITY}" >&2
+        exit 4
+    fi
+    sha256sum "${DB_DST}" > "${DB_DST}.sha256"
+    DB_SIZE="$(du -h "${DB_DST}" | awk '{print $1}')"
+    echo "[db] ✓ ${DB_DST} (${DB_SIZE}, quick_check=${INTEGRITY})"
 fi
-sha256sum "${DB_DST}" > "${DB_DST}.sha256"
-DB_SIZE="$(du -h "${DB_DST}" | awk '{print $1}')"
-echo "[db] ✓ ${DB_DST} (${DB_SIZE}, integrity=${INTEGRITY})"
 
 # ─── 3. User data ───
 USERDATA_DST="${BACKUP_ROOT}/userdata/${STAMP}"
@@ -191,7 +233,7 @@ REPORT="${BACKUP_ROOT}/reports/${STAMP}.report.txt"
     echo "   bash ${REPO_ROOT}/scripts/rollback-to-phase.sh ${PHASE}"
     echo ""
     echo " Verify integrity:"
-    echo "   sha256sum -c ${DB_DST}.sha256"
+    [[ "${NO_DB}" == "1" ]] || echo "   sha256sum -c ${DB_DST}.sha256"
     echo "   sha256sum -c ${ARCHIVE_DST}.sha256"
     echo "════════════════════════════════════════════════════════════"
 } | tee "${REPORT}"

@@ -18,8 +18,8 @@
 
 set -euo pipefail
 
-REPO_ROOT="/root/zeus-terminal"
-BACKUP_ROOT="/root/zeus-terminal-backups"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"   # [b516] calea reala, nu link-ul vechi
+BACKUP_ROOT="${ZEUS_BACKUP_ROOT:-/root/zeus-terminal-backups}"   # [b516] la fel ca backup-pre-phase.sh
 DB_PATH="${REPO_ROOT}/data/zeus.db"
 
 DRY_RUN=0

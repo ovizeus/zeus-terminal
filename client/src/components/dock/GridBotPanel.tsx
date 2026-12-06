@@ -109,7 +109,8 @@ function Results({ r }: { r: SimResult }) {
         </div>
         <div className="zg-hero-r">
           <b>{fmtPct(r.netPct)}</b>
-          <span>{fmtPct(r.aprPct)} / year</span>
+          {/* [b516] fara "/ year": extrapolarea pe un an din cateva zile inducea in eroare (ex. -1373%) */}
+          <span>in {r.days} {r.days === 1 ? 'day' : 'days'}</span>
         </div>
       </div>
       <div className={'zg-status' + (r.stopped === 'liquidated' || r.stopped === 'stop_loss' ? ' bad' : '')}>{stoppedLabel(r.stopped)}{r.liquidatedAt ? ' at ' + fmtPrice(r.liquidatedAt) : ''}</div>
