@@ -16325,3 +16325,4 @@ Operatorul: „rezolva ce e fara mine si zi-mi ce propui la dsl, doar propunere"
 - **De raportat operatorului în $ după 5–7 zile (~11–13 dec).** Nu propune aprinderea unui time-stop real până nu vede cifrele.
 - Test: `b523-timestop-shadow` (8). Serverul: 4 shards verzi.
 - Notă: ieșirile pe bursă care nu trec prin `_closePosition` (închideri externe) nu primesc marcajul. Acum toate pozițiile sunt DEMO, deci trec toate.
+- Verificat live (6 dec, 13:08): primele 8 închideri după reload au `_tsShadow["10"]` și `dslSlMoved`. Exemplu: BTC DSL_PL, real −125,59 $; la 10 min, cu MFE 0%, umbra ar fi închis la −55,34 $. Atenție: în at_positions umbra apare doar la următoarea salvare a poziției, iar în at_closed apare mereu, la închidere.
