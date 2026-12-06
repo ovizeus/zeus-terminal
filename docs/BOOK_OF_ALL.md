@@ -16234,3 +16234,12 @@ Operatorul (cu 2 poze de pe telefon): „cand sta cu mana in jos rupe din lumina
 - `.zh-robot canvas`: `left:-45%; width:145%`, `pointer-events:none` (apasarea pentru „wave" ramane pe cutia robotului, iar telefonul de alaturi ramane apasabil).
 - `resize()`: `renderer.setSize(latime × 1,45)` + `camera.setViewOffset(...)` cu acelasi 45% → robotul ramane exact in acelasi loc si la aceeasi marime; doar se vede mai mult spre stanga.
 - Proba: captura Chrome headless la 412 px cu robotul in poza „arata cu mana" — mana si lumina intregi. Test `b517-robot-hand-clip`. Suita server 11.520 verde.
+
+## 🟦 2026-12-06 — b518: ZEUS GRID pe pagina de pornire (sectiune animata)
+
+Operatorul: „ceva wow pro … noul future grid … animat, backup inainte, daca nu imi place schimbam". Backup `/root/bak-b488/pre-b518/login.html` + tag `pre-b518` — **revenire: `cp /root/bak-b488/pre-b518/login.html public/`** (fisier static, fara build/reload).
+- Sectiune noua **NEW · „Zeus Grid works the range for you."**, inaintea lui ARES Prime: textul (scara de ordine, simulator pe preturi reale 1–90 zile, DEMO pe server, Binance TESTNET cu SL/TP pe bursa, **LIVE dupa proba pe testnet**, linii pe chart, alerte pe telefon, fara conflict cu AutoTrade/ARES).
+- **Masina animata** (un singur `<canvas id="zgLand">`): 10 trepte intre LOW/HIGH, BUY verde sub pret, SELL rosu deasupra celor cumparate, pret simulat cu halou, inel verde la cumparare, inel auriu + „+0.42” care urca la vanzare, contoare Grid profit / Cycles / Orders filled, pastila RUNNING → **OUT OF RANGE** cand pretul iese din interval. Nota: „Illustration with simulated prices. Real results depend on the market and can be a loss."
+- Usor pe telefon: ruleaza doar cand e pe ecran (IntersectionObserver) si cu tabul vizibil; DPR max 2; fara blur. **Nu se opreste la reduce-motion** (regula b513).
+- Capcana CSS gasita la captura: `.zl-ch:not(.zl-ch-moods) > .zl-txt:not(.zl-txt-wide)` (4 clase) facea textul grila si intindea eticheta NEW → selectorul sectiunii are aceeasi forma + `.zl-grid`.
+- Test `b518-landing-grid` (4). Capturi headless 412 px si 1280 px. Suita server 11.524 verde.

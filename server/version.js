@@ -3,10 +3,11 @@
 'use strict';
 
 module.exports = {
-    version: '1.7.487',
-    build: 516,
+    version: '1.7.488',
+    build: 517,
     date: '2026-12-05',
     changelog: [
+        'b518 v1.7.488 - Pagina de pornire: sectiune noua ZEUS GRID cu o masina de grid animata (scara de ordine, umpleri, cicluri, profit), marcata ilustratie.',
         'b517 v1.7.487 - Pagina de pornire: robotul nu mai taie mana si lumina ei cand arata spre stanga (panza mai lata, camera cu setViewOffset).',
         'b516 v1.7.486 - Simulatorul grid nu mai arata procentul pe an (inducea in eroare), ci perioada testata; scripturile vechi de backup/rollback pe caile reale, copia bazei cu VACUUM INTO read-only, --no-db.',
         'b515 v1.7.485 - Zeus Grid: treptele botului pe chart (cumparari verde, vanzari rosu, interval, SL/TP) si notificari pe telefon (oprire, iesire din interval, revenire) — bifa Zeus Grid in Alerts.',

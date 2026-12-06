@@ -640,6 +640,32 @@
         .zl-ch-hood > .zl-txt, .zl-ch-hood > .zl-also { grid-column: 1 / -1 }
         .zl-ch-hood > .zl-spec { grid-template-columns: 1fr; margin-top: 8px }
         .zl-ch-hood > .zl-shot { margin-top: 22px }
+        /* [b518] ZEUS GRID — sectiunea de pe pagina de pornire (masina animata pe canvas) */
+        .zl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 470px); gap: 56px; align-items: center }
+        .zl-ch.zl-grid:not(.zl-ch-moods) > .zl-txt:not(.zl-txt-wide) { display: block; max-width: none }
+        .zgl { position: relative; margin: 0; border-radius: 22px; padding: 14px; background: radial-gradient(120% 80% at 80% 0%, #0d2036 0%, #070d18 55%); border: 1px solid #1a2c42; box-shadow: 0 30px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(120, 200, 255, .08); overflow: hidden }
+        .zgl::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(140deg, rgba(0, 175, 255, .55), rgba(0, 255, 136, .0) 40%, rgba(255, 196, 0, .0) 70%, rgba(255, 196, 0, .45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none }
+        .zgl-hud { display: flex; align-items: center; gap: 10px; padding: 2px 4px 10px; white-space: nowrap; overflow: hidden }
+        .zgl-name { font: 700 13px/1 'Orbitron', sans-serif; letter-spacing: 2px; color: #eef5fc }
+        .zgl-sym { font: 500 12px/1 ui-monospace, Menlo, Consolas, monospace; color: #6f8aa5; overflow: hidden; text-overflow: ellipsis }
+        .zgl-state { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 700 10px/1 'Orbitron', sans-serif; letter-spacing: 1.5px; color: #19e08a; padding: 5px 8px; border-radius: 20px; background: rgba(25, 224, 138, .08); border: 1px solid rgba(25, 224, 138, .35); transition: color .4s, background .4s, border-color .4s }
+        .zgl-state i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: zgl-dot 1.4s ease-in-out infinite !important }
+        .zgl-state em { font-style: normal }
+        .zgl-state.out { color: #ffc43d; background: rgba(255, 196, 61, .08); border-color: rgba(255, 196, 61, .4) }
+        @keyframes zgl-dot { 50% { opacity: .35 } }
+        #zgLand { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 14px; background: #050a13 }
+        .zgl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px }
+        .zgl-stats div { border: 1px solid #16283d; border-radius: 12px; padding: 8px 10px; background: rgba(8, 16, 28, .7) }
+        .zgl-stats span { display: block; font: 500 11px/1.2 'Rajdhani', sans-serif; color: #6f8aa5; letter-spacing: .5px }
+        .zgl-stats b { display: block; margin-top: 3px; font: 700 17px/1.1 ui-monospace, Menlo, Consolas, monospace; color: #eef5fc; font-variant-numeric: tabular-nums }
+        .zgl-stats b.up { color: #ffc43d }
+        .zgl figcaption { margin-top: 10px; font-size: 12px; line-height: 1.4; color: #587089; text-align: center }
+        @media (max-width: 860px) {
+            .zl-grid { grid-template-columns: 1fr; gap: 24px }
+            .zgl { max-width: 520px; width: 100%; margin: 0 auto; padding: 10px }
+            #zgLand { aspect-ratio: 1 / 1 }
+        }
+        /* [b518] end */
         .zl-new-tag { display: inline-block; font: 700 11px/1 'Orbitron', sans-serif; letter-spacing: 2px; color: #04121e; background: var(--cyan); padding: 5px 8px; border-radius: 4px; margin-bottom: 12px }
         @media (max-width: 860px) {
             .zl-ch-shot, .zl-ch-shot.zl-rev, .zl-ch-hood { grid-template-columns: 1fr; gap: 24px }
@@ -1902,6 +1928,37 @@
                     </dl>
                 </section>
 
+                <!-- [b518] ZEUS GRID pe pagina de pornire -->
+                <section class="zl-ch zl-grid" aria-labelledby="zl-grid-h">
+                    <div class="zl-txt">
+                        <span class="zl-new-tag">NEW</span>
+                        <h3 id="zl-grid-h">Zeus Grid works the range for you.</h3>
+                        <p>Pick a price range and how many steps. Zeus lays a ladder of buy orders below the price and sell orders above it. Every dip fills a buy, every bounce sells it one step higher, and each round trip keeps the difference.</p>
+                        <ul class="zl-facts">
+                            <li><b>Test it before it costs anything.</b> The simulator replays your grid on real past prices, from 1 to 90 days, and shows profit, fees, drawdown and the liquidation price.</li>
+                            <li><b>Runs on the server.</b> DEMO bots keep trading with your phone closed.</li>
+                            <li><b>On Binance.</b> TESTNET today, with the stop-loss and take-profit placed on the exchange itself. LIVE opens once it is proven on testnet.</li>
+                            <li><b>On your chart.</b> Every waiting order, the range and the stop, drawn as lines.</li>
+                            <li><b>On your phone.</b> An alert when a bot stops or the price leaves its range.</li>
+                            <li><b>No fights.</b> AutoTrade, ARES and the grid never trade the same coin at the same time.</li>
+                        </ul>
+                    </div>
+                    <figure class="zgl" aria-describedby="zgl-cap">
+                        <div class="zgl-hud">
+                            <span class="zgl-name">ZEUS GRID</span>
+                            <span class="zgl-sym">BTCUSDT · 10 grids</span>
+                            <span class="zgl-state" id="zglState"><i></i><em>RUNNING</em></span>
+                        </div>
+                        <canvas id="zgLand" width="640" height="480" role="img" aria-label="Animated grid bot: a ladder of buy orders below the price and sell orders above it; the price moves through the ladder, buys fill on the way down and sell one step higher on the way up"></canvas>
+                        <div class="zgl-stats" aria-hidden="true">
+                            <div><span>Grid profit</span><b class="up" id="zglProfit">+0.00</b></div>
+                            <div><span>Cycles</span><b id="zglCycles">0</b></div>
+                            <div><span>Orders filled</span><b id="zglFills">0</b></div>
+                        </div>
+                        <figcaption id="zgl-cap">Illustration with simulated prices. Real results depend on the market and can be a loss.</figcaption>
+                    </figure>
+                </section>
+
                 <section class="zl-ch zl-ch-shot" aria-labelledby="zl-new-h">
                     <div class="zl-txt">
                         <span class="zl-new-tag">NEW</span>
@@ -3021,6 +3078,165 @@
   host.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wave() } });
   host.addEventListener('animationend', (e) => { if (e.animationName === 'zhk-wave') host.classList.remove('zh-wave') });
 })();
+    </script>
+    <!-- [b518] ZEUS GRID: masina animata de pe pagina de pornire -->
+    <script>
+    // [b518] ZEUS GRID — o scara de ordine, un pret simulat care trece prin ea, umpleri si cicluri.
+    // Un singur canvas; ruleaza doar cand sectiunea e pe ecran si tabul e vizibil. Fara blur (lag pe telefon).
+    // Merge si cu „reduce motion" (telefonul operatorului il are pornit — b513).
+    (() => {
+      const cv = document.getElementById('zgLand');
+      if (!cv || !cv.getContext) return;
+      const ctx = cv.getContext('2d');
+      const elP = document.getElementById('zglProfit'), elC = document.getElementById('zglCycles'), elF = document.getElementById('zglFills'), elS = document.getElementById('zglState');
+      const GRIDS = 10, LOW = 60000, HIGH = 64000, STEP = (HIGH - LOW) / GRIDS, QTY = 0.012;
+      const C = { buy: '#19e08a', sell: '#ff4d6d', gold: '#ffc43d', cyan: '#00afff', ink: '#cfe0f0', mute: '#3c5670' };
+      let W = 0, H = 0, dpr = 1, padL = 0, padR = 0, padT = 0, padB = 0;
+      const lvl = (i) => LOW + i * STEP;
+      const yOf = (p) => padT + (1 - (p - (LOW - STEP * 1.2)) / ((HIGH + STEP * 1.2) - (LOW - STEP * 1.2))) * (H - padT - padB);
+
+      // starea grid-ului: pentru fiecare treapta, 'buy' (asteapta sub pret) sau 'sell' (cumparat, asteapta sa vanda o treapta mai sus)
+      let price = 62050, vel = 0, target = 62000, t = 0, nextTarget = 0;
+      const hist = [];
+      const held = new Set();
+      let profit = 0, cycles = 0, fills = 0, shownProfit = 0;
+      const fx = [];
+      let outSince = 0;
+
+      function size() {
+        const r = cv.getBoundingClientRect(); if (!r.width) return;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = r.width; H = r.height;
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        padL = 8; padR = W < 420 ? 62 : 70; padT = 14; padB = 14;
+      }
+      const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+      function fill(kind, i, x) {
+        fills++;
+        const y = yOf(lvl(i));
+        fx.push({ k: 'ring', x, y, c: kind === 'buy' ? C.buy : C.gold, a: 0 });
+        if (kind === 'sell') {
+          const gain = STEP * QTY - lvl(i) * QTY * 0.0004;
+          profit += gain; cycles++;
+          fx.push({ k: 'txt', x, y, s: '+' + gain.toFixed(2), a: 0 });
+        }
+      }
+
+      function step(dt) {
+        t += dt;
+        // pret: atras spre o tinta care se muta; uneori tinta iese din interval ca sa se vada si „out of range"
+        if (t > nextTarget) {
+          const r = Math.random();
+          target = r < 0.1 ? HIGH + STEP * (0.4 + Math.random() * 0.5) : r < 0.18 ? LOW - STEP * (0.4 + Math.random() * 0.5) : LOW + STEP * (1 + Math.random() * (GRIDS - 2));
+          nextTarget = t + 2.2 + Math.random() * 2.8;
+        }
+        const prev = price;
+        vel += ((target - price) * 0.9 - vel * 1.6) * dt + (Math.random() - 0.5) * STEP * 2.6 * Math.sqrt(dt);
+        price += vel * dt;
+        // umpleri: traversarea unei trepte
+        const x = W - padR;
+        for (let i = 0; i <= GRIDS; i++) {
+          const L = lvl(i);
+          if (prev > L && price <= L && !held.has(i) && i < GRIDS) { held.add(i); fill('buy', i, x) }
+          else if (prev < L && price >= L && i > 0 && held.has(i - 1)) { held.delete(i - 1); fill('sell', i, x) }
+        }
+        hist.push(price); if (hist.length > 260) hist.shift();
+        for (const f of fx) f.a += dt;
+        while (fx.length && fx[0].a > 1.6) fx.shift();
+        const out = price > HIGH || price < LOW;
+        if (out && !outSince) outSince = t; if (!out) outSince = 0;
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        const x0 = padL, x1 = W - padR;
+        // fundal: coloane fine
+        ctx.strokeStyle = 'rgba(40,70,100,.18)'; ctx.lineWidth = 1;
+        for (let x = x1; x > x0; x -= 34) { ctx.beginPath(); ctx.moveTo(x + .5, padT); ctx.lineTo(x + .5, H - padB); ctx.stroke() }
+        // banda intervalului
+        const yH = yOf(HIGH), yL = yOf(LOW);
+        const g = ctx.createLinearGradient(0, yH, 0, yL);
+        g.addColorStop(0, 'rgba(255,77,109,.06)'); g.addColorStop(.5, 'rgba(0,175,255,.03)'); g.addColorStop(1, 'rgba(25,224,138,.06)');
+        ctx.fillStyle = g; ctx.fillRect(x0, yH, x1 - x0, yL - yH);
+        // treptele
+        ctx.font = '600 10px ui-monospace, Menlo, Consolas, monospace'; ctx.textBaseline = 'middle';
+        for (let i = 0; i <= GRIDS; i++) {
+          const L = lvl(i), y = Math.round(yOf(L)) + .5, edge = i === 0 || i === GRIDS;
+          let col, label;
+          if (edge) { col = C.cyan; label = i === 0 ? 'LOW' : 'HIGH' }
+          else if (L < price) { col = held.has(i) ? C.mute : C.buy; label = held.has(i) ? 'held' : 'BUY' }
+          else { col = held.has(i - 1) ? C.sell : C.mute; label = held.has(i - 1) ? 'SELL' : '' }
+          ctx.strokeStyle = col; ctx.globalAlpha = edge ? .9 : .7; ctx.lineWidth = edge ? 1.4 : 1;
+          ctx.setLineDash(edge ? [] : [5, 5]); ctx.lineDashOffset = edge ? 0 : -t * 14;
+          ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 1;
+          ctx.fillStyle = edge ? C.cyan : col === C.mute ? '#4f6a86' : col;
+          ctx.textAlign = 'left';
+          ctx.fillText(fmt(L), x1 + 6, y - (label ? 6 : 0));
+          if (label) { ctx.globalAlpha = .75; ctx.font = '700 8px Orbitron, sans-serif'; ctx.fillText(label, x1 + 6, y + 6); ctx.font = '600 10px ui-monospace, Menlo, Consolas, monospace'; ctx.globalAlpha = 1 }
+        }
+        // linia pretului: halou + linie
+        const n = hist.length, dx = (x1 - x0) / 259;
+        if (n > 1) {
+          const path = () => { ctx.beginPath(); for (let k = 0; k < n; k++) { const x = x1 - (n - 1 - k) * dx, y = yOf(hist[k]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y) } };
+          ctx.lineJoin = 'round';
+          path(); ctx.strokeStyle = 'rgba(0,175,255,.16)'; ctx.lineWidth = 7; ctx.stroke();
+          const lg = ctx.createLinearGradient(x0, 0, x1, 0); lg.addColorStop(0, 'rgba(0,175,255,0)'); lg.addColorStop(.35, 'rgba(0,175,255,.75)'); lg.addColorStop(1, '#e8f6ff');
+          path(); ctx.strokeStyle = lg; ctx.lineWidth = 2; ctx.stroke();
+        }
+        // efecte: inele la umplere, profit care urca
+        for (const f of fx) {
+          const k = f.a / 1.6;
+          if (f.k === 'ring') {
+            ctx.globalAlpha = Math.max(0, 1 - k); ctx.strokeStyle = f.c; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(f.x, f.y, 4 + k * 26, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, 3.5 * (1 - k) + 1, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.globalAlpha = Math.max(0, 1 - k * k); ctx.fillStyle = C.gold; ctx.textAlign = 'right';
+            ctx.font = '700 13px ui-monospace, Menlo, Consolas, monospace';
+            ctx.fillText(f.s, f.x - 10, f.y - 10 - k * 34);
+          }
+        }
+        ctx.globalAlpha = 1;
+        // capul pretului + eticheta
+        if (n) {
+          const y = yOf(price), pulse = 1 + Math.sin(t * 5) * .5;
+          ctx.fillStyle = 'rgba(232,246,255,.18)'; ctx.beginPath(); ctx.arc(x1, y, 7 + pulse * 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e8f6ff'; ctx.beginPath(); ctx.arc(x1, y, 3.5, 0, Math.PI * 2); ctx.fill();
+          const tag = fmt(price), tw = ctx.measureText(tag).width + 10;
+          ctx.fillStyle = '#e8f6ff'; ctx.fillRect(x1 + 3, y - 8, Math.min(tw, padR - 4), 16);
+          ctx.fillStyle = '#04121e'; ctx.textAlign = 'left'; ctx.font = '700 10px ui-monospace, Menlo, Consolas, monospace'; ctx.fillText(tag, x1 + 8, y + .5);
+        }
+      }
+
+      function hud() {
+        shownProfit += (profit - shownProfit) * .12;
+        elP.textContent = '+' + shownProfit.toFixed(2);
+        elC.textContent = String(cycles); elF.textContent = String(fills);
+        const out = !!outSince;
+        if (elS.classList.contains('out') !== out) { elS.classList.toggle('out', out); elS.lastChild.textContent = out ? 'OUT OF RANGE' : 'RUNNING' }
+      }
+
+      let on = false, vis = !document.hidden, raf = 0, last = 0;
+      function loop(now) {
+        raf = 0;
+        if (!on || !vis) return;
+        const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now;
+        step(dt); draw(); hud();
+        raf = requestAnimationFrame(loop);
+      }
+      function kick() { if (on && vis && !raf) { last = 0; raf = requestAnimationFrame(loop) } }
+      size();
+      for (let k = 0; k < 260; k++) step(1 / 30); // porneste cu istoric si cateva umpleri deja facute
+      fx.length = 0; shownProfit = profit;
+      draw(); hud();
+      try { new ResizeObserver(() => { size(); draw() }).observe(cv) } catch (_) { window.addEventListener('resize', () => { size(); draw() }) }
+      try { new IntersectionObserver((en) => { on = en.some((e) => e.isIntersecting); kick() }, { rootMargin: '80px' }).observe(cv) } catch (_) { on = true; kick() }
+      document.addEventListener('visibilitychange', () => { vis = !document.hidden; kick() });
+      // [b518] end
+    })();
     </script>
 </body>
 
